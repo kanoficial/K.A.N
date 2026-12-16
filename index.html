@@ -1142,13 +1142,6 @@ function paneIdent(c) {
         <select id="fClasse" data-f="classe">${CLASSES.map(v => `<option value="${v}"${c.classe === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="field"><label for="fOrigem">Origem</label>
         <select id="fOrigem" data-f="origem">${ORIGENS.map(v => `<option value="${v}"${c.origem === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
-      <div class="field" style="grid-column:1/-1">
-        <label>Poder da origem</label>
-        <div class="card" style="cursor:default;margin:0;padding:12px">
-          <b style="color:var(--red2)">${esc(ORIGEM_PODERES[c.origem] || 'Escolha uma origem')}</b>
-          <div class="hint" style="margin-top:4px">Habilidade concedida pela origem selecionada. Consulte as regras para ver seu efeito completo.</div>
-        </div>
-      </div>
       <div class="field"><label for="fTrilha">Trilha</label>
         <input id="fTrilha" data-f="trilha" value="${esc(c.trilha)}" placeholder="Ex.: Investigador de campo"></div>
       <div class="field"><label for="fElem">Elemento paranormal</label>
@@ -1157,6 +1150,13 @@ function paneIdent(c) {
         <input id="fPatente" data-f="patente" value="${esc(c.patente)}" placeholder="Ex.: Agente de campo"></div>
       <div class="field"><label for="fIdade">Idade</label>
         <input id="fIdade" data-f="idade" value="${esc(c.idade)}" placeholder="Ex.: 27 anos"></div>
+      <div class="field" style="grid-column:1/-1">
+        <label>Poder da origem</label>
+        <div class="card" style="cursor:default;margin:0;padding:12px">
+          <b style="color:var(--red2)">${esc(ORIGEM_PODERES[c.origem] || 'Escolha uma origem')}</b>
+          <div class="hint" style="margin-top:4px">Habilidade concedida pela origem selecionada. Consulte as regras para ver seu efeito completo.</div>
+        </div>
+      </div>
       <div class="field"><label for="fCamp">Campanha vinculada</label>
         <select id="fCamp" data-f="campId">
           <option value="">— Nenhuma —</option>
@@ -1330,6 +1330,7 @@ function rollSkill(key, attr) {
   const escolhido = qtd > 0 ? Math.max(...dados) : Math.min(...dados);
   const bonus = treinoBonus(c,key) + (Number((c.pericias||{})[key]?.bonus)||0);
   const total = escolhido + bonus;
+  campRecordRoll(c, total);
   const crit = escolhido === 20, fail = escolhido === 1;
   const out = $('#rollOut');
   if (out) {
@@ -1416,6 +1417,7 @@ function rollActionEffect(id) {
   const q=Math.min(30,Number(m[1])),faces=Number(m[2]),bonus=Number(m[3]||0);
   if(faces<2||faces>1000){toast('Quantidade de faces inválida.',true);return;}
   const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*faces)); const total=rs.reduce((x,y)=>x+y,0)+bonus;
+  campRecordRoll(c, total);
   const out=$('#actionRollOut'); if(out)out.innerHTML=`<div class="roll-box"><div class="roll-num">${total}</div><div><b>${esc(a.nome||'Efeito')}</b><div class="hint">${q}d${faces}${bonus?sign(bonus):''} · [${rs.join(', ')}]</div></div></div>`;
 }
 
@@ -1682,7 +1684,7 @@ function sheetInput(e) {
    CAMPANHAS
    ========================================================= */
 const CAMP_TABS = [
-  ['info','Informações'],['escudo','Escudo do mestre'],['elenco','Elenco'],['participantes','Participantes'],['agentes','Agentes'],['sessoes','Sessões'],['npcs','NPCs'],
+  ['info','Informações'],['escudo','Escudo do mestre'],['elenco','Elenco'],['participantes','Participantes'],['agentes','Agentes'],['historico','Histórico'],['sessoes','Sessões'],['npcs','NPCs'],
   ['objetivos','Objetivos'],['bestiario','Bestiário'],['homebrew','Homebrew'],['mesa','Mesa virtual'],['regras','Regras'],['notas','Notas']
 ];
 
@@ -1822,7 +1824,8 @@ function renderCampBody() {
   else if (CTAB === 'escudo') box.innerHTML = campPaneEscudo(k);
   else if (CTAB === 'elenco') box.innerHTML = campPaneElenco(k);
   else if (CTAB === 'participantes') { box.innerHTML = campPaneParticipants(k); kmsRefreshCampaignMembers(); }
-  else if (CTAB === 'agentes') box.innerHTML = campPaneAgents(k);
+  else if (CTAB === 'agentes') { box.innerHTML = campPaneAgents(k); kmsPrepareCampaignAgents(); }
+  else if (CTAB === 'historico') box.innerHTML = campPaneRollHistory(k);
   else if (CTAB === 'sessoes') box.innerHTML = campPaneSessoes(k);
   else if (CTAB === 'npcs') box.innerHTML = campPaneNpcs(k);
   else if (CTAB === 'objetivos') box.innerHTML = campPaneObj(k);
@@ -1834,6 +1837,30 @@ function renderCampBody() {
   wireCamp();
 }
 
+function campPaneRollHistory(k) {
+  const results = Array.isArray(k.historicoRolagens) ? k.historicoRolagens : [];
+  const rows = results.slice().reverse().map(v => '<div class="stat" style="text-align:center"><b>' + Number(v) + '</b></div>').join('');
+  return '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Histórico de rolagens</h2><p class="hint">Somente os resultados, sem nome ou horário.</p></div><button class="btn sm" onclick="campClearRollHistory()">Limpar histórico</button></div>' +
+    (rows ? '<div class="grid g4">' + rows + '</div>' : '<div class="empty">Nenhuma rolagem registrada nesta campanha.</div>') + '</div>';
+}
+function campRecordRoll(c, result) {
+  const k = c && c.campId ? getCamp(c.campId) : boardCamp();
+  if (!k || !Number.isFinite(Number(result))) return;
+  k.historicoRolagens = Array.isArray(k.historicoRolagens) ? k.historicoRolagens : [];
+  k.historicoRolagens.push(Number(result)); k.historicoRolagens = k.historicoRolagens.slice(-200);
+  touchCamp(k); save();
+}
+function campClearRollHistory() {
+  const k = getCamp(CUR.camp); if (!k) return;
+  if (!confirm('Apagar o histórico de rolagens desta campanha?')) return;
+  k.historicoRolagens = []; touchCamp(k); save(); renderCampBody();
+}
+function kmsPrepareCampaignAgents() {
+  const k = getCamp(CUR.camp); if (!k || !KMS_CURRENT_USER || k._agentsPrepared) return;
+  k._agentsPrepared = true;
+  kmsSyncCloud().then(() => { if (CTAB === 'agentes' && CUR.camp === k.id) renderCampBody(); })
+    .catch(e => { k._agentsPrepared = false; const status = $('#kmsCampaignAgentStatus'); if (status) status.textContent = e.message || 'Não foi possível sincronizar os agentes.'; });
+}
 function campPaneParticipants(k) {
   return `<div class="panel">
     <div class="row" style="align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
@@ -1844,8 +1871,8 @@ function campPaneParticipants(k) {
   </div>`;
 }
 function campPaneAgents(k) {
-  const options = DB.chars.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR')).map(c=>
-    `<option value="${esc(c.remoteId||c.id)}">${esc(c.name)} · ${esc(c.classe||'Agente')} · NEX ${Number(c.nex)||0}%</option>`
+  const options = DB.chars.slice().filter(c=>c.remoteId).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR')).map(c=>
+    `<option value="${esc(c.remoteId)}">${esc(c.name)} · ${esc(c.classe||'Agente')} · NEX ${Number(c.nex)||0}%</option>`
   ).join('');
   return `<div class="panel">
     <h2>Adicionar agente</h2>
@@ -2391,6 +2418,7 @@ function rollDice() {
   let sum = 0;
   for (let i = 0; i < q; i++) { const r = Math.floor(Math.random() * f) + 1; rolls.push(r); sum += r; }
   const total = sum + b;
+  if (CUR.camp) campRecordRoll(null, total);
   const out = $('#diceOut');
   if (out) {
     out.innerHTML = `<div class="dice-total">${total}</div>
@@ -2818,12 +2846,12 @@ function printCamp(id) {
 /* =========================================================
    MESA 2D COLABORATIVA (WebRTC via PeerJS)
    ========================================================= */
-let BOARD = { peer:null, conns:[], host:false, room:'', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, expiryTimers:new Set() };
+let BOARD = { peer:null, conns:[], channel:null, onlinePlayers:[], host:false, room:'', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, expiryTimers:new Set() };
 function boardCamp(){return CUR.camp ? getCamp(CUR.camp) : null;}
-function openBoard(){const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); if(!Array.isArray(k.mesa2d.objetos))k.mesa2d.objetos=[]; if(!Array.isArray(k.mesa2d.dadosRolados))k.mesa2d.dadosRolados=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();}
+function openBoard(){const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); if(!Array.isArray(k.mesa2d.objetos))k.mesa2d.objetos=[]; if(!Array.isArray(k.mesa2d.dadosRolados))k.mesa2d.dadosRolados=[];BOARD.host=!!(KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();}
 
 function closeBoard(){if(BOARD.drawing)BOARD.drawing=false;const overlay=$('#boardOverlay');if(overlay)overlay.classList.remove('on');document.body.style.overflow='';}
-function boardRender(){const k=boardCamp();if(!k)return;const b=k.mesa2d;$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="left:${t.x}% ;top:${t.y}%;width:${size}px;height:${size}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<span>${esc(t.icone||'●')}</span>`}<small>${esc(t.nome||'Token')}</small><div class="token-size-controls"><button type="button" data-size-change="-1" title="Diminuir token">−</button><button type="button" data-size-change="1" title="Aumentar token">+</button></div></div>`;}).join('');$('#boardObjects').innerHTML=(b.objetos||[]).map(o=>`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');const rolled=b.dadosRolados||[];const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');$('#boardDiceLayer').innerHTML=rolled.map(d=>`<div class="board-die" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`).join('')+totals;rolled.forEach(d=>{if(!d.createdAt)d.createdAt=Date.now();const key=d.batchId||d.id;if(!BOARD.expiryTimers.has(key)){BOARD.expiryTimers.add(key);const delay=Math.max(0,10000-(Date.now()-d.createdAt));setTimeout(()=>{const current=boardCamp();if(current){current.mesa2d.dadosRolados=(current.mesa2d.dadosRolados||[]).filter(x=>(x.batchId||x.id)!==key);boardSave();boardRender();}BOARD.expiryTimers.delete(key);},delay);}});$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const fog=$('#boardFog');if(fog){fog.style.display=b.fog?'block':'none';fog.style.background=BOARD.host?'rgba(0,0,0,.14)':'rgba(0,0,0,.88)';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=!BOARD.host;fogBtn.title=BOARD.host?'Ativar ou desativar a névoa':'Somente o mestre pode controlar a névoa';fogBtn.textContent='Névoa: '+(b.fog?'ligada':'desligada');fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardWireTokens();boardWireObjects();}
+function boardRender(){const k=boardCamp();if(!k)return;const b=k.mesa2d;$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="left:${t.x}% ;top:${t.y}%;width:${size}px;height:${size}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<span>${esc(t.icone||'●')}</span>`}<small>${esc(t.nome||'Token')}</small><div class="token-size-controls"><button type="button" data-size-change="-1" title="Diminuir token">−</button><button type="button" data-size-change="1" title="Aumentar token">+</button></div></div>`;}).join('');$('#boardObjects').innerHTML=(b.objetos||[]).map(o=>`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');const rolled=b.dadosRolados||[];const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');$('#boardDiceLayer').innerHTML=rolled.map(d=>`<div class="board-die" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`).join('')+totals;rolled.forEach(d=>{if(!d.createdAt)d.createdAt=Date.now();const key=d.batchId||d.id;if(!BOARD.expiryTimers.has(key)){BOARD.expiryTimers.add(key);const delay=Math.max(0,10000-(Date.now()-d.createdAt));setTimeout(()=>{const current=boardCamp();if(current){current.mesa2d.dadosRolados=(current.mesa2d.dadosRolados||[]).filter(x=>(x.batchId||x.id)!==key);boardSave();boardRender();}BOARD.expiryTimers.delete(key);},delay);}});$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const fog=$('#boardFog');if(fog){fog.style.display=b.fog?'block':'none';fog.style.background=BOARD.host?'rgba(0,0,0,.14)':'rgba(0,0,0,.88)';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=!BOARD.host;fogBtn.title=BOARD.host?'Ativar ou desativar a névoa':'Somente o mestre pode controlar a névoa';fogBtn.textContent='Névoa: '+(b.fog?'ligada':'desligada');fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardWireTokens();boardWireObjects();boardRenderPresence();
 function boardSave(){const k=boardCamp();if(!k)return;touchCamp(k);save();boardBroadcast();}
 function boardSetStatus(t){const e=$('#boardStatus');if(e)e.textContent=t;}
 function boardUploadMap(){$('#boardMapFile').click();}
@@ -2854,7 +2882,7 @@ function boardRollDie(faces){
   k.mesa2d.dadosRolados=Array.isArray(k.mesa2d.dadosRolados)?k.mesa2d.dadosRolados:[];
   const batchId=uid(),createdAt=Date.now(),lancados=[];let total=0;
   for(let i=0;i<quantidade;i++){const valor=1+Math.floor(Math.random()*Number(faces));total+=valor;lancados.push({id:uid(),batchId,createdAt,faces:Number(faces),valor,x:18+Math.random()*64,y:18+Math.random()*64});}
-  k.mesa2d.dadosRolados.push(...lancados);k.mesa2d.dadosRolados=k.mesa2d.dadosRolados.slice(-100);
+  k.mesa2d.dadosRolados.push(...lancados);k.mesa2d.dadosRolados=k.mesa2d.dadosRolados.slice(-100);campRecordRoll(null,total);
   const menu=$('#boardDiceMenu');if(menu)menu.hidden=true;
   boardRender();boardSave();
   boardSetStatus('🎲 '+quantidade+'×D'+faces+' = '+total);
@@ -2868,72 +2896,59 @@ function boardDrawStart(e){if(!BOARD.drawing||!$('#boardOverlay').classList.cont
 function boardDrawMove(e){if(!BOARD.activePath)return;const svg=$('#boardDraw'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1100,y=(e.clientY-r.top)/r.height*720;BOARD.activePath.d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;$('#boardDraw').innerHTML=boardCamp().mesa2d.desenhos.map(d=>`<path d="${esc(d.d)}"/>`).join('');boardBroadcastLive();}
 function boardDrawEnd(){if(BOARD.activePath){BOARD.activePath=null;boardSave();}}
 function boardEnsurePeer(){return new Promise((resolve,reject)=>{if(typeof Peer==='undefined'){reject(new Error('Biblioteca de conexão não carregou. Verifique a internet e recarregue o site.'));return;}resolve();});}
-async function boardHostRoom(){
-  try{
-    await boardEnsurePeer();
-    if(BOARD.peer)boardDisconnect();
-    let room=(prompt('Crie um código para a sala (ex.: equipe-noite):','kamsamida-'+Math.random().toString(36).slice(2,7))||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
-    if(!room)return;
-    const peer=new Peer('kms-'+room);
-    BOARD.peer=peer;BOARD.host=true;BOARD.room=room;BOARD.conns=[];
-    peer.on('open',()=>{boardSetStatus('Mestre conectado · sala: '+room+' · aguardando jogadores');boardRender();toast('Sala criada: '+room+'. Compartilhe o código com os jogadores.');});
-    peer.on('connection',conn=>{
-      BOARD.conns.push(conn);
-      conn.on('open',()=>{const k=boardCamp();if(k)conn.send({type:'snapshot',state:k.mesa2d});boardSetStatus('Sala '+room+' · '+BOARD.conns.filter(c=>c.open).length+' jogador(es) conectado(s)');});
-      conn.on('data',msg=>{
-        if(!msg)return;
-        const k=boardCamp();if(!k)return;
-        if(msg.type==='hello'){conn.send({type:'snapshot',state:k.mesa2d});return;}
-        if(msg.type==='state'&&msg.state){
-          k.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},msg.state);
-          touchCamp(k);save();boardRender();
-          BOARD.conns.forEach(c=>{if(c.open)c.send({type:'snapshot',state:k.mesa2d});});
-        }
-      });
-      conn.on('close',()=>{BOARD.conns=BOARD.conns.filter(c=>c!==conn);boardSetStatus('Sala '+room+' · '+BOARD.conns.filter(c=>c.open).length+' jogador(es) conectado(s)');});
-      conn.on('error',()=>boardSetStatus('Falha na conexão de um jogador.'));
-    });
-    peer.on('error',e=>{boardSetStatus('Erro de conexão: '+e.type);toast('Não foi possível criar a sala: '+e.type,true);});
-    peer.on('disconnected',()=>boardSetStatus('Conexão com o servidor da sala interrompida.'));
-  }catch(e){toast(e.message||'Falha ao criar sala.',true);}
+async function boardConnectRealtime(asHost){
+  const k=boardCamp();
+  if(!k||!KMS_CURRENT_USER){toast('Entre na conta antes de conectar à mesa.',true);return;}
+  if(!k.remoteId){try{await kmsSyncCloud();}catch(e){toast(e.message||'Não foi possível sincronizar a campanha.',true);return;}}
+  if(!k.remoteId){toast('A campanha ainda não está sincronizada na nuvem.',true);return;}
+  const isOwner=k.ownerId===KMS_CURRENT_USER.id;
+  if(asHost&&!isOwner){toast('Somente o mestre que criou a campanha pode abrir a sala.',true);return;}
+  if(BOARD.channel)await boardDisconnect();
+  BOARD.host=isOwner;BOARD.room=k.remoteId;
+  const channel=kmsCloud.channel('kan-board:'+k.remoteId,{config:{private:true,presence:{key:KMS_CURRENT_USER.id}}});
+  BOARD.channel=channel;
+  channel.on('broadcast',{event:'board_hello'},()=>{if(BOARD.host)boardBroadcast();});
+  channel.on('broadcast',{event:'board_state'},({payload})=>{
+    if(!payload||!payload.state)return;
+    const current=boardCamp();if(!current)return;
+    if(BOARD.host){
+      current.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},payload.state);
+      touchCamp(current);save();
+      channel.send({type:'broadcast',event:'board_state',payload:{state:JSON.parse(JSON.stringify(current.mesa2d))}});
+      boardRender();
+    }else{
+      current.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},payload.state);
+      try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}
+      boardRender();
+    }
+  });
+  channel.on('presence',{event:'sync'},()=>boardRenderPresence());
+  channel.subscribe(async status=>{
+    if(status!=='SUBSCRIBED')return;
+    await channel.track({user_id:KMS_CURRENT_USER.id,name:KMS_CURRENT_USER.user_metadata?.display_name||KMS_CURRENT_USER.email?.split('@')[0]||'Jogador',role:BOARD.host?'Mestre':'Jogador'});
+    boardSetStatus(BOARD.host?'Mestre conectado à mesa':'Conectado à mesa');
+    if(BOARD.host)boardBroadcast();
+    else channel.send({type:'broadcast',event:'board_hello',payload:{user_id:KMS_CURRENT_USER.id}});
+    boardRenderPresence();toast('Conectado à mesa virtual!');
+  });
 }
-async function boardJoinRoom(){
-  try{
-    await boardEnsurePeer();
-    if(BOARD.peer)boardDisconnect();
-    const room=(prompt('Digite o código da sala enviado pelo mestre:','')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
-    if(!room)return;
-    const peer=new Peer();BOARD.peer=peer;BOARD.host=false;BOARD.room=room;BOARD.conns=[];
-    peer.on('open',()=>{
-      const conn=peer.connect('kms-'+room,{reliable:true});BOARD.conns=[conn];
-      conn.on('open',()=>{boardSetStatus('Conectado à sala '+room+' · sincronizando…');conn.send({type:'hello'});toast('Conectado à mesa!');});
-      conn.on('data',msg=>{
-        if(!msg||!['snapshot','state'].includes(msg.type)||!msg.state)return;
-        const k=boardCamp();if(!k)return;
-        k.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},msg.state);
-        save();boardRender();boardSetStatus('Conectado à sala '+room+' · sincronizado');
-      });
-      conn.on('close',()=>boardSetStatus('Conexão encerrada'));
-      conn.on('error',()=>boardSetStatus('Falha na conexão com a sala'));
-    });
-    peer.on('error',e=>{boardSetStatus('Não foi possível conectar: '+e.type);toast('Falha ao entrar na sala: '+e.type,true);});
-    peer.on('disconnected',()=>boardSetStatus('Conexão com o servidor da sala interrompida.'));
-  }catch(e){toast(e.message||'Falha ao entrar na sala.',true);}
-}
+async function boardHostRoom(){await boardConnectRealtime(true);}
+async function boardJoinRoom(){await boardConnectRealtime(false);}
 let BOARD_LAST_LIVE_BROADCAST=0;
-function boardBroadcastLive(){
-  const now=Date.now();
-  if(now-BOARD_LAST_LIVE_BROADCAST<120)return;
-  BOARD_LAST_LIVE_BROADCAST=now;
-  boardBroadcast();
+function boardBroadcastLive(){const now=Date.now();if(now-BOARD_LAST_LIVE_BROADCAST<120)return;BOARD_LAST_LIVE_BROADCAST=now;boardBroadcast();}
+function boardBroadcast(){const k=boardCamp();if(!k||!BOARD.channel)return;const state=JSON.parse(JSON.stringify(k.mesa2d||{}));BOARD.channel.send({type:'broadcast',event:'board_state',payload:{state}});}
+async function boardDisconnect(){if(BOARD.channel){const ch=BOARD.channel;BOARD.channel=null;try{await ch.untrack();await kmsCloud.removeChannel(ch);}catch(e){}}BOARD.peer=null;BOARD.conns=[];BOARD.host=false;BOARD.room='';BOARD.onlinePlayers=[];boardSetStatus('Desconectado · mapa local');boardRender();}
+function boardRenderPresence(){
+  const k=boardCamp(),status=$('#boardStatus');if(!status||!status.parentElement)return;
+  let title=$('#boardCampaignTitle');
+  if(!title){title=document.createElement('strong');title.id='boardCampaignTitle';title.style.cssText='font-size:13px;color:#fff;margin-right:10px';status.parentElement.insertBefore(title,status);}
+  title.textContent='Mesa: '+(k?.name||'Campanha');
+  let list=$('#boardPlayers');
+  if(!list){list=document.createElement('span');list.id='boardPlayers';list.style.cssText='font-size:12px;color:var(--txt2);margin-left:10px';status.insertAdjacentElement('afterend',list);}
+  const players=BOARD.onlinePlayers||[];
+  list.textContent='Players na mesa: '+(players.length?players.map(p=>p.name).join(', '):'ninguém conectado');
+  if(BOARD.channel){const state=BOARD.channel.presenceState();BOARD.onlinePlayers=Object.values(state).flat().map(p=>({name:p.name||'Jogador',role:p.role||'Jogador'}));list.textContent='Players na mesa: '+(BOARD.onlinePlayers.length?BOARD.onlinePlayers.map(p=>p.name+' ('+p.role+')').join(', '):'ninguém conectado');}
 }
-function boardBroadcast(){
-  const k=boardCamp();if(!k||!BOARD.peer)return;
-  const state=JSON.parse(JSON.stringify(k.mesa2d||{}));
-  if(BOARD.host){BOARD.conns.forEach(c=>{if(c.open)c.send({type:'snapshot',state});});}
-  else BOARD.conns.forEach(c=>{if(c.open)c.send({type:'state',state});});
-}
-function boardDisconnect(){if(BOARD.peer){try{BOARD.conns.forEach(c=>c.close());BOARD.peer.destroy();}catch(e){}}BOARD.peer=null;BOARD.conns=[];BOARD.host=false;BOARD.room='';boardSetStatus('Desconectado · mapa local');boardRender();}
 $('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.board-token')){BOARD.selectedToken=null;$('#boardTokens')?.querySelectorAll('.board-token').forEach(token=>token.classList.remove('selected'));}if(BOARD.drawing){boardDrawStart(e);return;}if(BOARD.ruler){const b=boardCamp()?.mesa2d||{},world=$('#boardWorld'),r=world.getBoundingClientRect(),w=Number(b.largura)||1100,h=Number(b.altura)||720;if(!r.width||!r.height)return;const x=Math.max(0,Math.min(w,(e.clientX-r.left)/r.width*w)),y=Math.max(0,Math.min(h,(e.clientY-r.top)/r.height*h));if(!BOARD.rulerStart){BOARD.rulerStart={x,y};BOARD.rulerMeasurement=null;boardRender();}else{const dx=x-BOARD.rulerStart.x,dy=y-BOARD.rulerStart.y,dist=Math.hypot(dx,dy),cell=Number(b.gridSize)||50,meters=(dist/cell)*(Number(b.metersPerCell)||1.5);BOARD.rulerMeasurement={x1:BOARD.rulerStart.x,y1:BOARD.rulerStart.y,x2:x,y2:y,label:meters.toLocaleString('pt-BR',{maximumFractionDigits:2})+' m'};BOARD.rulerStart=null;boardRender();toast('Distância: '+BOARD.rulerMeasurement.label);}return;}});
 $('#boardStage')?.addEventListener('pointermove',boardDrawMove);
 $('#boardStage')?.addEventListener('pointerup',boardDrawEnd);
