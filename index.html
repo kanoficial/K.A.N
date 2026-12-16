@@ -1407,6 +1407,7 @@ function paneAtaques(c) {
 function rollAction(id) {
   const c=getChar(CUR.char),a=c&&(c.ataques||[]).find(x=>x.id===id); if(!a)return;
   const p=PERICIAS.find(x=>x[0]===a.pericia)||['', 'int']; const qtd=Math.max(0,Number((c.attrs||{})[p[1]])||0); const dados=Array.from({length:qtd>0?qtd:2},()=>d20()); const die=qtd>0?Math.max(...dados):Math.min(...dados); const bonus=skillTotal(c,a.pericia,p[1])+(Number(a.bonus)||0); const resultado=die+bonus;
+  campRecordRoll(c, resultado);
   const out=$('#actionRollOut'); if(out)out.innerHTML=`<div class="roll-box ${die===20?'crit':die===1?'fail':''}"><div class="roll-num">${resultado}</div><div><b>${esc(a.nome||'Ação')}</b><div class="hint">${dados.length}d20 [${dados.join(', ')}] · ${qtd>0?'maior':'menor (atributo 0)'} = ${die} ${sign(bonus)} · ${die===20?'20 natural':die===1?'1 natural':'teste realizado'}</div></div></div>`;
   toast((a.nome||'Ação')+': '+resultado);
 }
@@ -1922,7 +1923,7 @@ function campPaneEscudo(k) {
     </div><div class="panel"><h2>Rolagem rápida</h2><p class="hint">Role dados sem sair do escudo do mestre.</p><div class="grid g2"><div class="field"><label>Quantidade</label><input id="gmDiceQty" type="number" min="1" max="30" value="1"></div><div class="field"><label>Faces</label><select id="gmDiceFaces"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option><option>100</option></select></div><div class="field"><label>Bônus</label><input id="gmDiceBonus" type="number" value="0"></div><div class="field" style="justify-content:end"><button class="btn primary" onclick="gmRollDice()">Rolar</button></div></div><div id="gmDiceOut" class="dice-out">O resultado aparecerá aqui.</div>
     <div class="divider"></div><h3>Materiais privados</h3>${privados.length?privados.map(h=>`<details class="list-item"><summary><b>${esc(h.titulo)}</b> · ${esc(h.tipo)}</summary><p style="white-space:pre-wrap">${esc(h.conteudo)}</p></details>`).join(''):`<p class="hint">Nenhum handout privado. Crie materiais na aba Mesa virtual.</p>`}</div></div>`;
 }
-function gmRollDice(){const q=clamp(parseInt(($('#gmDiceQty')||{}).value,10)||1,1,30),f=parseInt(($('#gmDiceFaces')||{}).value,10)||20,b=parseInt(($('#gmDiceBonus')||{}).value,10)||0;const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*f));const total=rs.reduce((a,v)=>a+v,0)+b;const out=$('#gmDiceOut');if(out)out.innerHTML=`<div class="dice-total">${total}</div><div>${q}d${f}${b?sign(b):''}</div><div class="mono">[${rs.join(', ')}]</div>`;}
+function gmRollDice(){const q=clamp(parseInt(($('#gmDiceQty')||{}).value,10)||1,1,30),f=parseInt(($('#gmDiceFaces')||{}).value,10)||20,b=parseInt(($('#gmDiceBonus')||{}).value,10)||0;const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*f));const total=rs.reduce((a,v)=>a+v,0)+b;if(CUR.camp)campRecordRoll(null,total);const out=$('#gmDiceOut');if(out)out.innerHTML=`<div class="dice-total">${total}</div><div>${q}d${f}${b?sign(b):''}</div><div class="mono">[${rs.join(', ')}]</div>`;}
 
 function campPaneInfo(k) {
   const elenco = DB.chars.filter(function (c) { return c.campId === k.id; });
