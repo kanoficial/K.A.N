@@ -402,7 +402,7 @@ footer b{color:var(--txt2)}
     <h1 id="authTitle">Bem-vindo ao K.A.N</h1>
     <p class="auth-sub">Entre na sua conta ou crie uma para começar.</p>
     <div class="auth-tabs"><button type="button" id="authLoginTab" class="active" onclick="kmsSetAuthMode('login')">Entrar</button><button type="button" id="authRegisterTab" onclick="kmsSetAuthMode('register')">Criar conta</button></div>
-    <form id="authForm" onsubmit="kmsSubmitAuth(event)">
+    <form id="authForm" novalidate onsubmit="kmsSubmitAuth(event)">
       <label class="auth-field" for="kmsUsername">Nome de usuário</label><input class="auth-input" id="kmsUsername" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Seu usuário" oninput="kmsUpdateSubmitState()">
       <label class="auth-field" for="kmsEmail">E-mail</label><input class="auth-input" id="kmsEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" oninput="kmsUpdateSubmitState()">
       <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Pelo menos 6 caracteres" oninput="kmsUpdateSubmitState()">
@@ -3123,11 +3123,11 @@ function kmsUuid(){
 function kmsEmail(){ return String($('#kmsEmail')?.value || '').trim().toLowerCase(); }
 function kmsDisplayName(){ return String($('#kmsUsername')?.value || '').trim().replace(/[^\p{L}\p{N}_ -]/gu,'').slice(0,24) || 'Jogador'; }
 function kmsUpdateSubmitState(){
-  const email=$('#kmsEmail'), pass=$('#kmsPassword'), submit=$('#authSubmit'), user=$('#kmsUsername');
-  if(!email||!pass||!submit||!user)return;
-  const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
-  const nameOk=KMS_AUTH_MODE==='login'||user.value.trim().length>=3;
-  submit.disabled=!(emailOk&&pass.value.length>=6&&nameOk);
+  const submit=$('#authSubmit');
+  if(!submit)return;
+  // Keep the action clickable: validation happens on submit and explains
+  // exactly which field is missing instead of leaving a disabled button.
+  if(submit.textContent!=='Conectando…') submit.disabled=false;
 }
 function kmsSetAuthMode(mode){
   KMS_AUTH_MODE=mode==='register'?'register':'login';
@@ -3164,7 +3164,11 @@ async function kmsFinishPasswordRecovery(){
 async function kmsSubmitAuth(event){
   event.preventDefault();
   const email=kmsEmail(), password=$('#kmsPassword').value, error=$('#authError'), submit=$('#authSubmit');
-  error.textContent=''; submit.disabled=true; submit.textContent='Conectando…';
+  error.textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent='Digite um e-mail válido.';$('#kmsEmail').focus();return;}
+  if(password.length<6){error.textContent='Digite sua senha (mínimo de 6 caracteres).';$('#kmsPassword').focus();return;}
+  if(KMS_AUTH_MODE==='register'&&kmsDisplayName().trim().length<3){error.textContent='Digite um nick com pelo menos 3 caracteres.';$('#kmsUsername').focus();return;}
+  submit.disabled=true; submit.textContent='Conectando…';
   try{
     let result;
     if(KMS_AUTH_MODE==='register'){
