@@ -384,6 +384,7 @@ footer b{color:var(--txt2)}
 .auth-card h1{text-align:center;font-size:25px;margin-bottom:5px}.auth-sub{text-align:center;color:var(--txt2);font-size:13px;margin-bottom:22px}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px;border-radius:10px;background:#09080b;margin-bottom:18px}
 .auth-tabs button{padding:9px;border-radius:8px;color:var(--txt2)}.auth-tabs button.active{background:#351019;color:#fff}
+#authGate .auth-tabs{position:relative;z-index:2;pointer-events:auto}#authGate .auth-tabs button{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation}#authGate .auth-card{position:relative;z-index:1}
 .auth-field{display:block;margin:12px 0 5px;color:var(--txt2);font-size:13px}.auth-input{width:100%;padding:12px 13px;border:1px solid var(--line2);border-radius:9px;background:#09080b;color:var(--txt)}
 .auth-submit{width:100%;margin-top:18px;padding:12px;border-radius:9px;background:var(--red);color:#fff;font-weight:700}.auth-submit:disabled{opacity:.45;cursor:not-allowed}
 .auth-error{min-height:20px;margin-top:10px;color:#ff8290;font-size:13px;text-align:center}.auth-note{margin-top:16px;padding:10px;border:1px solid #55421f;border-radius:9px;background:#211a0d;color:#d7bd83;font-size:11px;line-height:1.45}
@@ -3351,8 +3352,19 @@ doDelCamp=function(id){
 const kmsDupCampOriginal=dupCamp;
 dupCamp=function(id){kmsDupCampOriginal(id);const k=DB.camps[DB.camps.length-1];if(k){k.remoteId=null;k.ownerId=null;save();}};
 
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kmsRestoreSession,{once:true});
-else kmsRestoreSession();
+// Garante que as abas de autenticação respondam mesmo se o HTML inline for bloqueado.
+function kmsBindAuthTabs(){
+  const login=$('#authLoginTab'), register=$('#authRegisterTab');
+  if(login) login.addEventListener('click',()=>kmsSetAuthMode('login'));
+  if(register) register.addEventListener('click',()=>kmsSetAuthMode('register'));
+  ['kmsUsername','kmsEmail','kmsPassword'].forEach(id=>{
+    const field=$('#'+id);
+    if(field) field.addEventListener('input',kmsUpdateSubmitState);
+  });
+  kmsSetAuthMode('login');
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{kmsBindAuthTabs();kmsRestoreSession();},{once:true});
+else {kmsBindAuthTabs();kmsRestoreSession();}
 </script>
 
 </body>
