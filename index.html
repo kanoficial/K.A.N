@@ -1845,11 +1845,18 @@ function campPaneRollHistory(k) {
     (rows ? '<div class="grid g4">' + rows + '</div>' : '<div class="empty">Nenhuma rolagem registrada nesta campanha.</div>') + '</div>';
 }
 function campRecordRoll(c, result) {
-  const k = c && c.campId ? getCamp(c.campId) : boardCamp();
+  const linked = c && c.campId ? getCamp(c.campId) : null;
+  const k = linked || boardCamp() || getCamp(CUR.camp);
   if (!k || !Number.isFinite(Number(result))) return;
   k.historicoRolagens = Array.isArray(k.historicoRolagens) ? k.historicoRolagens : [];
-  k.historicoRolagens.push(Number(result)); k.historicoRolagens = k.historicoRolagens.slice(-200);
-  touchCamp(k); save();
+  k.historicoRolagens.push(Number(result));
+  k.historicoRolagens = k.historicoRolagens.slice(-200);
+  k.updated = Date.now();
+  save();
+  if (CUR.camp === k.id && CTAB === 'historico') renderCampBody();
+  if (KMS_CURRENT_USER && k.remoteId && typeof kmsSyncCloud === 'function') {
+    kmsSyncCloud().catch(e => console.warn('Falha ao sincronizar histórico de rolagens:', e));
+  }
 }
 function campClearRollHistory() {
   const k = getCamp(CUR.camp); if (!k) return;
