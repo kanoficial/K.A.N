@@ -3085,7 +3085,7 @@ async function kmsSubmitAuth(event){
       result=await kmsCloud.auth.signUp({email,password,options:signupOptions});
       if(result.error) throw result.error;
       if(!result.data.session){
-        error.textContent='Conta criada! Confirme o e-mail enviado para sua caixa de entrada e depois entre.';
+        error.textContent='O Supabase ainda está exigindo confirmação por e-mail. Para entrar sem abrir o e-mail, o administrador precisa desativar “Confirm email” em Authentication → Sign In / Providers → Email no painel do Supabase. Depois, crie a conta novamente.';
         return;
       }
     }else{
