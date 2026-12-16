@@ -390,7 +390,6 @@ footer b{color:var(--txt2)}
 #accountBadge{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:12px;margin-left:auto}#accountBadge button{padding:6px 9px;border:1px solid var(--line2);border-radius:7px;color:var(--txt)}
 @media(max-width:600px){.auth-card{padding:22px 18px}#accountBadge span{display:none}}
 
-.auth-forgot{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:transparent;color:var(--accent);cursor:pointer;font:inherit;font-size:13px}.auth-forgot:hover{text-decoration:underline}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -402,13 +401,12 @@ footer b{color:var(--txt2)}
     <h1 id="authTitle">Bem-vindo ao K.A.N</h1>
     <p class="auth-sub">Entre na sua conta ou crie uma para começar.</p>
     <div class="auth-tabs"><button type="button" id="authLoginTab" class="active" onclick="kmsSetAuthMode('login')">Entrar</button><button type="button" id="authRegisterTab" onclick="kmsSetAuthMode('register')">Criar conta</button></div>
-    <form id="authForm" novalidate onsubmit="kmsSubmitAuth(event)">
+    <form id="authForm" onsubmit="kmsSubmitAuth(event)">
       <label class="auth-field" for="kmsUsername">Nome de usuário</label><input class="auth-input" id="kmsUsername" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Seu usuário" oninput="kmsUpdateSubmitState()">
       <label class="auth-field" for="kmsEmail">E-mail</label><input class="auth-input" id="kmsEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" oninput="kmsUpdateSubmitState()">
       <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Pelo menos 6 caracteres" oninput="kmsUpdateSubmitState()">
       <button class="auth-submit" id="authSubmit" type="submit" disabled>Entrar</button>
     </form>
-    <button type="button" class="auth-forgot" id="authForgot" onclick="kmsForgotPassword()">Esqueci minha senha</button>
     <div class="auth-error" id="authError" aria-live="polite"></div>
     <div class="auth-note"><b>Conta online:</b> use seu e-mail para criar a conta. Personagens e campanhas serão sincronizados com a nuvem quando o K.A.N estiver aberto com internet. Não compartilhe sua senha.</div>
   </div>
@@ -3109,8 +3107,7 @@ function kmsRestoreSession() {
 /* ---------- K.A.N ONLINE: Supabase Auth + sincronização ---------- */
 const KMS_SUPABASE_URL = 'https://rvgpzlyvwlmqnpvmsonu.supabase.co';
 const KMS_SUPABASE_KEY = 'sb_publishable_sqY6CC5IgVuvVXqRFs3zow_RR9Kpj2Y';
-const KMS_AUTH_REDIRECT_URL = 'https://tuzimalves13-cmd.github.io/K.A.N/';
-const kmsCloud = window.supabase.createClient(KMS_SUPABASE_URL, KMS_SUPABASE_KEY, {auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+const kmsCloud = window.supabase.createClient(KMS_SUPABASE_URL, KMS_SUPABASE_KEY);
 let kmsCloudTimer = null;
 let kmsCloudBusy = false;
 let kmsCloudReady = false;
@@ -3123,11 +3120,11 @@ function kmsUuid(){
 function kmsEmail(){ return String($('#kmsEmail')?.value || '').trim().toLowerCase(); }
 function kmsDisplayName(){ return String($('#kmsUsername')?.value || '').trim().replace(/[^\p{L}\p{N}_ -]/gu,'').slice(0,24) || 'Jogador'; }
 function kmsUpdateSubmitState(){
-  const submit=$('#authSubmit');
-  if(!submit)return;
-  // Keep the action clickable: validation happens on submit and explains
-  // exactly which field is missing instead of leaving a disabled button.
-  if(submit.textContent!=='Conectando…') submit.disabled=false;
+  const email=$('#kmsEmail'), pass=$('#kmsPassword'), submit=$('#authSubmit'), user=$('#kmsUsername');
+  if(!email||!pass||!submit||!user)return;
+  const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+  const nameOk=KMS_AUTH_MODE==='login'||user.value.trim().length>=3;
+  submit.disabled=!(emailOk&&pass.value.length>=6&&nameOk);
 }
 function kmsSetAuthMode(mode){
   KMS_AUTH_MODE=mode==='register'?'register':'login';
@@ -3141,40 +3138,17 @@ function kmsSetAuthMode(mode){
   $('#authError').textContent='';
   kmsUpdateSubmitState();
 }
-async function kmsForgotPassword(){
-  const email=kmsEmail(),error=$('#authError'),button=$('#authForgot');
-  if(!email){error.textContent='Digite seu e-mail primeiro.';$('#kmsEmail').focus();return;}
-  if(button){button.disabled=true;button.textContent='Enviando…';}
-  error.textContent='';
-  try{
-    const {error:e}=await kmsCloud.auth.resetPasswordForEmail(email,{redirectTo:KMS_AUTH_REDIRECT_URL});
-    if(e)throw e;
-    error.textContent='Se esse e-mail estiver cadastrado, enviaremos um link de recuperação. Confira a caixa de entrada e o spam.';
-  }catch(e){error.textContent=e.message||'Não foi possível enviar o e-mail.';}
-  finally{if(button){button.disabled=false;button.textContent='Esqueci minha senha';}}
-}
-async function kmsFinishPasswordRecovery(){
-  const password=prompt('Digite uma nova senha com pelo menos 6 caracteres:');
-  if(password===null)return;
-  if(password.length<6){alert('A senha precisa ter pelo menos 6 caracteres.');return;}
-  const {error}=await kmsCloud.auth.updateUser({password});
-  if(error){alert('Não foi possível atualizar a senha: '+error.message);return;}
-  alert('Senha atualizada com sucesso.');
-}
 async function kmsSubmitAuth(event){
   event.preventDefault();
   const email=kmsEmail(), password=$('#kmsPassword').value, error=$('#authError'), submit=$('#authSubmit');
-  error.textContent='';
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent='Digite um e-mail válido.';$('#kmsEmail').focus();return;}
-  if(password.length<6){error.textContent='Digite sua senha (mínimo de 6 caracteres).';$('#kmsPassword').focus();return;}
-  if(KMS_AUTH_MODE==='register'&&kmsDisplayName().trim().length<3){error.textContent='Digite um nick com pelo menos 3 caracteres.';$('#kmsUsername').focus();return;}
-  submit.disabled=true; submit.textContent='Conectando…';
+  error.textContent=''; submit.disabled=true; submit.textContent='Conectando…';
   try{
     let result;
     if(KMS_AUTH_MODE==='register'){
       const display_name=kmsDisplayName();
       if(display_name.length<3) throw new Error('O nome de usuário precisa ter pelo menos 3 caracteres.');
-      const signupOptions={data:{display_name},emailRedirectTo:KMS_AUTH_REDIRECT_URL};
+      const signupOptions={data:{display_name}};
+      if(/^https?:$/.test(location.protocol)) signupOptions.emailRedirectTo=location.origin+location.pathname;
       result=await kmsCloud.auth.signUp({email,password,options:signupOptions});
       if(result.error) throw result.error;
       if(!result.data.session){
@@ -3194,27 +3168,32 @@ async function kmsStartSession(user){
   const label=user.user_metadata?.display_name || user.email?.split('@')[0] || 'Jogador';
   KEY='kamsamida_user_'+user.id+'_v1';
   try{
-    if(!localStorage.getItem(KEY)){const old=localStorage.getItem('kamsamida_v1');if(old)localStorage.setItem(KEY,old);}
+    if(!localStorage.getItem(KEY)){
+      const old=localStorage.getItem('kamsamida_v1');
+      if(old) localStorage.setItem(KEY,old);
+    }
     localStorage.setItem(KMS_SESSION_KEY,user.id);
   }catch(_){}
   $('#authGate').hidden=true; $('#accountBadge').hidden=false; $('#accountName').textContent='Conta: '+label;
   DB={chars:[],camps:[],meta:{v:1,tools:{dice:[],init:[],initByCamp:{},notes:'',notesAt:0}}};
   if(!KMS_APP_STARTED) initApp(); else { load(); go('home'); }
-  try{await kmsLoadCloud();await kmsHandleInviteLink();}
-  catch(e){console.error('Falha ao carregar dados da nuvem:',e);toast('Você entrou, mas a sincronização falhou. Verifique sua internet e atualize a página.',true);}
+  await kmsLoadCloud();
+  await kmsHandleInviteLink();
   go('home');
 }
 async function kmsRestoreSession(){
-  kmsSetAuthMode('login');kmsUpdateSubmitState();
+  kmsSetAuthMode('login'); kmsUpdateSubmitState();
   if(!kmsAuthListenerSet){
     kmsAuthListenerSet=true;
-    kmsCloud.auth.onAuthStateChange((event)=>{
-      if(event==='SIGNED_OUT'){KMS_CURRENT_USER=null;$('#accountBadge').hidden=true;$('#authGate').hidden=false;}
-      if(event==='PASSWORD_RECOVERY')setTimeout(kmsFinishPasswordRecovery,0);
+    kmsCloud.auth.onAuthStateChange((event,session)=>{
+      if(event==='SIGNED_OUT'){
+        KMS_CURRENT_USER=null; $('#accountBadge').hidden=true; $('#authGate').hidden=false;
+      }
     });
   }
-  try{const {data,error}=await kmsCloud.auth.getSession();if(error)throw error;if(data.session?.user)await kmsStartSession(data.session.user);}
-  catch(e){console.error('Falha ao restaurar sessão:',e);$('#authError').textContent='Não foi possível verificar a sessão. Tente entrar novamente.';}
+  const {data,error}=await kmsCloud.auth.getSession();
+  if(error){ $('#authError').textContent='Não foi possível verificar sua sessão. '+error.message; return; }
+  if(data.session?.user) await kmsStartSession(data.session.user);
 }
 async function kmsLogout(){
   if(!confirm('Deseja sair da sua conta? Os dados sincronizados continuarão salvos na nuvem.'))return;
