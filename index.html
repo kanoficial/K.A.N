@@ -3278,7 +3278,7 @@ function boardRenderFog(){
  const master=boardIsMaster();
  canvas.style.display=b.fog?'block':'none';
  canvas.style.pointerEvents='none';
- canvas.style.opacity=master?'0.14':'0.88';
+ canvas.style.opacity=master?'0.14':'1';
  const w=Math.max(1,Number(b.largura)||1100),h=Math.max(1,Number(b.altura)||720);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;canvas.dataset.mask='__unset__';canvas.dataset.baseFog='';}
  const ctx=canvas.getContext('2d'),src=b.fogMask||'';
