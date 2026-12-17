@@ -720,7 +720,6 @@ function normCamp(raw) {
   c.cenas = (raw && raw.cenas || []).map(x => ({ id: x.id || uid(), nome: x.nome || 'Nova cena', imagem: x.imagem || '', descricao: x.descricao || '', notas: x.notas || '' }));
   c.handouts = (raw && raw.handouts || []).map(x => ({ id: x.id || uid(), titulo: x.titulo || 'Documento', tipo: x.tipo || 'Pista', conteudo: x.conteudo || '', privado: !!x.privado }));
   c.mesa2d = Object.assign({ mapa: '', tokens: [], desenhos: [], grid: true, zoom: 1 }, raw && raw.mesa2d || {});
-  c.mesaToken = Object.assign({ mapa: '', tokens: [], objetos: [], desenhos: [], dadosRolados: [], grid: true, gridSize: 50, metersPerCell: 1.5, mapFit: 'contain', zoom: 1, fog: false, largura: 1100, altura: 720 }, raw && raw.mesaToken || {});
   c.mesa2d.tokens = Array.isArray(c.mesa2d.tokens) ? c.mesa2d.tokens : [];
   c.mesa2d.desenhos = Array.isArray(c.mesa2d.desenhos) ? c.mesa2d.desenhos : [];
   c.mesa2d.zoom = Math.max(.35, Math.min(2.5, Number(c.mesa2d.zoom) || 1));
@@ -2925,7 +2924,7 @@ async function boardStartRealtime(){
   if(!k.remoteId){await kmsSyncCloud();if(!k.remoteId)throw new Error('A campanha ainda não foi sincronizada com a nuvem.');}
   if(BOARD_RT_CHANNEL){await kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}
   const campaignId=k.remoteId;
-  const applyRemote=row=>{if(!row||!row.state)return;const current=boardCamp();if(!current||current.remoteId!==campaignId)return;BOARD_RT_LAST_REMOTE=Date.now();const remote=row.state;if(remote.mesa2d||remote.mesaToken){current.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remote.mesa2d||current.mesa2d||{});current.mesaToken=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remote.mesaToken||current.mesaToken||{});}else{current.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remote);}save();boardRender();boardSetStatus('Mesa sincronizada em tempo real');};
+  const applyRemote=row=>{if(!row||!row.state)return;const current=boardCamp();if(!current||current.remoteId!==campaignId)return;BOARD_RT_LAST_REMOTE=Date.now();const remote=row.state;current.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remote.mesa2d||remote||current.mesa2d||{});save();boardRender();boardSetStatus('Mesa sincronizada em tempo real');};
   const {data,error}=await kmsCloud.from('campaign_board_state').select('state,updated_by,updated_at').eq('campaign_id',campaignId).maybeSingle();
   if(error)throw error;
   if(data)applyRemote(data);
