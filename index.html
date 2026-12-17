@@ -676,7 +676,10 @@ footer b{color:var(--txt2)}
     <button class="btn sm" type="button" onclick="boardTogglePanel('resources')" data-tooltip="Biblioteca de recursos" aria-label="Biblioteca de recursos">📚</button>
     <button class="btn sm" type="button" onclick="boardTogglePanel('extensions')" data-tooltip="Extensões" aria-label="Extensões">🧩</button>
     <button class="btn sm" id="boardFogBtn" type="button" onclick="boardToggleFog()" data-tooltip="Névoa" aria-label="Névoa">🌫</button>
-<div class="board-stage" id="boardStage">
+<button class="btn sm" onclick="boardTogglePanel('combat')" data-tooltip="Combate" aria-label="Combate">⚔️</button>
+    <button class="btn sm" onclick="boardTogglePanel('chat')" data-tooltip="Chat" aria-label="Chat">💬</button>
+    <button class="btn sm" onclick="boardTogglePanel('library')" data-tooltip="Biblioteca da mesa" aria-label="Biblioteca da mesa">📚</button>
+    <div class="board-stage" id="boardStage">
     <div class="board-private-notes" id="boardPrivateNotes" aria-label="Anotações privadas"></div>
     <aside class="board-players" id="boardPlayers" aria-live="polite"><div class="board-players-head"><span>JOGADORES NA MESA</span><span class="board-players-count" id="boardPlayersCount">0</span></div><div class="board-players-list" id="boardPlayersList"><div class="board-players-empty">Conectando jogadores…</div></div></aside>
     <div class="board-world" id="boardWorld">
@@ -691,11 +694,7 @@ footer b{color:var(--txt2)}
       <svg class="board-draw" id="boardDraw" viewBox="0 0 1100 720" preserveAspectRatio="none"></svg>
     </div>
     <div id="boardTokenControls" style="position:absolute;inset:0;z-index:100;pointer-events:none"></div>
-    <div class="board-extra-tools">
-      <button class="btn sm" onclick="boardTogglePanel('combat')">⚔ Combate</button>
-      <button class="btn sm" onclick="boardTogglePanel('chat')">💬 Chat</button>
-      <button class="btn sm" onclick="boardTogglePanel('library')">▤ Biblioteca</button>
-    </div>
+
     <section class="board-extra-panel" id="boardCombatPanel" hidden></section>
     <section class="board-extra-panel" id="boardChatPanel" hidden></section>
     <section class="board-extra-panel" id="boardLibraryPanel" hidden></section>
@@ -4441,8 +4440,8 @@ function boardInstallCamera(){
     const r=stage.getBoundingClientRect(),cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;
     const raw=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*stage.clientHeight:e.deltaY;
     const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
-    const steps=Math.max(-4,Math.min(4,raw/100));
-    const next=Math.max(.15,Math.min(4.5,old*Math.pow(1.1,-steps)));
+    const steps=Math.max(-1,Math.min(1,raw/100));
+    const next=Math.max(.15,Math.min(4.5,old*Math.pow(1.08,-steps)));
     const px=Number(b.panX)||0,py=Number(b.panY)||0;
     b.panX=px+cx-(cx-px)*next/old;
     b.panY=py+cy-(cy-py)*next/old;
