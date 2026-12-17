@@ -646,6 +646,34 @@ function esc(s) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
   });
 }
+function kanCleanImportedData(value,depth,key){
+  depth=depth||0;key=key||'';
+  if(depth>14)throw new Error('Estrutura de backup muito profunda.');
+  if(value===null||typeof value==='boolean'||typeof value==='number')return value;
+  if(typeof value==='string'){
+    if(value.length>5000000)throw new Error('Campo do backup grande demais.');
+    const k=key.toLowerCase().replace(/[_-]/g,'');
+    if(['remoteid','ownerid','invitecode','invitetoken','codeexpiresat'].includes(k))return undefined;
+    if(['foto','capa','imagem','mapa','avatarurl'].includes(k)&&value)return /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(value)?value:'';
+    if(k==='id'||k.endsWith('id'))return value.replace(/[^a-z0-9_-]/gi,'_').slice(0,80)||uid();
+    return value;
+  }
+  if(Array.isArray(value)){
+    if(value.length>1000)throw new Error('Lista muito grande no backup.');
+    return value.map(v=>kanCleanImportedData(v,depth+1,key));
+  }
+  if(typeof value==='object'){
+    const out={},keys=Object.keys(value);
+    if(keys.length>250)throw new Error('Objeto muito grande no backup.');
+    keys.forEach(k=>{
+      if(['__proto__','prototype','constructor'].includes(k.toLowerCase()))return;
+      const cleaned=kanCleanImportedData(value[k],depth+1,k);
+      if(cleaned!==undefined)out[k]=cleaned;
+    });
+    return out;
+  }
+  return undefined;
+}
 const d20 = () => Math.floor(Math.random() * 20) + 1;
 const sign = n => (Number(n) >= 0 ? '+' + Number(n) : String(Number(n)));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -2511,8 +2539,24 @@ function handoutModal(x){const v=x||{id:uid(),titulo:'',tipo:'Pista',conteudo:''
 function saveHandout(id){const k=getCamp(CUR.camp);if(!k)return;let x=(k.handouts||[]).find(v=>v.id===id);if(!x){x={id:id};k.handouts=k.handouts||[];k.handouts.push(x);}x.titulo=$('#hoTitle').value.trim()||'Sem título';x.tipo=$('#hoType').value;x.conteudo=$('#hoContent').value;x.privado=$('#hoPrivate').checked;touchCamp(k);closeModal();renderCampBody();toast('Material salvo.');}
 function deleteHandout(id){const k=getCamp(CUR.camp);if(!k)return;k.handouts=(k.handouts||[]).filter(x=>x.id!==id);touchCamp(k);renderCampBody();toast('Material removido.');}
 function exportCamp(id){const k=getCamp(id);if(!k)return;const chars=DB.chars.filter(c=>c.campId===id);const payload={app:'kamsamida',kind:'campaign',v:2,exported:new Date().toISOString(),campaign:k,chars:chars};const name=(k.name||'campanha').replace(/[^\wÀ-ÿ- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase();if(download('kamsamida-campanha-'+name+'.json',JSON.stringify(payload,null,2)))toast('Campanha pronta para compartilhar.');}
-function importCamp(input){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(String(reader.result));if(d.app!=='kamsamida'||d.kind!=='campaign'||!d.campaign)throw new Error('Arquivo inválido');const k=normCamp(d.campaign);k.id=uid();const map={};(d.chars||[]).forEach(raw=>{const c=normChar(raw),old=c.id;c.id=uid();map[old]=c.id;c.campId=k.id;DB.chars.push(c);});DB.camps.push(k);save();toast('Campanha e personagens importados.');renderCamps();}catch(e){toast('Esse arquivo não é uma campanha K.A.N válida.',true);}input.value='';};reader.readAsText(file);}
-
+function importCamp(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  if(file.size>8*1024*1024){toast('O arquivo precisa ter até 8 MB.',true);input.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const d=kanCleanImportedData(JSON.parse(String(reader.result)));
+      if(d.app!=='kamsamida'||d.kind!=='campaign'||!d.campaign||typeof d.campaign!=='object'||Array.isArray(d.campaign)||!Array.isArray(d.chars||[])||(d.chars||[]).length>100||!(d.chars||[]).every(x=>x&&typeof x==='object'&&!Array.isArray(x)))throw new Error('Arquivo inválido');
+      const k=normCamp(d.campaign);k.id=uid();k.remoteId=null;k.ownerId=null;
+      const imported=(d.chars||[]).map(raw=>normChar(raw));
+      imported.forEach(c=>{c.id=uid();c.remoteId=null;c.campId=k.id;});
+      DB.chars.push(...imported);DB.camps.push(k);save();toast('Campanha e personagens importados.');renderCamps();
+    }catch(e){toast('Arquivo inválido, perigoso ou grande demais. Nada foi importado.',true);}
+    input.value='';
+  };
+  reader.onerror=()=>{toast('Não foi possível ler o arquivo.',true);input.value='';};
+  reader.readAsText(file);
+}
 function wireCamp() {
   const box = $('#campBody');
   if (!box) return;
@@ -2855,11 +2899,12 @@ function exportAll() {
 function importAll(input) {
   const file = input.files && input.files[0];
   if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { toast('O backup precisa ter até 8 MB.', true); input.value=''; return; }
   const reader = new FileReader();
   reader.onload = function () {
     let d = null;
-    try { d = JSON.parse(String(reader.result)); } catch (e) { d = null; }
-    if (!d || (!Array.isArray(d.chars) && !Array.isArray(d.camps))) {
+    try { d = kanCleanImportedData(JSON.parse(String(reader.result))); } catch (e) { d = null; }
+    if (!d || (!Array.isArray(d.chars) && !Array.isArray(d.camps)) || (d.chars||[]).length>500 || (d.camps||[]).length>200 || !(d.chars||[]).every(x=>x&&typeof x==='object'&&!Array.isArray(x)) || !(d.camps||[]).every(x=>x&&typeof x==='object'&&!Array.isArray(x))) {
       toast('Arquivo inválido: não parece um backup do K.A.N.', true);
       input.value = '';
       return;
