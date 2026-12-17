@@ -3348,11 +3348,17 @@ function boardRenderPlayers(){
   const list=$('#boardPlayersList'),count=$('#boardPlayersCount');if(!list||!count)return;
   const states=BOARD_RT_CHANNEL?BOARD_RT_CHANNEL.presenceState():{};
   const players=new Map();
-  Object.keys(states).forEach(key=>(states[key]||[]).forEach(p=>{if(p&&p.user_id)players.set(p.user_id,p);}));
-  const ordered=Array.from(players.values()).sort((a,b)=>String(a.display_name||'Jogador').localeCompare(String(b.display_name||'Jogador'),'pt-BR'));
-  const masterId=boardCamp()?.ownerId||null;
+  Object.entries(states||{}).forEach(([presenceKey,entries])=>(Array.isArray(entries)?entries:[]).forEach(p=>{
+    if(!p)return;
+    const userId=String(p.user_id||presenceKey||'');
+    if(!userId)return;
+    const previous=players.get(userId)||{};
+    players.set(userId,{...previous,...p,user_id:userId});
+  }));
+  const ordered=Array.from(players.values()).sort((a,b)=>String(a.display_name||a.username||'Jogador').localeCompare(String(b.display_name||b.username||'Jogador'),'pt-BR'));
+  const masterId=String(boardCamp()?.ownerId||'');
   count.textContent=String(ordered.length);
-  list.innerHTML=ordered.length?ordered.map(p=>'<div class="board-player"><span class="board-player-dot"></span><span class="board-player-name">'+esc(p.display_name||'Jogador')+(p.user_id===masterId?' <span class="board-master-mark" title="Mestre da campanha">M</span>':'')+(p.user_id===KMS_CURRENT_USER?.id?' (você)':'')+'</span></div>').join(''):'<div class="board-players-empty">Ninguém conectado ainda.</div>';
+  list.innerHTML=ordered.length?ordered.map(p=>'<div class="board-player"><span class="board-player-dot"></span><span class="board-player-name">'+esc(p.display_name||p.username||'Jogador')+(String(p.user_id)===masterId?' <span class="board-master-mark" title="Mestre da campanha">M</span>':'')+(String(p.user_id)===String(KMS_CURRENT_USER?.id||'')?' (você)':'')+'</span></div>').join(''):'<div class="board-players-empty">Ninguém conectado ainda.</div>';
 }
 async function boardStartRealtime(){
   const k=boardCamp();if(!k||!KMS_CURRENT_USER)return;
@@ -3413,6 +3419,8 @@ async function boardStartRealtime(){
     .on('broadcast',{event:'board_chat_message'},message=>{const p=message&&message.payload;if(!p||!p.id||!p.text)return;const current=boardCamp();if(!current||current.remoteId!==campaignId)return;const b=boardData(current);b.chatMessages=Array.isArray(b.chatMessages)?b.chatMessages:[];if(!b.chatMessages.some(m=>m.id===p.id)){b.chatMessages.push(p);b.chatMessages=b.chatMessages.slice(-150);try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}boardRenderChat();}})
     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_board_state',filter:'campaign_id=eq.'+campaignId},payload=>{if(payload.new&&payload.new.updated_by===KMS_CURRENT_USER?.id)return;applyRemote(payload.new);})
     .on('presence',{event:'sync'},boardRenderPlayers)
+    .on('presence',{event:'join'},boardRenderPlayers)
+    .on('presence',{event:'leave'},boardRenderPlayers)
     .subscribe(async status=>{
       if(status==='SUBSCRIBED'){
         const meta=KMS_CURRENT_USER.user_metadata||{};
