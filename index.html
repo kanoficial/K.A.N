@@ -163,6 +163,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 
 /* ---------- HOME LANDING: apresentação de recursos ---------- */
 .kan-landing-hero{padding:62px 24px 34px;background:radial-gradient(ellipse 65% 90% at 50% 0%,rgba(179,18,31,.28),transparent 72%),linear-gradient(180deg,#171017,#0b090d)}
+.kan-pinterest-banner{width:min(100%,900px);margin:0 auto 30px;display:flex;justify-content:center;align-items:center;position:relative;z-index:1;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#100d12;box-shadow:0 12px 34px #0008}.kan-pinterest-banner iframe{display:block;width:100%;max-width:900px;height:420px;border:0;background:#100d12}@media(max-width:600px){.kan-pinterest-banner{margin-bottom:22px}.kan-pinterest-banner iframe{height:360px}}
 .kan-landing-hero .eyebrow{margin-top:2px;position:relative}
 .kan-landing-hero h1{font-size:clamp(38px,7vw,58px);letter-spacing:.2em;text-shadow:0 0 26px rgba(224,27,44,.28)}
 .kan-landing-hero p{max-width:620px;font-size:16px}
@@ -963,6 +964,7 @@ function renderHome() {
   const recent = DB.chars.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 3);
   $('#v-home').innerHTML = `
   <div class="hero kan-landing-hero">
+    <div class="kan-pinterest-banner"><iframe src="https://assets.pinterest.com/ext/embed.html?id=664140276295095081" title="Banner do K.A.N no Pinterest" width="100%" height="420" frameborder="0" scrolling="no" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <div class="eyebrow">PLATAFORMA DE RPG · ORDEM PARANORMAL</div>
     <h1>K.A.N</h1>
     <p>Crie agentes, organize campanhas e conduza suas sessões em uma mesa digital. Tudo reunido em um só lugar.</p>
