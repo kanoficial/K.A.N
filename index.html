@@ -472,7 +472,9 @@ footer b{color:var(--txt2)}
 /* Dicas flutuantes para os ícones da mesa */
 .board-overlay button[data-tooltip]{position:relative}
 .board-overlay button[data-tooltip]::after{content:attr(data-tooltip);position:absolute;left:50%;top:calc(100% + 9px);transform:translate(-50%,-4px);z-index:1000;padding:6px 9px;border:1px solid #554b5c;border-radius:7px;background:#211b27;color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:0 5px 16px #0009;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,transform .12s ease}
-.board-overlay button[data-tooltip]:hover::after,.board-overlay button[data-tooltip]:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.board-overlay .board-top button[data-tooltip]:hover,.board-overlay .board-top button[data-tooltip]:focus-visible{z-index:2147483647!important}
+.board-overlay .board-top button[data-tooltip]:hover::after,.board-overlay .board-top button[data-tooltip]:focus-visible::after{z-index:2147483647!important;opacity:1;visibility:visible;transform:translate(-50%,0)}
+.board-overlay .board-top button[data-tooltip]::after{isolation:isolate}
 /* ---------- MESA 2D COLABORATIVA ---------- */
 .board-overlay{position:fixed;inset:0;background:#08080b;z-index:500;display:none;flex-direction:column;color:#f4f1f4}
 .board-overlay.on{display:flex}.board-top{min-height:58px;padding:9px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#141217;border-bottom:1px solid #302a32}
@@ -4438,16 +4440,22 @@ function boardTogglePan(){
 function boardInstallCamera(){
   const stage=$('#boardStage');if(!stage||stage.dataset.cameraReady==='yes')return;
   stage.dataset.cameraReady='yes';
+  // Um passo fixo e pequeno por rolagem, com intervalo mínimo entre passos.
+  // Assim, deltas enormes do mouse/trackpad não causam saltos repentinos.
+  let lastWheelZoomAt=0;
   stage.addEventListener('wheel',e=>{
     if(!$('#boardOverlay')?.classList.contains('on'))return;
     if(e.target.closest('button,input,textarea,select,.board-extra-panel,.board-players,[contenteditable="true"]'))return;
     const b=boardData();if(!b)return;
     e.preventDefault();
-    const raw=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*stage.clientHeight:e.deltaY;
+    const raw=e.deltaY;
+    if(!raw)return;
+    const now=performance.now();
+    if(now-lastWheelZoomAt<45)return;
+    lastWheelZoomAt=now;
     const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
-    // Sensibilidade baixa e limitada por evento para evitar teleporte em rolagens longas.
-    const normalized=Math.max(-0.25,Math.min(0.25,raw/100));
-    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-normalized*0.012)));
+    const direction=Math.sign(raw);
+    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-direction*0.005)));
     if(Math.abs(next-old)<0.00001)return;
     b.zoom=next;boardCameraTransform();boardSave();
   },{passive:false});
