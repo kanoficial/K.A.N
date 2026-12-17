@@ -762,6 +762,7 @@ const pct = (a, b) => (Number(b) > 0 ? clamp(Math.round(Number(a) / Number(b) * 
 /* ---------- CONSTANTES DE MESA ---------- */
 const CLASSES = ['Mundano', 'Combatente', 'Especialista', 'Ocultista'];
 const ELEMENTOS = ['Nenhum', 'Sangue', 'Morte', 'Conhecimento', 'Energia', 'Medo'];
+const ELEMENTOS_PERSONAGEM = ['Nenhum', 'Sangue', 'Morte', 'Conhecimento', 'Energia'];
 const STATUS = ['Em andamento', 'Em planejamento', 'Concluída', 'Em pausa'];
 const ORIGENS = ['Acadêmico', 'Agente de Saúde', 'Amnésico', 'Artista', 'Atleta', 'Chef', 'Cientista Forense',
   'Criminoso', 'Cultista Arrependido', 'Desgarrado', 'Dublê', 'Engenheiro', 'Escritor', 'Executivo',
@@ -849,7 +850,7 @@ function normChar(raw) {
   c.name = c.name || 'Sem nome';
   if (CLASSES.indexOf(c.classe) < 0) c.classe = 'Mundano';
   if (ELEMENTOS.indexOf(c.elemento) < 0) c.elemento = 'Nenhum';
-  c.nex = clamp(Number(c.nex) || 0, 0, 99);
+  c.nex = clamp(Math.round((Number(c.nex) || 0) / 5) * 5, 0, 95);
   c.attrs = Object.assign({ 'for': 1, 'agi': 1, 'int': 1, 'pre': 1, 'vig': 1 }, raw && raw.attrs || {});
   ATTRS.forEach(a => { c.attrs[a[0]] = clamp(Number(c.attrs[a[0]]) || 0, 0, 99); });
   c.res = Object.assign(d.res, raw && raw.res || {});
@@ -1448,7 +1449,7 @@ function paneIdent(c) {
       <div class="field"><label for="fTrilha">Trilha</label>
         <input id="fTrilha" data-f="trilha" value="${esc(c.trilha)}" placeholder="Ex.: Investigador de campo"></div>
       <div class="field"><label for="fElem">Elemento paranormal</label>
-        <select id="fElem" data-f="elemento">${ELEMENTOS.map(v => `<option value="${v}"${c.elemento === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+        <select id="fElem" data-f="elemento">${ELEMENTOS_PERSONAGEM.map(v => `<option value="${v}"${c.elemento === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="field"><label for="fPatente">Patente</label>
         <input id="fPatente" data-f="patente" value="${esc(c.patente)}" placeholder="Ex.: Agente de campo"></div>
       <div class="field"><label for="fIdade">Idade</label>
@@ -1475,12 +1476,12 @@ function paneIdent(c) {
         <div class="nex-val" id="nexVal">${c.nex}<small>%</small></div>
         <div class="row" style="gap:8px">
           <label class="hint" for="nexNum">Ajuste fino</label>
-          <input class="nex-input" id="nexNum" type="number" min="0" max="99" data-f="nex" value="${c.nex}" aria-label="NEX em porcentagem">
+          <input class="nex-input" id="nexNum" type="number" min="0" max="95" step="5" data-f="nex" value="${c.nex}" aria-label="NEX em porcentagem">
         </div>
         <div class="spacer"></div>
         <span class="hint">Recalcula os máximos da ficha.</span>
       </div>
-      <input type="range" id="nexRange" min="0" max="99" step="1" value="${c.nex}" data-f="nex"
+      <input type="range" id="nexRange" min="0" max="95" step="5" value="${c.nex}" data-f="nex"
         style="--pct:${(c.nex / 99 * 100).toFixed(1)}%" aria-label="NEX (0 a 99)">
       <div class="nex-marks">${[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95].map(n => `<span>${n}</span>`).join('')}</div>
     </div>
@@ -1860,7 +1861,7 @@ function sheetInput(e) {
     if (f === 'classe') { c.classe = v; recalc(c); touchChar(c); renderSheet(); return; }
     if (f === 'origem') { c.origem = v; touchChar(c); renderSheet(); return; }
     if (f === 'nex') {
-      v = clamp(Math.round(Number(v) || 0), 0, 99);
+      v = clamp(Math.round((Number(v) || 0) / 5) * 5, 0, 95);
       c.nex = v;
       const range = $('#nexRange'), num = $('#nexNum'), val = $('#nexVal'), tag = $('#hdrNex');
       if (range) { range.value = v; range.style.setProperty('--pct', (v / 99 * 100).toFixed(1) + '%'); }
