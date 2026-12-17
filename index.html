@@ -673,7 +673,6 @@ footer b{color:var(--txt2)}
     <button class="btn sm" id="boardGridBtn" type="button" onclick="boardToggleGrid()" data-tooltip="Mostrar ou ocultar grade" aria-label="Grade">▦</button>
     <button class="btn sm" type="button" onclick="boardSetGridSize()" data-tooltip="Tamanho da grade" aria-label="Tamanho da grade">📐</button>
     <button class="btn sm" id="boardGridTypeBtn" type="button" onclick="boardToggleGridType()" data-tooltip="Alternar grade quadrada ou hexagonal" aria-label="Tipo de grade">⬡</button>
-    <button class="btn sm" id="boardPrivateNotesBtn" type="button" onclick="boardAddPrivateNote()" data-tooltip="Anotação privada" aria-label="Anotação privada">📝</button>
     <button class="btn sm" id="boardPublicNotesBtn" type="button" onclick="boardAddPublicNote()" data-tooltip="Anotação pública · todos na mesa veem" aria-label="Anotação pública">📢</button>
     <button class="btn sm" id="boardFogBtn" type="button" onclick="boardToggleFog()" data-tooltip="Ativar/desativar névoa" aria-label="Ativar ou desativar névoa">🌫</button>
     <button class="btn sm" type="button" onclick="boardSetGridMeters()" data-tooltip="Metros por quadrado" aria-label="Metros por quadrado">📏</button>
@@ -693,15 +692,7 @@ footer b{color:var(--txt2)}
       <button class="btn sm" id="boardPanBtn" type="button" onclick="boardTogglePan()" data-tooltip="Mover mesa" aria-label="Mover mesa">✥</button>
       <button class="btn sm" type="button" onclick="boardToolbarZoom(-0.1)" data-tooltip="Diminuir zoom" aria-label="Diminuir zoom">－</button>
       <button class="btn sm" type="button" onclick="boardToolbarZoom(0.1)" data-tooltip="Aumentar zoom" aria-label="Aumentar zoom">＋</button>
-      <button class="btn sm" type="button" onclick="boardToolbarZoomReset()" data-tooltip="Zoom 100%" aria-label="Zoom 100%">100%</button>
       <button class="btn sm" type="button" onclick="boardToolbarFit()" data-tooltip="Enquadrar mapa na tela" aria-label="Enquadrar mapa na tela">⛶</button>
-    <button class="btn sm" type="button" onclick="boardTogglePanel('options')" data-tooltip="Opções" aria-label="Opções">⚙️</button>
-    <button class="btn sm" type="button" onclick="boardTogglePanel('resources')" data-tooltip="Biblioteca de recursos" aria-label="Biblioteca de recursos">📚</button>
-    <button class="btn sm" type="button" onclick="boardTogglePanel('extensions')" data-tooltip="Extensões" aria-label="Extensões">🧩</button>
-    <button class="btn sm" id="boardFogBtn" type="button" onclick="boardToggleFog()" data-tooltip="Névoa" aria-label="Névoa">🌫</button>
-<button class="btn sm" onclick="boardTogglePanel('combat')" data-tooltip="Combate" aria-label="Combate">⚔️</button>
-    <button class="btn sm" onclick="boardTogglePanel('chat')" data-tooltip="Chat" aria-label="Chat">💬</button>
-    <button class="btn sm" onclick="boardTogglePanel('library')" data-tooltip="Biblioteca da mesa" aria-label="Biblioteca da mesa">📚</button>
       </div>
 <div class="board-stage" id="boardStage">
     <div class="board-private-notes" id="boardPrivateNotes" aria-label="Anotações privadas"></div>
@@ -3301,13 +3292,13 @@ function boardRenderFog(){
  if(btn){btn.style.display='';btn.disabled=!master;btn.textContent='🌫';btn.classList.toggle('primary',!!b.fog);btn.dataset.tooltip=master?'Névoa: ativar ou desativar':'Somente o mestre pode alterar a névoa';}
 }
 function boardToggleFog(){
- if(!boardIsMaster()){toast('Somente o mestre pode alterar a névoa.',true);return;}
- const b=boardData();if(!b)return;
- b.fog=!b.fog;
- boardSave();
- boardRender();
- if($('#boardOptionsPanel')&&!$('#boardOptionsPanel').hidden)boardRenderOptions();
- toast(b.fog?'Névoa ativada.':'Névoa desativada.');
+  const b=boardData();if(!b)return;
+  b.fog=!b.fog;
+  boardSave();
+  boardRenderFog();
+  const btn=$('#boardFogBtn');
+  if(btn){btn.classList.toggle('primary',!!b.fog);btn.setAttribute('aria-pressed',b.fog?'true':'false');}
+  toast(b.fog?'Névoa ativada.':'Névoa desativada.');
 }
 function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.id===id);if(!t)return;const s=prompt('Condição ou estado visual do token (ex.: Ferido, Caído). Vazio remove:',t.statusLabel||'');if(s===null)return;const pv=prompt('PV atual (vazio remove a barra de vida):',t.pvMax>0?String(t.pv):'');if(pv===null)return;if(pv.trim()===''){delete t.pv;delete t.pvMax;}else{const max=prompt('PV máximo:',String(t.pvMax||Math.max(1,Number(pv)||1)));if(max===null)return;const m=Number(max),v=Number(pv);if(!Number.isFinite(m)||m<=0||!Number.isFinite(v))return toast('Valores de PV inválidos.',true);t.pvMax=m;t.pv=Math.max(0,Math.min(m,v));}t.statusLabel=s.trim().slice(0,28);if(!t.statusLabel)delete t.statusLabel;boardSave();boardRender();}
 function boardCombat(){const b=boardData();if(!b)return null;b.combat=Object.assign({round:1,turn:0,entries:[]},b.combat||{});if(!Array.isArray(b.combat.entries))b.combat.entries=[];return b.combat;}
@@ -4476,8 +4467,16 @@ function boardToolbarZoomReset(){
 }
 function boardToolbarFit(){
   const b=boardData(),stage=$('#boardStage'),world=$('#boardWorld');if(!b||!stage||!world)return;
+  if(b.fitRestoreView){
+    const prev=b.fitRestoreView;
+    b.zoom=Math.max(.15,Math.min(4.5,Number(prev.zoom)||1));
+    b.panX=Number(prev.panX)||0;b.panY=Number(prev.panY)||0;
+    delete b.fitRestoreView;
+    boardCameraTransform();boardSave();return;
+  }
   const sw=stage.clientWidth,sh=stage.clientHeight,ww=world.offsetWidth,wh=world.offsetHeight;
   if(!sw||!sh||!ww||!wh)return;
+  b.fitRestoreView={zoom:Number(b.zoom)||1,panX:Number(b.panX)||0,panY:Number(b.panY)||0};
   b.zoom=Math.max(.15,Math.min(4.5,Math.min((sw-48)/ww,(sh-48)/wh)));
   b.panX=0;b.panY=0;boardCameraTransform();boardSave();
 }
