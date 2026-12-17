@@ -3289,7 +3289,7 @@ function boardRenderFog(){
   else{canvas.dataset.mask='';canvas.dataset.baseFog='';}
  }
  const btn=$('#boardFogBtn');
- if(btn){btn.style.display='';btn.disabled=!master;btn.textContent='🌫';btn.classList.toggle('primary',!!b.fog);btn.dataset.tooltip=master?'Névoa: ativar ou desativar':'Somente o mestre pode alterar a névoa';}
+ if(btn){btn.style.display='';btn.disabled=false;btn.textContent='🌫';btn.classList.toggle('primary',!!b.fog);btn.setAttribute('aria-pressed',b.fog?'true':'false');btn.dataset.tooltip='Névoa: ativar ou desativar';}
 }
 function boardToggleFog(){
   const b=boardData();if(!b)return;
