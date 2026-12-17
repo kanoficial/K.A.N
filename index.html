@@ -4440,8 +4440,9 @@ function boardTogglePan(){
 function boardInstallCamera(){
   const stage=$('#boardStage');if(!stage||stage.dataset.cameraReady==='yes')return;
   stage.dataset.cameraReady='yes';
-  // Um passo fixo e pequeno por rolagem, com intervalo mínimo entre passos.
-  // Assim, deltas enormes do mouse/trackpad não causam saltos repentinos.
+  // No celular, um dedo arrastando uma área vazia move a mesa diretamente.
+  // Desativa o gesto nativo do navegador para evitar scroll/zoom acidental.
+  stage.style.touchAction='none';
   let lastWheelZoomAt=0;
   stage.addEventListener('wheel',e=>{
     if(!$('#boardOverlay')?.classList.contains('on'))return;
@@ -4460,16 +4461,22 @@ function boardInstallCamera(){
     b.zoom=next;boardCameraTransform();boardSave();
   },{passive:false});
   stage.addEventListener('pointerdown',e=>{
-    if(!BOARD.panMode||e.button!==0)return;
-    if(e.target.closest('button,input,textarea,select,.board-token,.board-object,.board-extra-panel,.board-players'))return;
-    e.preventDefault();BOARD.cameraDrag={x:e.clientX,y:e.clientY,panX:Number(boardData()?.panX)||0,panY:Number(boardData()?.panY)||0,pointerId:e.pointerId};
-    stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';
+    const touchPan=e.pointerType==='touch';
+    if((!BOARD.panMode&&!touchPan)||e.button!==0||BOARD.drawing||BOARD.ruler)return;
+    if(e.target.closest('button,input,textarea,select,.board-token,.board-object,.board-extra-panel,.board-players,[contenteditable="true"]'))return;
+    const b=boardData();if(!b)return;
+    e.preventDefault();
+    BOARD.cameraDrag={x:e.clientX,y:e.clientY,panX:Number(b.panX)||0,panY:Number(b.panY)||0,pointerId:e.pointerId};
+    try{stage.setPointerCapture(e.pointerId);}catch(_){}
+    stage.style.cursor='grabbing';
   });
   stage.addEventListener('pointermove',e=>{
     const d=BOARD.cameraDrag;if(!d||d.pointerId!==e.pointerId)return;
     const b=boardData();if(!b)return;
-    b.panX=d.panX+e.clientX-d.x;b.panY=d.panY+e.clientY-d.y;boardCameraTransform();
-  });
+    e.preventDefault();
+    b.panX=d.panX+e.clientX-d.x;b.panY=d.panY+e.clientY-d.y;
+    boardCameraTransform();
+  },{passive:false});
   const finish=e=>{
     if(!BOARD.cameraDrag||BOARD.cameraDrag.pointerId!==e.pointerId)return;
     BOARD.cameraDrag=null;stage.style.cursor=BOARD.panMode?'grab':'';
