@@ -3064,6 +3064,8 @@ async function boardStartRealtime(){
   if(!k.remoteId){await kmsSyncCloud();if(!k.remoteId)throw new Error('A campanha ainda não foi sincronizada com a nuvem.');}
   if(BOARD_RT_CHANNEL){await kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}
   const campaignId=k.remoteId;
+  const {error:accessError}=await kmsCloud.rpc('get_campaign_members',{p_campaign_id:campaignId});
+  if(accessError)throw new Error('Esta conta não está vinculada à campanha. Peça ao mestre um convite e entre usando esta conta.');
   const applyRemote=row=>{
     if(!row||!row.state)return;
     const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
@@ -3077,7 +3079,7 @@ async function boardStartRealtime(){
   };
   const {data,error}=await kmsCloud.from('campaign_board_state').select('state,updated_by,updated_at').eq('campaign_id',campaignId).maybeSingle();
   if(error)throw error;
-  if(data)applyRemote(data);
+  if(data)applyRemote(data);else await boardPersistRealtime();
   BOARD_RT_CHANNEL=kmsCloud.channel('kan-board-'+campaignId,{config:{broadcast:{self:false},presence:{key:KMS_CURRENT_USER.id}}})
     .on('broadcast',{event:'board_position'},message=>{
       const p=message&&message.payload;if(!p||!['token','object'].includes(p.entity)||!p.id||false)return;
@@ -3099,6 +3101,8 @@ async function boardStartRealtime(){
         const {error:presenceError}=await BOARD_RT_CHANNEL.track({user_id:KMS_CURRENT_USER.id,display_name:displayName,joined_at:new Date().toISOString()});
         if(presenceError)console.warn('Falha ao anunciar presença:',presenceError);
         boardRenderPlayers();boardSetStatus('Mesa compartilhada · todos veem as alterações');
+      }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
+        boardSetStatus('Conexão da mesa interrompida · tentando reconectar');
       }
     });
 }
