@@ -3438,6 +3438,13 @@ async function kmsSaveProfile(){
       const {data,error:saveError}=await kmsCloud.auth.updateUser({data:profileData});
       if(saveError)throw saveError;
       if(data?.user)KMS_CURRENT_USER=data.user;
+      const {error:profileError}=await kmsCloud.from('profiles').upsert({
+        id:KMS_CURRENT_USER.id,
+        display_name:name,
+        avatar_url:profileData.avatar_url,
+        updated_at:new Date().toISOString()
+      },{onConflict:'id'});
+      if(profileError)throw profileError;
     }
     kmsSetHeaderProfile(KMS_CURRENT_USER);closeModal();toast('Perfil atualizado com sucesso!');
   }catch(e){error.textContent=e.message||'Não foi possível salvar seu perfil.';}
