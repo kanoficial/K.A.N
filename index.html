@@ -3352,14 +3352,14 @@ function boardRenderPlayers(){
   const current=boardCamp(),selfId=KMS_CURRENT_USER?.id?String(KMS_CURRENT_USER.id):'';
   // O Supabase pode confirmar o track antes de refletir a própria presença no snapshot local.
   // Nesse caso, mantém o mestre visível sem inventar presença quando o anúncio falhou.
-  if(selfId&&BOARD_RT_CHANNEL&&BOARD_RT_TRACKED_CAMPAIGN&&!players.has(selfId)){
+  if(selfId&&!players.has(selfId)){
     const meta=KMS_CURRENT_USER.user_metadata||{};
-    players.set(selfId,{user_id:selfId,display_name:String(meta.display_name||meta.username||(KMS_CURRENT_USER.email||'Jogador').split('@')[0]).slice(0,32)});
+    players.set(selfId,{user_id:selfId,display_name:String(meta.display_name||meta.username||(KMS_CURRENT_USER.email||'Jogador').split('@')[0]).slice(0,32),local_only:true});
   }
   const ordered=Array.from(players.values()).sort((a,b)=>String(a.display_name||'Jogador').localeCompare(String(b.display_name||'Jogador'),'pt-BR'));
   const masterId=current?.ownerId?String(current.ownerId):null;
   count.textContent=String(ordered.length);
-  list.innerHTML=ordered.length?ordered.map(p=>'<div class="board-player"><span class="board-player-dot"></span><span class="board-player-name">'+esc(p.display_name||'Jogador')+(String(p.user_id)===masterId?' <span class="board-master-mark" title="Mestre da campanha">M</span>':'')+(String(p.user_id)===selfId?' (você)':'')+'</span></div>').join(''):'<div class="board-players-empty">Ninguém conectado ainda.</div>';
+  list.innerHTML=ordered.length?ordered.map(p=>'<div class="board-player"><span class="board-player-dot"></span><span class="board-player-name">'+esc(p.display_name||'Jogador')+(String(p.user_id)===masterId?' <span class="board-master-mark" title="Mestre da campanha">M</span>':'')+(String(p.user_id)===selfId?' (você)':'')+(p.local_only?' · aguardando conexão':'')+'</span></div>').join(''):'<div class="board-players-empty">Ninguém conectado ainda.</div>';
 }
 async function boardStartRealtime(){
   const k=boardCamp();if(!k||!KMS_CURRENT_USER)return;
