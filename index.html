@@ -3352,7 +3352,7 @@ function boardRenderPlayers(){
   const current=boardCamp(),selfId=KMS_CURRENT_USER?.id?String(KMS_CURRENT_USER.id):'';
   // O Supabase pode confirmar o track antes de refletir a própria presença no snapshot local.
   // Nesse caso, mantém o mestre visível sem inventar presença quando o anúncio falhou.
-  if(selfId&&current?.remoteId&&BOARD_RT_TRACKED_CAMPAIGN===current.remoteId&&!players.has(selfId)){
+  if(selfId&&BOARD_RT_CHANNEL&&BOARD_RT_TRACKED_CAMPAIGN&&!players.has(selfId)){
     const meta=KMS_CURRENT_USER.user_metadata||{};
     players.set(selfId,{user_id:selfId,display_name:String(meta.display_name||meta.username||(KMS_CURRENT_USER.email||'Jogador').split('@')[0]).slice(0,32)});
   }
@@ -3425,9 +3425,16 @@ async function boardStartRealtime(){
         const meta=KMS_CURRENT_USER.user_metadata||{};
         const displayName=String(meta.display_name||meta.username||(KMS_CURRENT_USER.email||'Jogador').split('@')[0]).slice(0,32);
         const {error:presenceError}=await BOARD_RT_CHANNEL.track({user_id:String(KMS_CURRENT_USER.id),display_name:displayName,joined_at:new Date().toISOString()});
-        if(presenceError){BOARD_RT_TRACKED_CAMPAIGN=null;console.warn('Falha ao anunciar presença:',presenceError);}
-        else BOARD_RT_TRACKED_CAMPAIGN=campaignId;
-        boardRenderPlayers();boardSetStatus('Mesa compartilhada · todos veem as alterações');
+        if(presenceError){
+          BOARD_RT_TRACKED_CAMPAIGN=null;
+          console.warn('Falha ao anunciar presença:',presenceError);
+          boardRenderPlayers();
+          boardSetStatus('Não foi possível registrar sua presença: '+(presenceError.message||'erro no canal'));
+        }else{
+          BOARD_RT_TRACKED_CAMPAIGN=String(campaignId);
+          boardRenderPlayers();
+          boardSetStatus('Mesa compartilhada · todos veem as alterações');
+        }
       }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
         boardSetStatus('Conexão da mesa interrompida · tentando reconectar');
       }
