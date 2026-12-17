@@ -3446,7 +3446,7 @@ async function boardPersistRealtime(){
   BOARD_RT_BUSY=true;
   try{
     const raw=CUR.camp?getCamp(CUR.camp):null;const state={scene_id:BOARD.activeSceneId||null,mesa2d:JSON.parse(JSON.stringify(boardData(raw)||{}))};
-    const {error}=await kmsCloud.from('campaign_board_state').upsert({campaign_id:k.remoteId,state,updated_by:KMS_CURRENT_USER.id,updated_at:new Date().toISOString()},{onConflict:'campaign_id'});
+    const {error}=await kmsCloud.rpc('save_campaign_board_state',{p_campaign_id:k.remoteId,p_state:state});
     if(error)throw error;
   }catch(e){console.warn('Falha ao sincronizar mesa:',e);boardSetStatus('Erro ao sincronizar mesa · '+(e.message||'verifique acesso'));}
   finally{BOARD_RT_BUSY=false;if(BOARD_RT_PENDING){BOARD_RT_PENDING=false;clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),80);}}
