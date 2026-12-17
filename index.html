@@ -3647,23 +3647,46 @@ function kmsSetAuthMode(mode){
   $('#authError').textContent='';
   kmsUpdateSubmitState();
 }
-async function kmsSendPasswordReset(){
-  const email=kmsEmail(), error=$('#authError'), button=$('#authForgot');
-  if(!email){error.textContent='Digite seu e-mail no campo acima antes de solicitar a recuperação.';$('#kmsEmail').focus();return;}
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){error.textContent='Digite um endereço de e-mail válido.';return;}
-  error.textContent='';
+window.kmsSendPasswordReset = async function(){
+  const email=kmsEmail();
+  const error=$('#authError');
+  const button=$('#authForgot');
+  const emailField=$('#kmsEmail');
+  const showMessage=(message)=>{
+    if(error){
+      error.textContent=message;
+      error.style.display='block';
+      error.setAttribute('role','alert');
+    }
+  };
+  if(!email){
+    showMessage('Digite seu e-mail no campo acima antes de solicitar a recuperação.');
+    emailField?.focus();
+    return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showMessage('Digite um endereço de e-mail válido.');
+    emailField?.focus();
+    return;
+  }
+  if(!kmsCloud?.auth){
+    showMessage('O serviço de contas não carregou. Atualize a página e tente novamente.');
+    return;
+  }
   if(button){button.disabled=true;button.textContent='Enviando…';}
+  showMessage('Solicitando recuperação de senha…');
   try{
     const redirectTo=location.origin+location.pathname;
     const {error:resetError}=await kmsCloud.auth.resetPasswordForEmail(email,{redirectTo});
     if(resetError)throw resetError;
-    error.textContent='Se houver uma conta cadastrada com esse e-mail, enviaremos um link de recuperação. Confira também Spam e Promoções.';
+    showMessage('Solicitação enviada. Se houver uma conta com esse e-mail, confira sua caixa de entrada, Spam e Promoções.');
   }catch(e){
-    error.textContent='Não foi possível solicitar a recuperação agora. Tente novamente mais tarde.';
+    console.error('K.A.N password recovery error:',e);
+    showMessage('Não foi possível enviar a solicitação. Tente novamente mais tarde.');
   }finally{
     if(button){button.disabled=false;button.textContent='Esqueci minha senha';}
   }
-}
+};
 async function kmsSubmitAuth(event){
   event.preventDefault();
   const email=kmsEmail(), password=$('#kmsPassword').value, error=$('#authError'), submit=$('#authSubmit');
