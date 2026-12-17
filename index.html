@@ -738,7 +738,7 @@ function normCamp(raw) {
     desloc:b.desloc||'', resistencias:b.resistencias||'', sentidos:b.sentidos||'', acoes:b.acoes||'', desc: b.desc || '', foto: b.foto || ''
   }));
   c.homebrew = (raw && raw.homebrew || []).map(h => ({id:h.id||uid(),tipo:h.tipo||'Habilidade',nome:h.nome||'',custo:h.custo||'',requisito:h.requisito||'',descricao:h.descricao||''}));
-  c.cenas = (raw && raw.cenas || []).map(x => ({ id: x.id || uid(), nome: x.nome || 'Nova cena', imagem: x.imagem || '', descricao: x.descricao || '', notas: x.notas || '' }));
+  c.cenas = (raw && raw.cenas || []).map(x => ({ id: x.id || uid(), nome: x.nome || 'Nova cena', imagem: x.imagem || '', descricao: x.descricao || '', notas: x.notas || '', mesa2d: x.mesa2d && typeof x.mesa2d==='object' ? x.mesa2d : null }));
   c.handouts = (raw && raw.handouts || []).map(x => ({ id: x.id || uid(), titulo: x.titulo || 'Documento', tipo: x.tipo || 'Pista', conteudo: x.conteudo || '', privado: !!x.privado }));
   c.mesa2d = Object.assign({ mapa: '', tokens: [], desenhos: [], grid: true, zoom: 1 }, raw && raw.mesa2d || {});
   c.mesa2d.tokens = Array.isArray(c.mesa2d.tokens) ? c.mesa2d.tokens : [];
@@ -2396,11 +2396,11 @@ function campPaneMesa(k) {
       <div><h2 style="margin-bottom:4px">Cenas e mapas</h2><p class="hint">Adicione imagens de mapas, locais e ambientes. As imagens ficam guardadas no arquivo desta campanha.</p></div>
       <div class="row" style="gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="openBoard()">▦ Mesa Virtual</button><button class="btn" onclick="addScene()">＋ Nova cena</button></div>
     </div>
-    ${scenes.length ? `<div class="grid g2" style="margin-top:14px">${scenes.map(x => `<article class="panel" style="padding:12px">
+    ${scenes.length ? `<div class="grid g2" style="margin-top:14px">${scenes.map(x => `<article class="panel" style="padding:12px;cursor:pointer" onclick="openBoard('${x.id}')" title="Clique para abrir a mesa 2D desta cena">
       ${x.imagem ? `<img src="${esc(x.imagem)}" alt="${esc(x.nome)}" style="width:100%;max-height:260px;object-fit:contain;background:#08070a;border-radius:9px;border:1px solid var(--line)">` : `<div class="empty" style="padding:28px">Sem imagem</div>`}
       <h3 style="margin:12px 0 5px">${esc(x.nome)}</h3><p class="hint" style="white-space:pre-wrap">${esc(x.descricao)}</p>
       ${x.notas ? `<details style="margin-top:8px"><summary>Notas do mestre</summary><p class="hint" style="white-space:pre-wrap;margin-top:8px">${esc(x.notas)}</p></details>` : ''}
-      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" onclick="editScene('${x.id}')">Editar</button><button class="btn sm danger" onclick="deleteScene('${x.id}')">Excluir</button></div>
+      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" onclick="event.stopPropagation();editScene('${x.id}')">Editar</button><button class="btn sm danger" onclick="event.stopPropagation();deleteScene('${x.id}')">Excluir</button></div>
     </article>`).join('')}</div>` : `<div class="empty" style="margin-top:14px"><b>Nenhuma cena criada</b>Adicione o primeiro mapa ou local da campanha.</div>`}
   </div>
   <div class="panel">
@@ -3024,11 +3024,12 @@ function printCamp(id) {
 /* =========================================================
    MESA 2D COLABORATIVA (WebRTC via PeerJS)
    ========================================================= */
-let BOARD = { mode:'virtual', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, dragFrame:0, pendingDrag:null, recentTokenPositions:new Map(), expiryTimers:new Set(), animatedDice:new Set() };
+let BOARD = { activeSceneId:null, mode:'virtual', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, dragFrame:0, pendingDrag:null, recentTokenPositions:new Map(), expiryTimers:new Set(), animatedDice:new Set() };
 function boardCamp(){return CUR.camp ? getCamp(CUR.camp) : null;}
-function openBoard(){BOARD.mode='virtual';const heading=$('#boardHeading');if(heading)heading.textContent='K.A.N · MESA VIRTUAL';BOARD.selectedToken=null;BOARD.ruler=false;BOARD.rulerStart=null;BOARD.rulerMeasurement=null;const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); if(!Array.isArray(k.mesa2d.objetos))k.mesa2d.objetos=[]; if(!Array.isArray(k.mesa2d.dadosRolados))k.mesa2d.dadosRolados=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();boardStartRealtime().catch(e=>{console.warn('K.A.N realtime:',e);boardSetStatus('Sincronização online indisponível · '+(e.message||'verifique sua conexão'));});}
+function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>x.id===BOARD.activeSceneId);if(scene){scene.mesa2d=Object.assign({mapa:scene.imagem||'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},scene.mesa2d||{});if(!Array.isArray(scene.mesa2d.objetos))scene.mesa2d.objetos=[];if(!Array.isArray(scene.mesa2d.dadosRolados))scene.mesa2d.dadosRolados=[];return scene.mesa2d;}}return boardData(k);}
+function openBoard(sceneId=null){BOARD.mode='virtual';BOARD.activeSceneId=sceneId||null;const heading=$('#boardHeading');if(heading)heading.textContent='K.A.N · MESA VIRTUAL';BOARD.selectedToken=null;BOARD.ruler=false;BOARD.rulerStart=null;BOARD.rulerMeasurement=null;const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}boardData(k)=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},boardData(k)||{}); const activeData=boardData(k);if(!activeData){toast('Mapa não encontrado.',true);return;}if(!sceneId&&!activeData.objetos)activeData.objetos=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();boardStartRealtime().catch(e=>{console.warn('K.A.N realtime:',e);boardSetStatus('Sincronização online indisponível · '+(e.message||'verifique sua conexão'));});}
 
-function closeBoard(){if(BOARD.drawing)BOARD.drawing=false;if(BOARD_RT_CHANNEL){kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}boardRenderPlayers();const overlay=$('#boardOverlay');if(overlay)overlay.classList.remove('on');document.body.style.overflow='';}
+function closeBoard(){BOARD.activeSceneId=null;if(BOARD.drawing)BOARD.drawing=false;if(BOARD_RT_CHANNEL){kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}boardRenderPlayers();const overlay=$('#boardOverlay');if(overlay)overlay.classList.remove('on');document.body.style.overflow='';}
 function boardRenderTokenControls(b){
   const selected=(b&&b.tokens||[]).find(t=>t.id===BOARD.selectedToken),layer=$('#boardTokenControls'),stage=$('#boardStage');
   if(!layer||!stage)return;
@@ -3053,7 +3054,7 @@ function boardRenderTokenControls(b){
 }
 function boardTokenTransform(x,y,b){const px=(Number(x)||0)/100*(Number(b?.largura)||1100),py=(Number(y)||0)/100*(Number(b?.altura)||720);return 'translate3d('+px+'px,'+py+'px,0) translate(-50%,-50%)';}
 function boardTokenPositionStyle(x,y,b){return 'left:0;top:0;transform:'+boardTokenTransform(x,y,b)+';'}
-function boardRender(){const k=boardCamp();if(!k)return;const b=k.mesa2d;$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardGrid').classList.toggle('hex',b.gridType==='hex');const gridTypeBtn=$('#boardGridTypeBtn');if(gridTypeBtn){gridTypeBtn.textContent='Grade: '+(b.gridType==='hex'?'hexagonal':'quadrada');gridTypeBtn.classList.toggle('primary',b.gridType==='hex');}$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${t.formato==='retangular'?' non-circular':''}${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="${boardTokenPositionStyle(t.x,t.y,b)};width:${size}px;height:${Math.round(size*(t.formato==='retangular'?1.25:1))}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:${t.formato==='retangular'?'6px':'50%'}">`:`<span>${esc(t.icone||'●')}</span>`}<small>${esc(t.nome||'Token')}</small></div>`;}).join('');boardRenderTokenControls(b);$('#boardObjects').innerHTML=(b.objetos||[]).map(o=>o.tipo==='texto'?`<div class="board-object board-text-note" data-object="${esc(o.id)}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;transform:translate(-50%,-50%)">${esc(o.texto||'Anotação')}</div>`:`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');const now=Date.now(),allRolled=Array.isArray(b.dadosRolados)?b.dadosRolados:[],rolled=allRolled.filter(d=>now-(Number(d.createdAt)||now)<6000);if(rolled.length!==allRolled.length){b.dadosRolados=rolled;if(!BOARD_DICE_EXPIRY_SAVE){BOARD_DICE_EXPIRY_SAVE=true;setTimeout(()=>{BOARD_DICE_EXPIRY_SAVE=false;boardSave();},0);}}clearTimeout(BOARD_DICE_EXPIRY_TIMER);if(rolled.length){const nextExpiry=Math.min(...rolled.map(d=>(Number(d.createdAt)||now)+6000));BOARD_DICE_EXPIRY_TIMER=setTimeout(()=>{const current=boardCamp();if(!current)return;const before=(current.mesa2d.dadosRolados||[]).length;current.mesa2d.dadosRolados=(current.mesa2d.dadosRolados||[]).filter(d=>Date.now()-(Number(d.createdAt)||Date.now())<6000);boardRender();if(current.mesa2d.dadosRolados.length!==before)boardSave();},Math.max(0,nextExpiry-Date.now()));}const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');$('#boardDiceLayer').innerHTML=rolled.map(d=>{const fresh=!BOARD.animatedDice.has(d.id);BOARD.animatedDice.add(d.id);return `<div class="board-die${fresh?' rolling':''}" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`;}).join('')+totals;$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const isMaster=!!(k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);const fog=$('#boardFog');if(fog){fog.style.display=b.fog?'block':'none';fog.style.background=isMaster?'rgba(0,0,0,.14)':'rgba(0,0,0,.88)';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=false;fogBtn.title='Todos podem ativar ou desativar a névoa';fogBtn.textContent='Névoa: '+(b.fog?'ligada':'desligada');fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardWireTokens();boardWireObjects();}
+function boardRender(){const k=boardCamp();if(!k)return;const b=boardData(k);$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardGrid').classList.toggle('hex',b.gridType==='hex');const gridTypeBtn=$('#boardGridTypeBtn');if(gridTypeBtn){gridTypeBtn.textContent='Grade: '+(b.gridType==='hex'?'hexagonal':'quadrada');gridTypeBtn.classList.toggle('primary',b.gridType==='hex');}$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${t.formato==='retangular'?' non-circular':''}${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="${boardTokenPositionStyle(t.x,t.y,b)};width:${size}px;height:${Math.round(size*(t.formato==='retangular'?1.25:1))}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:${t.formato==='retangular'?'6px':'50%'}">`:`<span>${esc(t.icone||'●')}</span>`}<small>${esc(t.nome||'Token')}</small></div>`;}).join('');boardRenderTokenControls(b);$('#boardObjects').innerHTML=(b.objetos||[]).map(o=>o.tipo==='texto'?`<div class="board-object board-text-note" data-object="${esc(o.id)}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;transform:translate(-50%,-50%)">${esc(o.texto||'Anotação')}</div>`:`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');const now=Date.now(),allRolled=Array.isArray(b.dadosRolados)?b.dadosRolados:[],rolled=allRolled.filter(d=>now-(Number(d.createdAt)||now)<6000);if(rolled.length!==allRolled.length){b.dadosRolados=rolled;if(!BOARD_DICE_EXPIRY_SAVE){BOARD_DICE_EXPIRY_SAVE=true;setTimeout(()=>{BOARD_DICE_EXPIRY_SAVE=false;boardSave();},0);}}clearTimeout(BOARD_DICE_EXPIRY_TIMER);if(rolled.length){const nextExpiry=Math.min(...rolled.map(d=>(Number(d.createdAt)||now)+6000));BOARD_DICE_EXPIRY_TIMER=setTimeout(()=>{const current=boardCamp();if(!current)return;const before=(boardData(current).dadosRolados||[]).length;boardData(current).dadosRolados=(boardData(current).dadosRolados||[]).filter(d=>Date.now()-(Number(d.createdAt)||Date.now())<6000);boardRender();if(boardData(current).dadosRolados.length!==before)boardSave();},Math.max(0,nextExpiry-Date.now()));}const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');$('#boardDiceLayer').innerHTML=rolled.map(d=>{const fresh=!BOARD.animatedDice.has(d.id);BOARD.animatedDice.add(d.id);return `<div class="board-die${fresh?' rolling':''}" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`;}).join('')+totals;$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const isMaster=!!(k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);const fog=$('#boardFog');if(fog){fog.style.display=b.fog?'block':'none';fog.style.background=isMaster?'rgba(0,0,0,.14)':'rgba(0,0,0,.88)';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=false;fogBtn.title='Todos podem ativar ou desativar a névoa';fogBtn.textContent='Névoa: '+(b.fog?'ligada':'desligada');fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardWireTokens();boardWireObjects();}
 let BOARD_RT_CHANNEL=null,BOARD_RT_TIMER=null,BOARD_RT_BUSY=false,BOARD_RT_PENDING=false,BOARD_RT_LAST_REMOTE=0,BOARD_DICE_EXPIRY_TIMER=null,BOARD_DICE_EXPIRY_SAVE=false;
 function boardRenderPlayers(){
   const list=$('#boardPlayersList'),count=$('#boardPlayersCount');if(!list||!count)return;
@@ -3083,15 +3084,15 @@ async function boardStartRealtime(){
     const remoteMesa=remote.mesa2d||remote||{};
     const now=Date.now();
     const protectedPositions=new Map();
-    (current.mesa2d.tokens||[]).forEach(t=>{const lock=BOARD.recentTokenPositions.get(t.id);if(lock&&lock.until>now)protectedPositions.set(t.id,{x:lock.x,y:lock.y});else if(lock)BOARD.recentTokenPositions.delete(t.id);});
-    const activeDrag=BOARD.dragging?{id:BOARD.dragging.id,x:(current.mesa2d.tokens||[]).find(t=>t.id===BOARD.dragging.id)?.x,y:(current.mesa2d.tokens||[]).find(t=>t.id===BOARD.dragging.id)?.y}:null;
-    const localDice=Array.isArray(current.mesa2d?.dadosRolados)?current.mesa2d.dadosRolados:[];
+    (boardData(current).tokens||[]).forEach(t=>{const lock=BOARD.recentTokenPositions.get(t.id);if(lock&&lock.until>now)protectedPositions.set(t.id,{x:lock.x,y:lock.y});else if(lock)BOARD.recentTokenPositions.delete(t.id);});
+    const activeDrag=BOARD.dragging?{id:BOARD.dragging.id,x:(boardData(current).tokens||[]).find(t=>t.id===BOARD.dragging.id)?.x,y:(boardData(current).tokens||[]).find(t=>t.id===BOARD.dragging.id)?.y}:null;
+    const localDice=Array.isArray(boardData(current)?.dadosRolados)?boardData(current).dadosRolados:[];
     const remoteDice=Array.isArray(remoteMesa.dadosRolados)?remoteMesa.dadosRolados:[];
     const mergedDice=new Map();
     remoteDice.concat(localDice).forEach(d=>{if(d&&d.id)mergedDice.set(d.id,d);});
-    current.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remoteMesa,{dadosRolados:Array.from(mergedDice.values()).slice(-100)});
-    protectedPositions.forEach((pos,id)=>{const token=(current.mesa2d.tokens||[]).find(t=>t.id===id);if(token){token.x=pos.x;token.y=pos.y;}});
-    if(activeDrag){const dragged=(current.mesa2d.tokens||[]).find(t=>t.id===activeDrag.id);if(dragged){dragged.x=activeDrag.x;dragged.y=activeDrag.y;}}
+    boardData(current)=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remoteMesa,{dadosRolados:Array.from(mergedDice.values()).slice(-100)});
+    protectedPositions.forEach((pos,id)=>{const token=(boardData(current).tokens||[]).find(t=>t.id===id);if(token){token.x=pos.x;token.y=pos.y;}});
+    if(activeDrag){const dragged=(boardData(current).tokens||[]).find(t=>t.id===activeDrag.id);if(dragged){dragged.x=activeDrag.x;dragged.y=activeDrag.y;}}
     try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a mesa recebida localmente:',e);}
     if(!BOARD.dragging)boardRender();boardSetStatus('Mesa sincronizada em tempo real');
   };
@@ -3102,10 +3103,10 @@ async function boardStartRealtime(){
     .on('broadcast',{event:'board_dice_roll'},message=>{
       const p=message&&message.payload;if(!p||!Array.isArray(p.dadosRolados))return;
       const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
-      current.mesa2d.dadosRolados=Array.isArray(current.mesa2d.dadosRolados)?current.mesa2d.dadosRolados:[];
-      const known=new Set(current.mesa2d.dadosRolados.map(d=>d.id));
-      p.dadosRolados.forEach(d=>{if(d&&d.id&&!known.has(d.id)){current.mesa2d.dadosRolados.push(d);known.add(d.id);}});
-      current.mesa2d.dadosRolados=current.mesa2d.dadosRolados.slice(-100);
+      boardData(current).dadosRolados=Array.isArray(boardData(current).dadosRolados)?boardData(current).dadosRolados:[];
+      const known=new Set(boardData(current).dadosRolados.map(d=>d.id));
+      p.dadosRolados.forEach(d=>{if(d&&d.id&&!known.has(d.id)){boardData(current).dadosRolados.push(d);known.add(d.id);}});
+      boardData(current).dadosRolados=boardData(current).dadosRolados.slice(-100);
       try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a rolagem recebida:',e);}
       boardRender();boardSetStatus('🎲 Seu amigo rolou os dados!');
     })
@@ -3113,13 +3114,13 @@ async function boardStartRealtime(){
       const p=message&&message.payload;if(!p||!['token','object'].includes(p.entity)||!p.id||false)return;
       const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
       const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
-      const items=p.entity==='token'?current.mesa2d.tokens:current.mesa2d.objetos;
+      const items=p.entity==='token'?boardData(current).tokens:boardData(current).objetos;
       const item=(items||[]).find(v=>v.id===p.id);if(!item)return;
       item.x=x;item.y=y;
       if(p.entity==='token')BOARD.recentTokenPositions.set(p.id,{x,y,until:Date.now()+1800});
       const selector=p.entity==='token'?'[data-token="'+CSS.escape(p.id)+'"]':'[data-object="'+CSS.escape(p.id)+'"]';
       const el=document.querySelector('#'+(p.entity==='token'?'boardTokens':'boardObjects')+' '+selector);
-      if(el){el.classList.add('remote-smooth');if(p.entity==='token')el.style.transform=boardTokenPositionStyle(x,y,current.mesa2d).replace('left:0;top:0;','');else{el.style.left=x+'%';el.style.top=y+'%';}}
+      if(el){el.classList.add('remote-smooth');if(p.entity==='token')el.style.transform=boardTokenPositionStyle(x,y,boardData(current)).replace('left:0;top:0;','');else{el.style.left=x+'%';el.style.top=y+'%';}}
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_board_state',filter:'campaign_id=eq.'+campaignId},payload=>applyRemote(payload.new))
     .on('presence',{event:'sync'},boardRenderPlayers)
@@ -3140,7 +3141,7 @@ async function boardPersistRealtime(){
   if(BOARD_RT_BUSY){BOARD_RT_PENDING=true;return;}
   BOARD_RT_BUSY=true;
   try{
-    const raw=CUR.camp?getCamp(CUR.camp):null;const state={mesa2d:JSON.parse(JSON.stringify(raw&&raw.mesa2d||{}))};
+    const raw=CUR.camp?getCamp(CUR.camp):null;const state={scene_id:BOARD.activeSceneId||null,mesa2d:JSON.parse(JSON.stringify(boardData(raw)||{}))};
     const {error}=await kmsCloud.from('campaign_board_state').upsert({campaign_id:k.remoteId,state,updated_by:KMS_CURRENT_USER.id,updated_at:new Date().toISOString()},{onConflict:'campaign_id'});
     if(error)throw error;
   }catch(e){console.warn('Falha ao sincronizar mesa:',e);boardSetStatus('Erro ao sincronizar mesa · '+(e.message||'verifique acesso'));}
@@ -3150,21 +3151,21 @@ function boardSave(){const k=boardCamp();if(!k)return;touchCamp(k);save();clearT
 
 function boardSetStatus(t){const e=$('#boardStatus');if(e)e.textContent=t;}
 function boardUploadMap(){$('#boardMapFile').click();}
-function boardRemoveMap(){const k=boardCamp();if(!k||!k.mesa2d.mapa){toast('Não há mapa para remover.',true);return;}if(!confirm('Remover o mapa atual? Tokens, desenhos e imagens adicionais serão mantidos.'))return;k.mesa2d.mapa='';boardSave();boardRender();toast('Mapa removido.');}
-function boardEditMap(){const k=boardCamp();if(!k||!k.mesa2d.mapa){toast('Adicione um mapa primeiro.',true);return;}const atual=k.mesa2d.mapFit||'contain';const escolha=prompt('Como deseja ajustar o mapa?\n1 = Mostrar a imagem inteira (sem cortar)\n2 = Preencher a mesa (pode cortar as bordas)',atual==='cover'?'2':'1');if(escolha===null)return;if(!['1','2'].includes(escolha)){toast('Escolha 1 ou 2.',true);return;}k.mesa2d.mapFit=escolha==='2'?'cover':'contain';boardSave();boardRender();toast('Ajuste do mapa atualizado.');}
-function boardSetGridSize(){const k=boardCamp();if(!k)return;const v=prompt('Tamanho de cada quadrado da grade em pixels (10 a 200):',String(k.mesa2d.gridSize||50));if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<10||n>200){toast('Digite um valor entre 10 e 200.',true);return;}k.mesa2d.gridSize=n;boardSave();boardRender();toast('Grade ajustada: '+n+' px por quadrado.');}
-function boardSetGridMeters(){const k=boardCamp();if(!k)return;const v=prompt('Quantos metros representa cada quadrado? (ex.: 1,5)',String(k.mesa2d.metersPerCell||1.5));if(v===null)return;const n=Number(v.replace(',','.'));if(!Number.isFinite(n)||n<=0||n>100){toast('Digite uma distância válida em metros.',true);return;}k.mesa2d.metersPerCell=n;boardSave();toast('Cada quadrado agora representa '+n.toLocaleString('pt-BR')+' m.');}
-function boardResizeMap(){const k=boardCamp();if(!k)return;const b=k.mesa2d;const w=prompt('Largura do mapa em pixels (600 a 3000):',String(b.largura||1100));if(w===null)return;const h=prompt('Altura do mapa em pixels (400 a 2000):',String(b.altura||720));if(h===null)return;const largura=Math.round(Number(w)),altura=Math.round(Number(h));if(!Number.isFinite(largura)||!Number.isFinite(altura)||largura<600||largura>3000||altura<400||altura>2000){toast('Use largura entre 600 e 3000 e altura entre 400 e 2000.',true);return;}b.largura=largura;b.altura=altura;boardSave();boardRender();toast('Tamanho do mapa alterado para '+largura+' × '+altura+' px.');}
-function boardMapSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar o mapa.',true);return;}const k=boardCamp();if(!k)return;k.mesa2d.mapa=data;boardSave();boardRender();toast('Mapa atualizado.');input.value='';});}
-function boardChangeTokenSize(id,direction){const k=boardCamp();if(!k)return;const t=k.mesa2d.tokens.find(x=>x.id===id);if(!t)return;const current=Math.max(10,Math.min(140,Number(t.tamanho)||54));t.tamanho=Math.max(10,Math.min(140,current+direction*6));boardSave();boardRender();}
-function boardAddToken(){const nome=prompt('Nome do token:','Personagem');if(nome===null)return;const icone=prompt('Ícone ou emoji do token:','●')||'●';const k=boardCamp();if(!k)return;k.mesa2d.tokens.push({id:uid(),nome:nome||'Token',icone:icone.slice(0,5),cor:'#a61f35',x:50,y:50});boardSave();boardRender();}
+function boardRemoveMap(){const k=boardCamp();if(!k||!boardData(k).mapa){toast('Não há mapa para remover.',true);return;}if(!confirm('Remover o mapa atual? Tokens, desenhos e imagens adicionais serão mantidos.'))return;boardData(k).mapa='';if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>x.id===BOARD.activeSceneId);if(scene)scene.imagem='';}boardSave();boardRender();toast('Mapa removido.');}
+function boardEditMap(){const k=boardCamp();if(!k||!boardData(k).mapa){toast('Adicione um mapa primeiro.',true);return;}const atual=boardData(k).mapFit||'contain';const escolha=prompt('Como deseja ajustar o mapa?\n1 = Mostrar a imagem inteira (sem cortar)\n2 = Preencher a mesa (pode cortar as bordas)',atual==='cover'?'2':'1');if(escolha===null)return;if(!['1','2'].includes(escolha)){toast('Escolha 1 ou 2.',true);return;}boardData(k).mapFit=escolha==='2'?'cover':'contain';boardSave();boardRender();toast('Ajuste do mapa atualizado.');}
+function boardSetGridSize(){const k=boardCamp();if(!k)return;const v=prompt('Tamanho de cada quadrado da grade em pixels (10 a 200):',String(boardData(k).gridSize||50));if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<10||n>200){toast('Digite um valor entre 10 e 200.',true);return;}boardData(k).gridSize=n;boardSave();boardRender();toast('Grade ajustada: '+n+' px por quadrado.');}
+function boardSetGridMeters(){const k=boardCamp();if(!k)return;const v=prompt('Quantos metros representa cada quadrado? (ex.: 1,5)',String(boardData(k).metersPerCell||1.5));if(v===null)return;const n=Number(v.replace(',','.'));if(!Number.isFinite(n)||n<=0||n>100){toast('Digite uma distância válida em metros.',true);return;}boardData(k).metersPerCell=n;boardSave();toast('Cada quadrado agora representa '+n.toLocaleString('pt-BR')+' m.');}
+function boardResizeMap(){const k=boardCamp();if(!k)return;const b=boardData(k);const w=prompt('Largura do mapa em pixels (600 a 3000):',String(b.largura||1100));if(w===null)return;const h=prompt('Altura do mapa em pixels (400 a 2000):',String(b.altura||720));if(h===null)return;const largura=Math.round(Number(w)),altura=Math.round(Number(h));if(!Number.isFinite(largura)||!Number.isFinite(altura)||largura<600||largura>3000||altura<400||altura>2000){toast('Use largura entre 600 e 3000 e altura entre 400 e 2000.',true);return;}b.largura=largura;b.altura=altura;boardSave();boardRender();toast('Tamanho do mapa alterado para '+largura+' × '+altura+' px.');}
+function boardMapSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar o mapa.',true);return;}const k=boardCamp();if(!k)return;boardData(k).mapa=data;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>x.id===BOARD.activeSceneId);if(scene)scene.imagem=data;}boardSave();boardRender();toast('Mapa atualizado.');input.value='';});}
+function boardChangeTokenSize(id,direction){const k=boardCamp();if(!k)return;const t=boardData(k).tokens.find(x=>x.id===id);if(!t)return;const current=Math.max(10,Math.min(140,Number(t.tamanho)||54));t.tamanho=Math.max(10,Math.min(140,current+direction*6));boardSave();boardRender();}
+function boardAddToken(){const nome=prompt('Nome do token:','Personagem');if(nome===null)return;const icone=prompt('Ícone ou emoji do token:','●')||'●';const k=boardCamp();if(!k)return;boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:icone.slice(0,5),cor:'#a61f35',x:50,y:50});boardSave();boardRender();}
 function boardAddImageToken(){$('#boardTokenFile').click();}
 function boardAddRectToken(){$('#boardRectTokenFile').click();}
-function boardRemoveToken(id){const k=boardCamp();if(!k)return;k.mesa2d.tokens=k.mesa2d.tokens.filter(t=>t.id!==id);if(BOARD.selectedToken===id)BOARD.selectedToken=null;boardSave();boardRender();}
-function boardRectTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);input.value='';return;}const nome=prompt('Nome do token não circular:','Personagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;k.mesa2d.tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:data,formato:'retangular',tamanho:72,cor:'#a61f35',x:50,y:50});boardSave();boardRender();input.value='';});}
-function boardTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);return;}const nome=prompt('Nome do token:','Personagem');if(nome===null)return;const k=boardCamp();if(!k)return;k.mesa2d.tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:data,cor:'#a61f35',x:50,y:50});boardSave();boardRender();input.value='';});}
+function boardRemoveToken(id){const k=boardCamp();if(!k)return;boardData(k).tokens=boardData(k).tokens.filter(t=>t.id!==id);if(BOARD.selectedToken===id)BOARD.selectedToken=null;boardSave();boardRender();}
+function boardRectTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);input.value='';return;}const nome=prompt('Nome do token não circular:','Personagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:data,formato:'retangular',tamanho:72,cor:'#a61f35',x:50,y:50});boardSave();boardRender();input.value='';});}
+function boardTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);return;}const nome=prompt('Nome do token:','Personagem');if(nome===null)return;const k=boardCamp();if(!k)return;boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:data,cor:'#a61f35',x:50,y:50});boardSave();boardRender();input.value='';});}
 function boardAddImageObject(){$('#boardObjectFile').click();}
-function boardObjectSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem.',true);return;}const nome=prompt('Nome da imagem:','Imagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;k.mesa2d.objetos=k.mesa2d.objetos||[];k.mesa2d.objetos.push({id:uid(),nome:nome||'Imagem',imagem:data,x:50,y:50,largura:150,altura:110,rotacao:0});boardSave();boardRender();input.value='';});}
+function boardObjectSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem.',true);return;}const nome=prompt('Nome da imagem:','Imagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;boardData(k).objetos=boardData(k).objetos||[];boardData(k).objetos.push({id:uid(),nome:nome||'Imagem',imagem:data,x:50,y:50,largura:150,altura:110,rotacao:0});boardSave();boardRender();input.value='';});}
 function boardWireObjects(){
   const stage=$('#boardWorld');if(!stage)return;
   if(!document.__kanBoardObjectDragBound){
@@ -3215,26 +3216,26 @@ function boardWireObjects(){
       const rot=prompt('Rotação em graus:',String(o.rotacao||0));if(rot===null)return;
       o.largura=Math.max(30,Math.min(800,Number(w)||150));o.altura=Math.max(30,Math.min(800,Number(h)||110));o.rotacao=Number(rot)||0;boardSave();boardRender();
     };
-    el.oncontextmenu=e=>{e.preventDefault();if(Date.now()-Number(el.dataset.rightDraggedAt||0)<900){delete el.dataset.rightDraggedAt;return;}const k=boardCamp();if(k&&confirm(el.classList.contains('board-text-note')?'Remover esta anotação?':'Remover esta imagem?')){k.mesa2d.objetos=k.mesa2d.objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};
+    el.oncontextmenu=e=>{e.preventDefault();if(Date.now()-Number(el.dataset.rightDraggedAt||0)<900){delete el.dataset.rightDraggedAt;return;}const k=boardCamp();if(k&&confirm(el.classList.contains('board-text-note')?'Remover esta anotação?':'Remover esta imagem?')){boardData(k).objetos=boardData(k).objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};
   });
 }
-function boardClearObjects(){const k=boardCamp();if(!k)return;if(!confirm('Remover todas as imagens adicionadas ao mapa?'))return;k.mesa2d.objetos=[];boardSave();boardRender();}
+function boardClearObjects(){const k=boardCamp();if(!k)return;if(!confirm('Remover todas as imagens adicionadas ao mapa?'))return;boardData(k).objetos=[];boardSave();boardRender();}
 function boardToggleRuler(){BOARD.ruler=!BOARD.ruler;BOARD.rulerStart=null;boardRender();toast(BOARD.ruler?'Régua ativada: clique no início e depois no fim.':'Régua desativada.');}
-function boardToggleGrid(){const k=boardCamp();if(!k)return;k.mesa2d.grid=!k.mesa2d.grid;boardSave();boardRender();}
-function boardToggleGridType(){const k=boardCamp();if(!k)return;k.mesa2d.gridType=k.mesa2d.gridType==='hex'?'square':'hex';k.mesa2d.grid=true;boardSave();boardRender();toast(k.mesa2d.gridType==='hex'?'Grade hexagonal ativada.':'Grade quadrada ativada.');}
-function boardAddTextNote(){const k=boardCamp();if(!k)return;const texto=prompt('Texto da anotação:','Nova anotação');if(texto===null||!texto.trim())return;k.mesa2d.objetos=k.mesa2d.objetos||[];k.mesa2d.objetos.push({id:uid(),tipo:'texto',texto:texto.trim().slice(0,500),x:50,y:50});boardSave();boardRender();}
+function boardToggleGrid(){const k=boardCamp();if(!k)return;boardData(k).grid=!boardData(k).grid;boardSave();boardRender();}
+function boardToggleGridType(){const k=boardCamp();if(!k)return;boardData(k).gridType=boardData(k).gridType==='hex'?'square':'hex';boardData(k).grid=true;boardSave();boardRender();toast(boardData(k).gridType==='hex'?'Grade hexagonal ativada.':'Grade quadrada ativada.');}
+function boardAddTextNote(){const k=boardCamp();if(!k)return;const texto=prompt('Texto da anotação:','Nova anotação');if(texto===null||!texto.trim())return;boardData(k).objetos=boardData(k).objetos||[];boardData(k).objetos.push({id:uid(),tipo:'texto',texto:texto.trim().slice(0,500),x:50,y:50});boardSave();boardRender();}
 function boardToggleDraw(){BOARD.drawing=!BOARD.drawing;boardRender();}
-function boardToggleFog(){const k=boardCamp();if(!k)return;k.mesa2d.fog=!k.mesa2d.fog;boardSave();boardRender();toast(k.mesa2d.fog?'Névoa ativada para a mesa.':'Névoa desativada.');}
+function boardToggleFog(){const k=boardCamp();if(!k)return;boardData(k).fog=!boardData(k).fog;boardSave();boardRender();toast(boardData(k).fog?'Névoa ativada para a mesa.':'Névoa desativada.');}
 function boardToggleDiceMenu(){const m=$('#boardDiceMenu');if(m)m.hidden=!m.hidden;}
 async function boardRollDie(faces){
   const k=boardCamp();if(!k)return;
   if(![4,5,6,8,10,12,20,100].includes(Number(faces)))return;
   const raw=prompt('Quantos dados D'+faces+' deseja rolar de uma vez? (1 a 100)','1');if(raw===null)return;
   const quantidade=Math.floor(Number(raw));if(!Number.isFinite(quantidade)||quantidade<1||quantidade>100){toast('Escolha uma quantidade entre 1 e 100.',true);return;}
-  k.mesa2d.dadosRolados=Array.isArray(k.mesa2d.dadosRolados)?k.mesa2d.dadosRolados:[];
+  boardData(k).dadosRolados=Array.isArray(boardData(k).dadosRolados)?boardData(k).dadosRolados:[];
   const batchId=uid(),createdAt=Date.now(),lancados=[];let total=0;
   for(let i=0;i<quantidade;i++){const valor=1+Math.floor(Math.random()*Number(faces));total+=valor;lancados.push({id:uid(),batchId,createdAt,faces:Number(faces),valor,x:18+Math.random()*64,y:18+Math.random()*64});}
-  k.mesa2d.dadosRolados.push(...lancados);k.mesa2d.dadosRolados=k.mesa2d.dadosRolados.slice(-100);
+  boardData(k).dadosRolados.push(...lancados);boardData(k).dadosRolados=boardData(k).dadosRolados.slice(-100);
   const menu=$('#boardDiceMenu');if(menu)menu.hidden=true;
   boardRender();boardSave();
   clearTimeout(BOARD_RT_TIMER);
@@ -3248,8 +3249,8 @@ async function boardRollDie(faces){
   toast(quantidade>1?quantidade+' dados D'+faces+' · Total: '+total:'D'+faces+' caiu em '+total+'!');
   return total;
 }
-function boardClearDraw(){const k=boardCamp();if(!k)return;if(!confirm('Apagar todos os desenhos deste mapa?'))return;k.mesa2d.desenhos=[];boardSave();boardRender();}
-function boardZoom(delta){const k=boardCamp();if(!k)return;k.mesa2d.zoom=Math.max(.35,Math.min(2.5,(Number(k.mesa2d.zoom)||1)+delta));boardSave();boardRender();}
+function boardClearDraw(){const k=boardCamp();if(!k)return;if(!confirm('Apagar todos os desenhos deste mapa?'))return;boardData(k).desenhos=[];boardSave();boardRender();}
+function boardZoom(delta){const k=boardCamp();if(!k)return;boardData(k).zoom=Math.max(.35,Math.min(2.5,(Number(boardData(k).zoom)||1)+delta));boardSave();boardRender();}
 function boardWireTokens(){
   const layer=$('#boardTokens'),world=$('#boardWorld');if(!layer||!world)return;
   if(!BOARD.dragListenersInstalled){
@@ -3275,11 +3276,11 @@ function boardWireTokens(){
         BOARD.dragFrame=0;
         const p=BOARD.pendingDrag;BOARD.pendingDrag=null;
         if(!p||!BOARD.dragging||BOARD.dragging.id!==p.id)return;
-        const r=world.getBoundingClientRect(),k=boardCamp(),t=k&&k.mesa2d.tokens.find(x=>x.id===p.id);
+        const r=world.getBoundingClientRect(),k=boardCamp(),t=k&&boardData(k).tokens.find(x=>x.id===p.id);
         if(!t||!r.width||!r.height)return;
         t.x=Math.max(2,Math.min(98,(p.clientX-r.left)/r.width*100));
         t.y=Math.max(2,Math.min(98,(p.clientY-r.top)/r.height*100));
-        p.el.style.left='0';p.el.style.top='0';p.el.style.transform=boardTokenTransform(t.x,t.y,k.mesa2d);
+        p.el.style.left='0';p.el.style.top='0';p.el.style.transform=boardTokenTransform(t.x,t.y,boardData(k));
         const controls=$('#boardTokenControls');if(controls)controls.style.visibility='hidden';
         boardBroadcastLive('token',t.id,t.x,t.y);
       });
@@ -3288,11 +3289,11 @@ function boardWireTokens(){
       if(!BOARD.dragging||BOARD.dragging.pointerId!==e.pointerId)return;
       if(BOARD.dragFrame){cancelAnimationFrame(BOARD.dragFrame);BOARD.dragFrame=0;}
       const p=BOARD.pendingDrag;BOARD.pendingDrag=null;
-      const k=boardCamp(),t=k&&k.mesa2d.tokens.find(x=>x.id===BOARD.dragging.id);
+      const k=boardCamp(),t=k&&boardData(k).tokens.find(x=>x.id===BOARD.dragging.id);
       if(p&&t){
         const r=world.getBoundingClientRect();
         if(r.width&&r.height){t.x=Math.max(2,Math.min(98,(p.clientX-r.left)/r.width*100));t.y=Math.max(2,Math.min(98,(p.clientY-r.top)/r.height*100));}
-        p.el.style.left='0';p.el.style.top='0';p.el.style.transform=boardTokenTransform(t.x,t.y,k.mesa2d);
+        p.el.style.left='0';p.el.style.top='0';p.el.style.transform=boardTokenTransform(t.x,t.y,boardData(k));
       }
       const dragged=BOARD.dragging;
       if(t)BOARD.recentTokenPositions.set(t.id,{x:t.x,y:t.y,until:Date.now()+1800});
@@ -3307,7 +3308,7 @@ function boardWireTokens(){
   }
   layer.ondblclick=e=>{
     const el=e.target.closest('.board-token');if(!el)return;
-    const k=boardCamp(),t=k&&k.mesa2d.tokens.find(x=>x.id===el.dataset.token);if(!t)return;
+    const k=boardCamp(),t=k&&boardData(k).tokens.find(x=>x.id===el.dataset.token);if(!t)return;
     const n=prompt('Nome do token:',t.nome);if(n!==null)t.nome=n;
     const ic=prompt('Ícone/emoji:',t.icone);if(ic!==null)t.icone=ic.slice(0,5);
     boardSave();boardRender();
@@ -3317,7 +3318,7 @@ function boardWireTokens(){
     e.preventDefault();if(confirm('Remover este token?'))boardRemoveToken(el.dataset.token);
   };
 }
-function boardDrawStart(e){if(!BOARD.drawing||!$('#boardOverlay').classList.contains('on'))return;const svg=$('#boardDraw'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1100,y=(e.clientY-r.top)/r.height*720;BOARD.activePath={d:`M ${x.toFixed(1)} ${y.toFixed(1)}`};const k=boardCamp();k.mesa2d.desenhos.push(BOARD.activePath);const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',BOARD.activePath.d);svg.appendChild(path);BOARD.activePathEl=path;}
+function boardDrawStart(e){if(!BOARD.drawing||!$('#boardOverlay').classList.contains('on'))return;const svg=$('#boardDraw'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1100,y=(e.clientY-r.top)/r.height*720;BOARD.activePath={d:`M ${x.toFixed(1)} ${y.toFixed(1)}`};const k=boardCamp();boardData(k).desenhos.push(BOARD.activePath);const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',BOARD.activePath.d);svg.appendChild(path);BOARD.activePathEl=path;}
 function boardDrawMove(e){if(!BOARD.activePath)return;const svg=$('#boardDraw'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1100,y=(e.clientY-r.top)/r.height*720;BOARD.activePath.d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;if(BOARD.activePathEl)BOARD.activePathEl.setAttribute('d',BOARD.activePath.d);}
 function boardDrawEnd(){if(BOARD.activePath){BOARD.activePath=null;BOARD.activePathEl=null;boardSave();}}
 let BOARD_LAST_LIVE_BROADCAST=0;
@@ -3674,12 +3675,15 @@ async function kmsSyncCloud(){
   kmsCloudBusy=true;
   try{
     const userId=KMS_CURRENT_USER.id;
+    const deletedChars=kmsDeletedIds('char'),deletedCamps=kmsDeletedIds('camp');
     for(const c of DB.chars){
+      if((c.remoteId&&deletedChars.has(String(c.remoteId)))||deletedChars.has('local:'+String(c.id)))continue;
       if(!c.remoteId)c.remoteId=kmsUuid();
       const {error}=await kmsCloud.from('characters').upsert({id:c.remoteId,user_id:userId,name:c.name,data:c,updated_at:new Date().toISOString()},{onConflict:'id'});
       if(error)throw error;
     }
     for(const k of DB.camps){
+      if((k.remoteId&&deletedCamps.has(String(k.remoteId)))||deletedCamps.has('local:'+String(k.id)))continue;
       if(k.ownerId && k.ownerId!==userId)continue;
       if(!k.remoteId)k.remoteId=kmsUuid();
       const {error}=await kmsCloud.from('campaigns').upsert({id:k.remoteId,owner_id:userId,title:k.name,data:k,updated_at:new Date().toISOString()},{onConflict:'id'});
@@ -3701,8 +3705,9 @@ async function kmsLoadCloud(){
   if(cr.error)throw cr.error;if(kr.error)throw kr.error;
   const localChars=DB.chars.filter(c=>!c.remoteId);
   const localCamps=DB.camps.filter(c=>!c.remoteId);
-  const remoteChars=(cr.data||[]).map(row=>normChar(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,name:row.name})));
-  const remoteCamps=(kr.data||[]).map(row=>{
+  const deletedChars=kmsDeletedIds('char'),deletedCamps=kmsDeletedIds('camp');
+  const remoteChars=(cr.data||[]).filter(row=>!deletedChars.has(String(row.id))).map(row=>normChar(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,name:row.name})));
+  const remoteCamps=(kr.data||[]).filter(row=>!deletedCamps.has(String(row.id))).map(row=>{
     const k=normCamp(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,ownerId:row.owner_id,name:row.title,inviteCode:row.invite_code,inviteToken:row.invite_token,codeExpiresAt:row.code_expires_at}));
     return k;
   });
@@ -3803,6 +3808,45 @@ doDelCamp=function(id){
 };
 const kmsDupCampOriginal=dupCamp;
 dupCamp=function(id){kmsDupCampOriginal(id);const k=DB.camps[DB.camps.length-1];if(k){k.remoteId=null;k.ownerId=null;save();}};
+
+
+/* Mantém exclusões sincronizadas entre sessões e dispositivos. */
+function kmsDeletedIds(kind){
+  const key=kind==='char'?'kan_deleted_char_ids':'kan_deleted_campaign_ids';
+  const values=KMS_CURRENT_USER?.user_metadata?.[key];
+  return new Set(Array.isArray(values)?values.map(String):[]);
+}
+async function kmsRememberDeleted(kind,id,remoteId,ownerId){
+  if(!KMS_CURRENT_USER)return;
+  const key=kind==='char'?'kan_deleted_char_ids':'kan_deleted_campaign_ids';
+  const ids=new Set(Array.isArray(KMS_CURRENT_USER.user_metadata?.[key])?KMS_CURRENT_USER.user_metadata[key].map(String):[]);
+  if(remoteId)ids.add(String(remoteId));else ids.add('local:'+String(id));
+  const metadata=Object.assign({},KMS_CURRENT_USER.user_metadata||{},{[key]:Array.from(ids)});
+  const {data,error}=await kmsCloud.auth.updateUser({data:metadata});
+  if(error)throw error;
+  if(data?.user)KMS_CURRENT_USER=data.user;
+  if(remoteId&&kind==='char'){
+    const result=await kmsCloud.from('characters').delete().eq('id',remoteId).eq('user_id',KMS_CURRENT_USER.id);
+    if(result.error)throw result.error;
+  }else if(remoteId&&kind==='camp'&&(!ownerId||ownerId===KMS_CURRENT_USER.id)){
+    const result=await kmsCloud.from('campaigns').delete().eq('id',remoteId).eq('owner_id',KMS_CURRENT_USER.id);
+    if(result.error)throw result.error;
+  }
+}
+const kmsDeleteCharOriginal=doDelChar;
+doDelChar=async function(id){
+  const c=getChar(id);
+  try{if(c)await kmsRememberDeleted('char',id,c.remoteId);}
+  catch(e){console.error('Falha ao sincronizar exclusão do agente:',e);toast('A exclusão será local, mas não foi possível sincronizá-la: '+(e.message||'erro'),true);}
+  kmsDeleteCharOriginal(id);
+};
+const kmsDeleteCampOriginal=doDelCamp;
+doDelCamp=async function(id){
+  const k=getCamp(id);
+  try{if(k)await kmsRememberDeleted('camp',id,k.remoteId,k.ownerId);}
+  catch(e){console.error('Falha ao sincronizar exclusão da campanha:',e);toast('A exclusão será local, mas não foi possível sincronizá-la: '+(e.message||'erro'),true);}
+  kmsDeleteCampOriginal(id);
+};
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kmsRestoreSession,{once:true});
 else kmsRestoreSession();
