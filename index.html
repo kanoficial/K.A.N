@@ -3367,17 +3367,24 @@ async function kmsRestoreSession(){
 }
 
 let KMS_PROFILE_AVATAR_DRAFT = null;
+function kmsLocalProfileKey(username){return 'kamsamida_profile_'+String(username||'').toLowerCase();}
+function kmsProfileMeta(user){
+  if(typeof user==='string'){
+    try{return JSON.parse(localStorage.getItem(kmsLocalProfileKey(user))||'{}')||{};}catch(_){return {};}
+  }
+  return user?.user_metadata||{};
+}
 function kmsSetHeaderProfile(user){
-  const meta=user?.user_metadata||{};
-  const name=meta.display_name||user?.email?.split('@')[0]||'Jogador';
+  const meta=kmsProfileMeta(user);
+  const name=meta.display_name||(typeof user==='string'?user:user?.email?.split('@')[0])||'Jogador';
   const label=$('#accountName'), avatar=$('#accountAvatar');
   if(label) label.textContent=name;
   if(avatar){const src=meta.avatar_url||'';avatar.hidden=!src;if(src)avatar.src=src;else avatar.removeAttribute('src');}
 }
 function kmsOpenProfile(){
   if(!KMS_CURRENT_USER){toast('Entre na sua conta primeiro.',true);return;}
-  const meta=KMS_CURRENT_USER.user_metadata||{};
-  const name=meta.display_name||KMS_CURRENT_USER.email?.split('@')[0]||'Jogador';
+  const meta=kmsProfileMeta(KMS_CURRENT_USER);
+  const name=meta.display_name||(typeof KMS_CURRENT_USER==='string'?KMS_CURRENT_USER:KMS_CURRENT_USER.email?.split('@')[0])||'Jogador';
   const avatar=meta.avatar_url||'',bio=meta.bio||'';
   KMS_PROFILE_AVATAR_DRAFT=avatar;
   const html='<div class="modal-head"><div><div class="eyebrow">CONTA K.A.N</div><h2>Meu perfil</h2></div><button class="btn ghost sm" type="button" onclick="closeModal()">✕</button></div>'+
@@ -3418,9 +3425,14 @@ async function kmsSaveProfile(){
   if(name.length<3){error.textContent='O nome precisa ter pelo menos 3 caracteres.';return;}
   button.disabled=true;button.textContent='Salvando…';error.textContent='';
   try{
-    const {data,error:saveError}=await kmsCloud.auth.updateUser({data:{display_name:name,avatar_url:KMS_PROFILE_AVATAR_DRAFT||'',bio}});
-    if(saveError)throw saveError;
-    if(data?.user)KMS_CURRENT_USER=data.user;
+    const profileData={display_name:name,avatar_url:KMS_PROFILE_AVATAR_DRAFT||'',bio};
+    if(typeof KMS_CURRENT_USER==='string'){
+      localStorage.setItem(kmsLocalProfileKey(KMS_CURRENT_USER),JSON.stringify(profileData));
+    }else{
+      const {data,error:saveError}=await kmsCloud.auth.updateUser({data:profileData});
+      if(saveError)throw saveError;
+      if(data?.user)KMS_CURRENT_USER=data.user;
+    }
     kmsSetHeaderProfile(KMS_CURRENT_USER);closeModal();toast('Perfil atualizado com sucesso!');
   }catch(e){error.textContent=e.message||'Não foi possível salvar seu perfil.';}
   finally{if($('#profileSaveBtn')){button.disabled=false;button.textContent='Salvar perfil';}}
