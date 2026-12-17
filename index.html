@@ -666,7 +666,11 @@ footer b{color:var(--txt2)}
     <button class="btn sm danger" type="button" onclick="closeBoard()">Fechar</button>
     <span class="board-status" id="boardStatus">Mesa compartilhada · sincronização online</span>
   </div>
-  <div class="board-stage" id="boardStage">
+      <button class="btn sm" id="boardPanBtn" type="button" onclick="boardTogglePan()">✥ Mover mesa</button>
+    <button class="btn sm" type="button" onclick="boardTogglePanel('layers')">▦ Camadas</button>
+    <button class="btn sm" type="button" onclick="boardTogglePanel('resources')">▤ Biblioteca de recursos</button>
+    <button class="btn sm" type="button" onclick="boardTogglePanel('extensions')">＋ Extensões</button>
+<div class="board-stage" id="boardStage">
     <div class="board-private-notes" id="boardPrivateNotes" aria-label="Anotações privadas"></div>
     <aside class="board-players" id="boardPlayers" aria-live="polite"><div class="board-players-head"><span>JOGADORES NA MESA</span><span class="board-players-count" id="boardPlayersCount">0</span></div><div class="board-players-list" id="boardPlayersList"><div class="board-players-empty">Conectando jogadores…</div></div></aside>
     <div class="board-world" id="boardWorld">
@@ -689,6 +693,9 @@ footer b{color:var(--txt2)}
     <section class="board-extra-panel" id="boardCombatPanel" hidden></section>
     <section class="board-extra-panel" id="boardChatPanel" hidden></section>
     <section class="board-extra-panel" id="boardLibraryPanel" hidden></section>
+    <section class="board-extra-panel" id="boardLayersPanel" hidden></section>
+    <section class="board-extra-panel" id="boardResourcesPanel" hidden></section>
+    <section class="board-extra-panel" id="boardExtensionsPanel" hidden></section>
   </div>
   <div class="board-help">Arraste os tokens para mover. Clique duas vezes para editar e clique com o botão direito para remover. Use a roda do mouse para zoom. Imagens do mapa: arraste, duplo clique para redimensionar/girar e botão direito para remover. A régua mede em metros (configurável em “Metros por quadrado”). Ajuste o tamanho dos quadrados em “Tamanho da grade”. Para remover o mapa, use “Remover mapa”.</div>
   <input id="boardMapFile" type="file" accept="image/*" hidden onchange="boardMapSelected(this)">
@@ -3222,7 +3229,7 @@ function printCamp(id) {
 /* =========================================================
    MESA 2D COLABORATIVA (WebRTC via PeerJS)
    ========================================================= */
-let BOARD = { activeSceneId:null, keepRequestedScene:false, mode:'virtual', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, dragFrame:0, pendingDrag:null, recentTokenPositions:new Map(), expiryTimers:new Set(), animatedDice:new Set() };
+let BOARD = { activeSceneId:null, keepRequestedScene:false, mode:'virtual', panMode:false, cameraDrag:null, drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, dragFrame:0, pendingDrag:null, recentTokenPositions:new Map(), expiryTimers:new Set(), animatedDice:new Set() };
 function boardCamp(){return CUR.camp ? getCamp(CUR.camp) : null;}
 function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>String(x.id)===String(BOARD.activeSceneId));if(!scene)return null;scene.mesa2d=Object.assign({mapa:scene.imagem||'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,fogMask:'',combat:{round:1,turn:0,entries:[]},chatMessages:[],largura:1100,altura:720},scene.mesa2d||{});if(!Array.isArray(scene.mesa2d.tokens))scene.mesa2d.tokens=[];if(!Array.isArray(scene.mesa2d.objetos))scene.mesa2d.objetos=[];if(!Array.isArray(scene.mesa2d.desenhos))scene.mesa2d.desenhos=[];if(!Array.isArray(scene.mesa2d.dadosRolados))scene.mesa2d.dadosRolados=[];return scene.mesa2d;}k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,fogMask:'',combat:{round:1,turn:0,entries:[]},chatMessages:[],largura:1100,altura:720},k.mesa2d||{});k.mesa2d.combat=Object.assign({round:1,turn:0,entries:[]},k.mesa2d.combat||{});if(!Array.isArray(k.mesa2d.chatMessages))k.mesa2d.chatMessages=[];return k.mesa2d;}
 
@@ -3600,7 +3607,7 @@ $('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.boar
 $('#boardStage')?.addEventListener('pointermove',boardDrawMove);
 $('#boardStage')?.addEventListener('pointerup',boardDrawEnd);
 $('#boardStage')?.addEventListener('pointercancel',boardDrawEnd);
-$('#boardStage')?.addEventListener('wheel',e=>{if(!$('#boardOverlay').classList.contains('on'))return;e.preventDefault();boardZoom(e.deltaY>0?-.05:.05);},{passive:false});
+/* O zoom da câmera é instalado ao abrir a mesa para manter o ponto sob o cursor. */
 
 /* =========================================================
    INICIALIZAÇÃO
@@ -4223,6 +4230,173 @@ doDelCamp=async function(id){
   catch(e){console.error('Falha ao sincronizar exclusão da campanha:',e);toast('A exclusão será local, mas não foi possível sincronizá-la: '+(e.message||'erro'),true);}
   kmsDeleteCampOriginal(id);
 };
+
+
+/* =========================================================
+   RECURSOS, CAMADAS, EXTENSÕES E CÂMERA DA MESA
+   ========================================================= */
+function boardTogglePanel(name){
+  ['combat','chat','library','layers','resources','extensions'].forEach(n=>{
+    const el=$('#board'+n.charAt(0).toUpperCase()+n.slice(1)+'Panel');
+    if(el)el.hidden=n!==name?!0:!el.hidden;
+  });
+  if(name==='combat')boardRenderCombat();
+  if(name==='chat')boardRenderChat();
+  if(name==='library')boardRenderLibrary();
+  if(name==='layers')boardRenderLayers();
+  if(name==='resources')boardRenderResources();
+  if(name==='extensions')boardRenderExtensions();
+  if(name==='chat'){const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}
+}
+function boardLayerState(b=boardData()){
+  if(!b)return {};
+  b.layers=Object.assign({map:true,tokens:true,objects:true,draw:true,grid:true,fog:true},b.layers||{});
+  return b.layers;
+}
+function boardRenderLayers(){
+  const p=$('#boardLayersPanel'),b=boardData();if(!p||p.hidden||!b)return;
+  const a=boardLayerState(b),items=[['map','Mapa'],['tokens','Tokens'],['objects','Objetos'],['draw','Desenhos'],['grid','Grade'],['fog','Névoa']];
+  p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▦ Camadas da mesa</h3><button class="btn sm" onclick="boardTogglePanel(\'layers\')">Fechar</button></div><p class="hint">Oculte ou mostre cada parte da cena sem apagar seu conteúdo.</p><div class="row" style="gap:8px;flex-wrap:wrap">'+items.map(([id,label])=>'<button class="btn sm '+(a[id]?'primary':'')+'" type="button" onclick="boardSetLayer(\''+id+'\')">'+(a[id]?'◉ ':'○ ')+label+'</button>').join('')+'</div>';
+}
+function boardSetLayer(name){
+  const b=boardData();if(!b||!['map','tokens','objects','draw','grid','fog'].includes(name))return;
+  const a=boardLayerState(b);a[name]=!a[name];boardSave();boardRender();boardRenderLayers();
+}
+function boardApplyLayers(){
+  const b=boardData();if(!b)return;const a=boardLayerState(b);
+  const set=(id,on)=>{const el=$(id);if(el)el.style.display=on?'':'none';};
+  set('#boardMap',a.map);set('#boardTokens',a.tokens);set('#boardObjects',a.objects);
+  set('#boardDraw',a.draw);set('#boardGrid',a.grid&&!!b.grid);set('#boardFogCanvas',a.fog&&!!b.fog);
+}
+function boardResourceStore(){
+  const k=boardCamp();if(!k)return null;
+  if(!Array.isArray(k.boardResources))k.boardResources=[];
+  return k.boardResources;
+}
+function boardSaveResource(type,id){
+  const b=boardData(),store=boardResourceStore();if(!b||!store)return;
+  let item=null;
+  if(type==='map'&&b.mapa)item={type:'map',name:'Mapa da cena',data:{mapa:b.mapa,mapFit:b.mapFit||'contain',largura:b.largura||1100,altura:b.altura||720}};
+  if(type==='token'){const t=(b.tokens||[]).find(x=>x.id===id);if(t)item={type:'token',name:t.nome||'Token',data:JSON.parse(JSON.stringify(t))};}
+  if(type==='object'){const o=(b.objetos||[]).find(x=>x.id===id);if(o)item={type:'object',name:o.nome||'Objeto',data:JSON.parse(JSON.stringify(o))};}
+  if(!item)return toast('Não há recurso desse tipo para salvar.',true);
+  const name=prompt('Nome para salvar na biblioteca:',item.name);if(name===null)return;
+  item.name=String(name).trim().slice(0,60)||item.name;item.id=uid();item.createdAt=Date.now();
+  store.push(item);boardSave();boardRenderResources();toast('Recurso salvo na biblioteca da campanha.');
+}
+function boardSaveAllResources(){
+  const b=boardData(),store=boardResourceStore();if(!b||!store)return;
+  let count=0;
+  if(b.mapa){store.push({id:uid(),type:'map',name:'Mapa '+(store.filter(x=>x.type==='map').length+1),data:{mapa:b.mapa,mapFit:b.mapFit||'contain',largura:b.largura||1100,altura:b.altura||720},createdAt:Date.now()});count++;}
+  (b.tokens||[]).forEach(t=>{store.push({id:uid(),type:'token',name:t.nome||'Token',data:JSON.parse(JSON.stringify(t)),createdAt:Date.now()});count++;});
+  (b.objetos||[]).forEach(o=>{store.push({id:uid(),type:'object',name:o.nome||'Objeto',data:JSON.parse(JSON.stringify(o)),createdAt:Date.now()});count++;});
+  if(!count)return toast('Esta cena ainda não tem mapa, tokens ou objetos para salvar.',true);
+  boardSave();boardRenderResources();toast(count+' recurso(s) salvo(s) na biblioteca.');
+}
+function boardUseResource(id){
+  const store=boardResourceStore(),b=boardData(),r=store&&store.find(x=>String(x.id)===String(id));if(!b||!r)return;
+  const d=JSON.parse(JSON.stringify(r.data||{}));
+  if(r.type==='map'){b.mapa=d.mapa||'';b.mapFit=d.mapFit||'contain';b.largura=d.largura||b.largura;b.altura=d.altura||b.altura;}
+  else if(r.type==='token'){d.id=uid();d.x=50;d.y=50;b.tokens.push(d);}
+  else if(r.type==='object'){d.id=uid();d.x=50;d.y=50;b.objetos.push(d);}
+  boardSave();boardRender();toast('Recurso adicionado à cena.');
+}
+function boardDeleteResource(id){
+  const store=boardResourceStore();if(!store)return;
+  const i=store.findIndex(x=>String(x.id)===String(id));if(i<0)return;
+  if(!confirm('Remover este recurso da biblioteca?'))return;
+  store.splice(i,1);boardSave();boardRenderResources();
+}
+function boardRenderResources(){
+  const p=$('#boardResourcesPanel');if(!p||p.hidden)return;
+  const store=boardResourceStore()||[];
+  const icon={map:'🗺️',token:'◉',object:'▧'};
+  p.innerHTML='<div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h3>▤ Biblioteca de recursos</h3><p class="hint">Mapas, tokens e objetos ficam salvos na campanha e podem ser reutilizados em outras cenas.</p></div><button class="btn sm" onclick="boardTogglePanel(\'resources\')">Fechar</button></div><div class="row" style="gap:7px;flex-wrap:wrap;margin:10px 0"><button class="btn sm primary" onclick="boardSaveResource(\'map\')">Salvar mapa atual</button><button class="btn sm" onclick="boardSaveResource(\'token\',BOARD.selectedToken)">Salvar token selecionado</button><button class="btn sm" onclick="boardSaveAllResources()">Salvar todos os recursos da cena</button></div><div class="divider"></div>'+(store.length?store.map(r=>'<div class="board-library-item"><b>'+icon[r.type]+' '+esc(r.name)+'</b> <span class="hint">· '+(r.type==='map'?'Mapa':r.type==='token'?'Token':'Objeto')+'</span><div class="row" style="gap:7px;margin-top:7px"><button class="btn sm primary" onclick="boardUseResource(\''+esc(r.id)+'\')">Adicionar à cena</button><button class="btn sm danger" onclick="boardDeleteResource(\''+esc(r.id)+'\')">Excluir</button></div></div>').join(''):'<p class="hint">Biblioteca vazia. Salve o mapa, tokens ou objetos desta cena para reutilizá-los depois.</p>');
+}
+function boardExtensionStore(){
+  const k=boardCamp();if(!k)return null;
+  if(!Array.isArray(k.boardModules))k.boardModules=[];
+  return k.boardModules;
+}
+function boardAddExtension(){
+  const list=boardExtensionStore();if(!list)return;
+  const name=prompt('Nome do módulo:','Novo módulo');if(name===null||!name.trim())return;
+  const description=prompt('O que este módulo deve organizar ou acrescentar à mesa?','');if(description===null)return;
+  list.push({id:uid(),name:name.trim().slice(0,50),description:description.trim().slice(0,400),enabled:true,createdAt:Date.now()});
+  boardSave();boardRenderExtensions();toast('Módulo criado.');
+}
+function boardToggleExtension(id){
+  const list=boardExtensionStore(),m=list&&list.find(x=>String(x.id)===String(id));if(!m)return;
+  m.enabled=!m.enabled;boardSave();boardRenderExtensions();
+}
+function boardDeleteExtension(id){
+  const list=boardExtensionStore();if(!list)return;
+  const i=list.findIndex(x=>String(x.id)===String(id));if(i<0||!confirm('Excluir este módulo?'))return;
+  list.splice(i,1);boardSave();boardRenderExtensions();
+}
+function boardRenderExtensions(){
+  const p=$('#boardExtensionsPanel');if(!p||p.hidden)return;
+  const list=boardExtensionStore()||[];
+  p.innerHTML='<div class="row" style="justify-content:space-between"><div><h3>＋ Extensões da mesa</h3><p class="hint">Crie módulos próprios para organizar regras, controles e informações extras da sessão.</p></div><button class="btn sm" onclick="boardTogglePanel(\'extensions\')">Fechar</button></div><button class="btn sm primary" style="margin:10px 0" onclick="boardAddExtension()">＋ Criar módulo</button><div class="divider"></div>'+(list.length?list.map(m=>'<div class="board-library-item"><div class="row" style="justify-content:space-between"><b>'+esc(m.name)+'</b><span class="tag">'+(m.enabled?'Ativo':'Desativado')+'</span></div><p>'+esc(m.description||'Sem descrição.')+'</p><div class="row" style="gap:7px"><button class="btn sm" onclick="boardToggleExtension(\''+esc(m.id)+'\')">'+(m.enabled?'Desativar':'Ativar')+'</button><button class="btn sm danger" onclick="boardDeleteExtension(\''+esc(m.id)+'\')">Excluir</button></div></div>').join(''):'<p class="hint">Nenhum módulo criado ainda.</p>');
+}
+/* Câmera: a área de trabalho pode ser percorrida livremente, com zoom no ponto do cursor. */
+function boardCameraTransform(){
+  const b=boardData();if(!b)return;
+  const w=$('#boardWorld');if(!w)return;
+  b.zoom=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
+  b.panX=Number(b.panX)||0;b.panY=Number(b.panY)||0;
+  w.style.transform='translate(calc(-50% + '+b.panX+'px),calc(-50% + '+b.panY+'px)) scale('+b.zoom+')';
+}
+function boardZoom(delta){
+  const b=boardData();if(!b)return;
+  const next=Math.max(.15,Math.min(4.5,(Number(b.zoom)||1)+delta));
+  b.zoom=next;boardCameraTransform();boardSave();
+}
+function boardTogglePan(){
+  BOARD.panMode=!BOARD.panMode;
+  const btn=$('#boardPanBtn');if(btn){btn.classList.toggle('primary',!!BOARD.panMode);btn.textContent=BOARD.panMode?'✥ Mover mesa: ligado':'✥ Mover mesa';}
+  const stage=$('#boardStage');if(stage)stage.style.cursor=BOARD.panMode?'grab':'';
+}
+function boardInstallCamera(){
+  const stage=$('#boardStage');if(!stage||stage.dataset.cameraReady==='yes')return;
+  stage.dataset.cameraReady='yes';
+  stage.addEventListener('wheel',e=>{
+    if(!$('#boardOverlay')?.classList.contains('on'))return;
+    e.preventDefault();const b=boardData();if(!b)return;
+    const r=stage.getBoundingClientRect(),cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;
+    const old=Math.max(.15,Number(b.zoom)||1),next=Math.max(.15,Math.min(4.5,old*Math.exp(-e.deltaY*.0015)));
+    b.panX=(Number(b.panX)||0)+(cx-(cx-(Number(b.panX)||0))*next/old);
+    b.panY=(Number(b.panY)||0)+(cy-(cy-(Number(b.panY)||0))*next/old);
+    b.zoom=next;boardCameraTransform();boardSave();
+  },{passive:false});
+  stage.addEventListener('pointerdown',e=>{
+    if(!BOARD.panMode||e.button!==0)return;
+    if(e.target.closest('button,input,textarea,select,.board-token,.board-object,.board-extra-panel,.board-players'))return;
+    e.preventDefault();BOARD.cameraDrag={x:e.clientX,y:e.clientY,panX:Number(boardData()?.panX)||0,panY:Number(boardData()?.panY)||0,pointerId:e.pointerId};
+    stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';
+  });
+  stage.addEventListener('pointermove',e=>{
+    const d=BOARD.cameraDrag;if(!d||d.pointerId!==e.pointerId)return;
+    const b=boardData();if(!b)return;
+    b.panX=d.panX+e.clientX-d.x;b.panY=d.panY+e.clientY-d.y;boardCameraTransform();
+  });
+  const finish=e=>{
+    if(!BOARD.cameraDrag||BOARD.cameraDrag.pointerId!==e.pointerId)return;
+    BOARD.cameraDrag=null;stage.style.cursor=BOARD.panMode?'grab':'';
+    boardSave();
+  };
+  stage.addEventListener('pointerup',finish);stage.addEventListener('pointercancel',finish);
+}
+const boardRenderBeforeLayers=boardRender;
+boardRender=function(){
+  boardRenderBeforeLayers();
+  const b=boardData();if(!b)return;
+  boardCameraTransform();boardApplyLayers();
+  const pan=$('#boardPanBtn');if(pan){pan.classList.toggle('primary',!!BOARD.panMode);pan.textContent=BOARD.panMode?'✥ Mover mesa: ligado':'✥ Mover mesa';}
+  const fog=$('#boardFogBtn');if(fog){fog.style.display=boardIsMaster()?'':'none';fog.disabled=!boardIsMaster();fog.title='Somente o mestre pode ativar ou desativar a névoa';}
+};
+const boardOpenBeforeCamera=openBoard;
+openBoard=function(sceneId=null){boardOpenBeforeCamera(sceneId);boardInstallCamera();};
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kmsRestoreSession,{once:true});
 else kmsRestoreSession();
