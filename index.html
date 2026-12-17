@@ -4554,7 +4554,10 @@ function boardFitViewOnEntry(){
   if(!sw||!sh||!ww||!wh)return;
   // Ao entrar, enquadra o mapa inteiro de 150 × 150 sem herdar
   // o zoom aproximado que ficou salvo da última sessão.
-  b.zoom=Math.max(.15,Math.min(4.5,Math.min((sw-48)/ww,(sh-48)/wh)));
+  // Usa um limite inferior bem menor e deixa margem para o mapa
+  // inteiro aparecer, inclusive em telas menores.
+  const fitScale=Math.min((sw-96)/ww,(sh-96)/wh)*0.94;
+  b.zoom=Math.max(0.02,Math.min(4.5,fitScale));
   b.panX=0;b.panY=0;
   boardCameraTransform();
 }
