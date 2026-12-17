@@ -4471,6 +4471,21 @@ function boardInstallCamera(){
   // Desativa o gesto nativo do navegador para evitar scroll/zoom acidental.
   stage.style.touchAction='none';
   let lastWheelZoomAt=0;
+  let targetWheelZoom=null,wheelZoomFrame=0,lastWheelFrame=0;
+  const clampWheelZoom=value=>Math.max(.15,Math.min(4.5,value));
+  const animateWheelZoom=now=>{
+    const b=boardData();if(!b){wheelZoomFrame=0;targetWheelZoom=null;return;}
+    if(!lastWheelFrame)lastWheelFrame=now;
+    const elapsed=Math.min(50,now-lastWheelFrame);lastWheelFrame=now;
+    const current=clampWheelZoom(Number(b.zoom)||1);
+    const smoothing=1-Math.exp(-elapsed/95);
+    const next=current+(targetWheelZoom-current)*smoothing;
+    if(Math.abs(targetWheelZoom-next)<0.00008){
+      b.zoom=targetWheelZoom;boardCameraTransform();wheelZoomFrame=0;lastWheelFrame=0;targetWheelZoom=null;return;
+    }
+    b.zoom=next;boardCameraTransform();
+    wheelZoomFrame=requestAnimationFrame(animateWheelZoom);
+  };
   stage.addEventListener('wheel',e=>{
     if(!$('#boardOverlay')?.classList.contains('on'))return;
     if(e.target.closest('button,input,textarea,select,.board-extra-panel,.board-players,[contenteditable="true"]'))return;
@@ -4481,11 +4496,11 @@ function boardInstallCamera(){
     const now=performance.now();
     if(now-lastWheelZoomAt<45)return;
     lastWheelZoomAt=now;
-    const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
-    const direction=Math.sign(raw);
-    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-direction*0.005)));
-    if(Math.abs(next-old)<0.00001)return;
-    b.zoom=next;boardCameraTransform();boardSave();
+    if(targetWheelZoom===null)targetWheelZoom=clampWheelZoom(Number(b.zoom)||1);
+    targetWheelZoom=clampWheelZoom(targetWheelZoom*Math.exp(-Math.sign(raw)*0.005));
+    if(!wheelZoomFrame){lastWheelFrame=0;wheelZoomFrame=requestAnimationFrame(animateWheelZoom);}
+    clearTimeout(stage.__kanWheelSaveTimer);
+    stage.__kanWheelSaveTimer=setTimeout(()=>boardSave(),220);
   },{passive:false});
   stage.addEventListener('pointerdown',e=>{
     const touchPan=e.pointerType==='touch';
