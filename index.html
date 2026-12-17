@@ -159,6 +159,57 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .stat b{display:block;font-size:28px;font-weight:800;color:var(--red2);line-height:1.1}
 .stat span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);font-weight:700}
 
+
+/* ---------- HOME LANDING: apresentação de recursos ---------- */
+.kan-landing-hero{padding:62px 24px 34px;background:radial-gradient(ellipse 65% 90% at 50% 0%,rgba(179,18,31,.28),transparent 72%),linear-gradient(180deg,#171017,#0b090d)}
+.kan-landing-hero .eyebrow{margin-top:2px;position:relative}
+.kan-landing-hero h1{font-size:clamp(38px,7vw,58px);letter-spacing:.2em;text-shadow:0 0 26px rgba(224,27,44,.28)}
+.kan-landing-hero p{max-width:620px;font-size:16px}
+.kan-hero-note{margin:28px auto 0;color:var(--txt3);font-size:9px;letter-spacing:.22em;font-weight:800;position:relative}
+.kan-hero-note span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red2);margin:0 8px 1px 0;box-shadow:0 0 10px var(--red2)}
+.kan-intro{text-align:center;margin:44px auto 22px;max-width:720px}
+.kan-intro h2,.kan-how h2,.kan-table-copy h2,.kan-callout h2{font-size:clamp(23px,4vw,32px);letter-spacing:-.03em;margin:0 0 10px}
+.kan-intro p,.kan-how-copy>p,.kan-table-copy>p,.kan-callout p{color:var(--txt2);font-size:14px}
+.kan-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.kan-feature{background:linear-gradient(160deg,#19131a,#0e0c11);border:1px solid var(--line);border-radius:14px;padding:19px;min-height:230px;display:flex;flex-direction:column;align-items:flex-start}
+.kan-feature-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--red-dim);border-radius:10px;color:#ff7b87;font-size:21px;background:rgba(179,18,31,.1);margin-bottom:15px}
+.kan-feature-kicker{font-size:9px;letter-spacing:.16em;color:#d65a66;font-weight:800}
+.kan-feature h3{font-size:17px;margin:7px 0}
+.kan-feature p{font-size:12.5px;color:var(--txt2);line-height:1.65;flex:1;margin-bottom:15px}
+.kan-how,.kan-table-showcase{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;margin:48px 0;padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(25,19,26,.94),rgba(10,9,12,.96))}
+.kan-steps{list-style:none;counter-reset:kansteps;margin:20px 0 22px;display:grid;gap:15px}
+.kan-steps li{counter-increment:kansteps;position:relative;padding-left:42px;min-height:32px}
+.kan-steps li:before{content:counter(kansteps,decimal-leading-zero);position:absolute;left:0;top:0;color:#ff7b87;font-size:12px;font-weight:800;letter-spacing:.08em}
+.kan-steps b,.kan-steps span{display:block}.kan-steps b{font-size:13px}.kan-steps span{font-size:12px;color:var(--txt2);margin-top:2px}
+.kan-sheet-preview{position:relative;overflow:hidden;border:1px solid #55313a;border-radius:13px;background:linear-gradient(145deg,#1b151c,#0a090c);padding:20px;min-height:280px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.kan-preview-top,.kan-preview-bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:8px;letter-spacing:.15em;color:var(--txt3);font-weight:800}
+.kan-preview-name{margin:34px 0 20px;font-size:25px;font-weight:800;letter-spacing:.12em}.kan-preview-name small{display:block;font-size:8px;color:var(--txt3);letter-spacing:.2em;margin-top:4px}
+.kan-preview-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.kan-preview-stats div{border:1px solid var(--line2);border-radius:8px;padding:9px 4px;text-align:center;background:rgba(0,0,0,.22)}
+.kan-preview-stats b,.kan-preview-stats strong{display:block}.kan-preview-stats b{font-size:8px;color:var(--txt3)}.kan-preview-stats strong{font-size:22px;color:#f0dfe2}
+.kan-preview-lines{display:grid;gap:8px;margin:20px 0}.kan-preview-lines i{height:5px;border-radius:4px;background:linear-gradient(90deg,#54303a,rgba(84,48,58,.1));width:100%}.kan-preview-lines i:nth-child(2){width:78%}.kan-preview-lines i:nth-child(3){width:88%}.kan-preview-lines i:nth-child(4){width:62%}
+.kan-preview-bottom{border-top:1px solid var(--line);padding-top:12px}
+.kan-preview-stamp{position:absolute;right:20px;bottom:34px;color:rgba(224,27,44,.12);font-size:58px;font-weight:900;letter-spacing:.1em;transform:rotate(-12deg)}
+.kan-table-showcase{grid-template-columns:.85fr 1.15fr}
+.kan-table-copy ul{padding-left:18px;margin:17px 0 22px;color:var(--txt2);font-size:12.5px;line-height:1.9}
+.kan-board-preview{border:1px solid #49323a;border-radius:12px;background:#0a090c;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.kan-board-toolbar,.kan-board-footer{display:flex;justify-content:space-between;gap:8px;padding:11px 13px;font-size:8px;letter-spacing:.1em;color:#bdaeb4;font-weight:800;flex-wrap:wrap}
+.kan-board-toolbar{border-bottom:1px solid var(--line)}.kan-board-toolbar span:first-child{color:#e66a77}
+.kan-board-map{height:245px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(97,72,68,.35),transparent 70%),linear-gradient(135deg,#282126,#17151a)}
+.kan-map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(210,190,190,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(210,190,190,.09) 1px,transparent 1px);background-size:26px 26px}
+.kan-map-room{position:absolute;border:2px solid rgba(190,158,160,.38);background:rgba(10,9,12,.42);box-shadow:0 0 22px rgba(0,0,0,.35)}
+.room-a{left:8%;top:15%;width:34%;height:65%;clip-path:polygon(0 0,85% 0,100% 25%,100% 100%,0 100%)}
+.room-b{right:10%;top:12%;width:35%;height:35%;clip-path:polygon(0 0,100% 0,100% 100%,18% 100%)}
+.room-c{right:17%;bottom:10%;width:31%;height:28%}
+.kan-token{position:absolute;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;border:2px solid #f3c6ca;background:#8d202d;box-shadow:0 0 16px rgba(224,27,44,.6)}
+.token-a{left:22%;top:39%}.token-b{left:56%;top:25%;background:#5c3b70;border-color:#cbb3e0}.token-c{right:25%;bottom:22%;background:#37333a;border-color:#d6cbd0}
+.kan-map-marker{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:8px;letter-spacing:.16em;color:rgba(255,255,255,.4);white-space:nowrap}
+.kan-board-footer{border-top:1px solid var(--line);color:var(--txt3)}
+.kan-callout{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:25px 28px;margin:42px 0;border:1px solid #51232d;border-radius:16px;background:linear-gradient(100deg,rgba(119,13,27,.25),rgba(17,13,18,.9))}
+.kan-recent-panel{margin-top:20px}
+@media(max-width:900px){.kan-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kan-how,.kan-table-showcase{gap:22px;padding:22px}}
+@media(max-width:650px){.kan-feature-grid{grid-template-columns:1fr}.kan-how,.kan-table-showcase{grid-template-columns:1fr;margin:30px 0;padding:18px}.kan-callout{align-items:flex-start;flex-direction:column}.kan-landing-hero{padding:44px 15px 28px}.kan-board-map{height:205px}.kan-intro{margin-top:34px}}
+
 /* ---------- LIST CARDS ---------- */
 .card-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .card{
@@ -885,22 +936,107 @@ function renderHome() {
   const criaturas = DB.camps.reduce(function (s, c) { return s + (c.bestiario || []).length; }, 0);
   const recent = DB.chars.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 3);
   $('#v-home').innerHTML = `
-  <div class="hero">
-    <img class="mark" src="data:image/png;base64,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" alt="Símbolo geométrico K.A.N">
+  <div class="hero kan-landing-hero">
+        <img class="mark" src="data:image/png;base64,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" alt="Símbolo geométrico K.A.N">
+    <div class="eyebrow">PLATAFORMA DE RPG · ORDEM PARANORMAL</div>
     <h1>K.A.N</h1>
-    <p>Registro de agentes, campanhas e bestiário. Um arquivo, seus dados, o seu mundo.</p>
+    <p>Crie agentes, organize campanhas e conduza suas sessões em uma mesa digital. Tudo reunido em um só lugar.</p>
     <div class="actions">
-      <button class="btn primary" onclick="createChar()">＋ Novo agente</button>
-      <button class="btn" onclick="go('camps')">Campanhas</button>
-      <button class="btn ghost" onclick="go('tools')">Ferramentas de mesa</button>
+      <button class="btn primary" onclick="createChar()">＋ Criar minha ficha</button>
+      <button class="btn" onclick="go('camps')">Explorar campanhas</button>
+      <button class="btn ghost" onclick="go('tools')">Ver ferramentas</button>
     </div>
+    <div class="kan-hero-note"><span></span> SUA PRÓXIMA INVESTIGAÇÃO COMEÇA AQUI</div>
   </div>
+
   <div class="stat-row">
     <div class="stat"><b>${n}</b><span>Agentes</span></div>
     <div class="stat"><b>${m}</b><span>Campanhas</span></div>
     <div class="stat"><b>${criaturas}</b><span>Criaturas</span></div>
   </div>
-  <div class="panel">
+
+  <section class="kan-intro">
+    <div class="eyebrow">RECURSOS DO SISTEMA</div>
+    <h2>Uma plataforma. Toda a sua mesa.</h2>
+    <p>Do primeiro agente até a próxima sessão: encontre as ferramentas principais sem precisar procurar em várias páginas.</p>
+  </section>
+
+  <section class="kan-feature-grid">
+    <article class="kan-feature">
+      <div class="kan-feature-icon">▤</div><span class="kan-feature-kicker">01 · JOGADORES</span>
+      <h3>Crie sua ficha</h3>
+      <p>Monte seu agente, escolha origem, classe e trilha, distribua atributos e organize perícias, habilidades, inventário e histórico.</p>
+      <button class="btn sm" onclick="createChar()">Começar uma ficha ↗</button>
+    </article>
+    <article class="kan-feature">
+      <div class="kan-feature-icon">⌖</div><span class="kan-feature-kicker">02 · SESSÕES</span>
+      <h3>Mesa digital</h3>
+      <p>Use mapas, tokens e imagens, mova personagens, marque distâncias com a régua, desenhe no cenário e controle a névoa.</p>
+      <button class="btn sm" onclick="go('camps')">Abrir campanhas ↗</button>
+    </article>
+    <article class="kan-feature">
+      <div class="kan-feature-icon">🎲</div><span class="kan-feature-kicker">03 · TESTES</span>
+      <h3>Rolagens e ferramentas</h3>
+      <p>Acesse os dados, acompanhe resultados e use as ferramentas de apoio para organizar os momentos da sessão.</p>
+      <button class="btn sm" onclick="go('tools')">Ver ferramentas ↗</button>
+    </article>
+    <article class="kan-feature">
+      <div class="kan-feature-icon">◈</div><span class="kan-feature-kicker">04 · MESTRAGEM</span>
+      <h3>Controle da campanha</h3>
+      <p>Reúna participantes, agentes e criaturas em campanhas. Prepare os elementos da sessão e mantenha tudo organizado.</p>
+      <button class="btn sm" onclick="go('camps')">Gerenciar campanhas ↗</button>
+    </article>
+  </section>
+
+  <section class="kan-how">
+    <div class="kan-how-copy">
+      <div class="eyebrow">PRIMEIROS PASSOS</div>
+      <h2>Como criar sua ficha?</h2>
+      <p>Comece com o conceito do personagem e complete os dados principais. Você pode voltar e editar as informações depois.</p>
+      <ol class="kan-steps">
+        <li><b>Crie um agente</b><span>Abra a área de Agentes e escolha “Novo agente”.</span></li>
+        <li><b>Defina a identidade</b><span>Preencha nome, idade, origem, classe, trilha e NEX.</span></li>
+        <li><b>Complete a ficha</b><span>Distribua atributos, escolha perícias e registre habilidades e equipamentos.</span></li>
+        <li><b>Leve para a campanha</b><span>Associe o agente a uma campanha para usar durante as sessões.</span></li>
+      </ol>
+      <button class="btn primary" onclick="createChar()">＋ Fazer minha ficha</button>
+    </div>
+    <div class="kan-sheet-preview" aria-label="Prévia ilustrativa de uma ficha">
+      <div class="kan-preview-top"><span>ARQUIVO DE AGENTE</span><span class="tag red">REGISTRO K.A.N</span></div>
+      <div class="kan-preview-name">NOVO AGENTE <small>IDENTIFICAÇÃO</small></div>
+      <div class="kan-preview-stats"><div><b>FOR</b><strong>2</strong></div><div><b>AGI</b><strong>1</strong></div><div><b>INT</b><strong>3</strong></div><div><b>VIG</b><strong>2</strong></div><div><b>PRE</b><strong>1</strong></div></div>
+      <div class="kan-preview-lines"><i></i><i></i><i></i><i></i></div>
+      <div class="kan-preview-bottom"><span>PV · SAN · PE</span><span>PERÍCIAS · HABILIDADES</span></div>
+      <div class="kan-preview-stamp">K.A.N</div>
+    </div>
+  </section>
+
+  <section class="kan-table-showcase">
+    <div class="kan-table-copy">
+      <div class="eyebrow">MESA VIRTUAL 2D</div>
+      <h2>Leve a investigação para o mapa.</h2>
+      <p>Abra uma campanha e entre na mesa digital para preparar o cenário e acompanhar a movimentação dos jogadores.</p>
+      <ul><li>Adicione mapas e imagens ao cenário.</li><li>Crie tokens e mova os personagens.</li><li>Ative grade, régua e desenhos.</li><li>Use a névoa para controlar o que aparece na cena.</li><li>Acompanhe os jogadores conectados à mesa.</li></ul>
+      <button class="btn primary" onclick="go('camps')">Ir para minhas campanhas</button>
+    </div>
+    <div class="kan-board-preview" aria-label="Ilustração demonstrativa da mesa virtual">
+      <div class="kan-board-toolbar"><span>● SESSÃO ATIVA</span><span>MAPA · TOKENS · NÉVOA</span></div>
+      <div class="kan-board-map">
+        <div class="kan-map-grid"></div>
+        <div class="kan-map-room room-a"></div><div class="kan-map-room room-b"></div><div class="kan-map-room room-c"></div>
+        <span class="kan-token token-a">A</span><span class="kan-token token-b">M</span><span class="kan-token token-c">?</span>
+        <span class="kan-map-marker">ÁREA NÃO EXPLORADA</span>
+      </div>
+      <div class="kan-board-footer"><span>◉ 3 JOGADORES</span><span>GRADE ATIVA</span><span>VISÃO DO MESTRE</span></div>
+    </div>
+  </section>
+
+  <section class="kan-callout">
+    <div><div class="eyebrow">PREPARE A PRÓXIMA SESSÃO</div><h2>O caso está esperando.</h2><p>Crie uma campanha ou entre em uma mesa com seu grupo.</p></div>
+    <button class="btn primary" onclick="go('camps')">Acessar campanhas ↗</button>
+  </section>
+
+  <div class="panel kan-recent-panel">
     <h2>Últimos agentes</h2>
     ${recent.length ? `<div class="card-list">${recent.map(function (c) {
       return `<div class="card" onclick="openChar('${c.id}')">
@@ -911,9 +1047,8 @@ function renderHome() {
     }).join('')}</div>` : `<div class="empty"><b>Nenhum agente ainda</b>Crie o primeiro para começar.<div><button class="btn primary" onclick="createChar()">＋ Novo agente</button></div></div>`}
   </div>
   <div class="panel">
-    <h2>Sobre este arquivo</h2>
-    <p class="hint">Este é um arquivo único, que funciona offline. Os dados ficam salvos <b>neste navegador</b>, neste aparelho. Não há conta nem servidor: para passar uma ficha ou campanha para outra pessoa, use <b>Dados → Exportar backup</b> e envie o arquivo .json.</p>
-    <p class="hint warn">Ferramenta de fã, não oficial. Os valores de PV, PE, SAN e Defesa são calculados por fórmulas definidas por você/mestre e são editáveis — confira sempre com o livro de regras e com a sua mesa.</p>
+    <h2>Sobre o K.A.N</h2>
+    <p class="hint">O K.A.N é um projeto de fã, independente e não oficial. Os recursos disponíveis podem ser usados para organizar agentes e campanhas; confira as regras e os valores com o livro e com o mestre da sua mesa.</p>
   </div>`;
 }
 
