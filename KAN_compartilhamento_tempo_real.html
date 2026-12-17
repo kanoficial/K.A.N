@@ -435,7 +435,6 @@ footer b{color:var(--txt2)}
 #authGate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,rgba(179,18,31,.22),transparent 55%),rgba(5,4,7,.97);backdrop-filter:blur(12px)}
 #authGate[hidden]{display:none!important}
 .auth-card{width:min(440px,100%);padding:28px;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(145deg,#19141b,#0e0c11);box-shadow:0 25px 90px #000b}
-.auth-mark{width:54px;height:54px;display:grid;place-items:center;margin:0 auto 14px;border-radius:16px;background:#6f101d;color:#fff;font-size:30px}
 .auth-card h1{text-align:center;font-size:25px;margin-bottom:5px}.auth-sub{text-align:center;color:var(--txt2);font-size:13px;margin-bottom:22px}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px;border-radius:10px;background:#09080b;margin-bottom:18px}
 .auth-tabs button{padding:9px;border-radius:8px;color:var(--txt2)}.auth-tabs button.active{background:#351019;color:#fff}
@@ -451,7 +450,6 @@ footer b{color:var(--txt2)}
 <body>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="auth-card">
-    <div class="auth-mark">✣</div>
     <h1 id="authTitle">Bem-vindo ao K.A.N</h1>
     <p class="auth-sub">Entre na sua conta ou crie uma para começar.</p>
     <div class="auth-tabs"><button type="button" id="authLoginTab" class="active" onclick="kmsSetAuthMode('login')">Entrar</button><button type="button" id="authRegisterTab" onclick="kmsSetAuthMode('register')">Criar conta</button></div>
