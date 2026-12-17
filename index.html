@@ -3226,7 +3226,7 @@ function boardWireTokens(){
         t.x=Math.max(2,Math.min(98,(p.clientX-r.left)/r.width*100));
         t.y=Math.max(2,Math.min(98,(p.clientY-r.top)/r.height*100));
         p.el.style.left=t.x+'%';p.el.style.top=t.y+'%';
-        boardRenderTokenControls(k.mesa2d);
+        const controls=$('#boardTokenControls');if(controls)controls.style.visibility='hidden';
         boardBroadcastLive('token',t.id,t.x,t.y);
       });
     };
@@ -3236,9 +3236,9 @@ function boardWireTokens(){
       const p=BOARD.pendingDrag;BOARD.pendingDrag=null;
       if(p&&p.id===el.dataset.token){
         const r=stage.getBoundingClientRect(),k=boardCamp(),t=k&&k.mesa2d.tokens.find(x=>x.id===p.id);
-        if(t){t.x=Math.max(2,Math.min(98,(p.clientX-r.left)/r.width*100));t.y=Math.max(2,Math.min(98,(p.clientY-r.top)/r.height*100));el.style.left=t.x+'%';el.style.top=t.y+'%';boardRenderTokenControls(k.mesa2d);}
+        if(t){t.x=Math.max(2,Math.min(98,(p.clientX-r.left)/r.width*100));t.y=Math.max(2,Math.min(98,(p.clientY-r.top)/r.height*100));el.style.left=t.x+'%';el.style.top=t.y+'%';}
       }
-      BOARD.dragging=null;boardSave();
+      BOARD.dragging=null;const controls=$('#boardTokenControls');if(controls)controls.style.visibility='visible';boardRenderTokenControls(boardCamp()?.mesa2d);boardSave();
     };
     el.onpointerup=stopDrag;el.onpointercancel=stopDrag;el.onlostpointercapture=stopDrag;
     el.ondblclick=()=>{
@@ -3255,12 +3255,15 @@ function boardDrawMove(e){if(!BOARD.activePath)return;const svg=$('#boardDraw'),
 function boardDrawEnd(){if(BOARD.activePath){BOARD.activePath=null;boardSave();}}
 let BOARD_LAST_LIVE_BROADCAST=0;
 function boardBroadcastLive(entity,id,x,y){
-  const now=Date.now();
-  if(entity&&id&&BOARD_RT_CHANNEL&&now-BOARD_LAST_LIVE_BROADCAST>=45){
-    BOARD_LAST_LIVE_BROADCAST=now;
-    BOARD_RT_CHANNEL.send({type:'broadcast',event:'board_position',payload:{entity,id,x:Number(x),y:Number(y),mode:BOARD.mode}})
-      .then(status=>{if(status&&status!=='ok')console.warn('Falha ao transmitir posição:',status);})
-      .catch(err=>console.warn('Falha ao transmitir posição:',err));
+  if(entity&&id){
+    const now=performance.now();
+    if(BOARD_RT_CHANNEL&&now-BOARD_LAST_LIVE_BROADCAST>=100){
+      BOARD_LAST_LIVE_BROADCAST=now;
+      BOARD_RT_CHANNEL.send({type:'broadcast',event:'board_position',payload:{entity,id,x:Number(x),y:Number(y),mode:BOARD.mode}})
+        .then(status=>{if(status&&status!=='ok')console.warn('Falha ao transmitir posição:',status);})
+        .catch(err=>console.warn('Falha ao transmitir posição:',err));
+    }
+    return;
   }
   clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),260);
 }
