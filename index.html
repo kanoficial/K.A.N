@@ -3271,7 +3271,7 @@ function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){cons
 
 /* ---------- FERRAMENTAS AVANÇADAS DA MESA VIRTUAL ---------- */
 let BOARD_FOG_MODE='reveal',BOARD_FOG_POINTER=null;
-function boardIsMaster(){const k=boardCamp();return !!(k&&k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);}
+function boardIsMaster(){const k=boardCamp();if(!k||!KMS_CURRENT_USER)return false;if(k.ownerId!=null&&k.ownerId!=='')return String(k.ownerId)===String(KMS_CURRENT_USER.id);return !k.remoteId;}
 function boardTogglePanel(name){const allowed=['combat','chat','library','options','resources','extensions'];if(!allowed.includes(name))return;const target=$('#board'+name.charAt(0).toUpperCase()+name.slice(1)+'Panel');if(!target)return;const opening=target.hidden;allowed.forEach(n=>{const el=$('#board'+n.charAt(0).toUpperCase()+n.slice(1)+'Panel');if(el)el.hidden=true;});target.hidden=!opening;if(!opening)return;if(name==='combat')boardRenderCombat();if(name==='chat'){boardRenderChat();const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}if(name==='library')boardRenderLibrary();if(name==='options')boardRenderOptions();if(name==='resources')boardRenderResources();if(name==='extensions')boardRenderExtensions();}
 function boardRenderFog(){
  const b=boardData(),canvas=$('#boardFogCanvas');if(!b||!canvas)return;
