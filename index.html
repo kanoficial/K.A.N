@@ -454,6 +454,7 @@ footer b{color:var(--txt2)}
 .auth-error{min-height:20px;margin-top:10px;color:#ff8290;font-size:13px;text-align:center}.auth-note{margin-top:16px;padding:10px;border:1px solid #55421f;border-radius:9px;background:#211a0d;color:#d7bd83;font-size:11px;line-height:1.45}
 #accountBadge{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:12px;margin-left:auto}#accountBadge button{padding:6px 9px;border:1px solid var(--line2);border-radius:7px;color:var(--txt)}#accountAvatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--line2);background:var(--panel2)}
 .profile-avatar-preview{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid var(--line2);background:var(--panel2);display:block;margin:0 auto 12px}.profile-upload{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.profile-upload input{max-width:100%;font-size:12px}.profile-help{font-size:11px;color:var(--txt3);text-align:center;margin-top:7px}
+.kms-member-row{display:flex;align-items:center;gap:12px}.kms-member-avatar-wrap{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;border:1px solid var(--line2);background:var(--panel2);display:flex;align-items:center;justify-content:center}.kms-member-avatar{width:100%;height:100%;object-fit:cover;display:block}.kms-member-avatar-fallback{font-size:16px;font-weight:700;color:var(--txt3)}.kms-member-row .li-body{min-width:0;flex:1}
 @media(max-width:600px){.auth-card{padding:22px 18px}#accountBadge span{display:none}}
 
 </style>
@@ -1999,7 +2000,12 @@ async function kmsRefreshCampaignMembers(){
   if(error){box.innerHTML=`<p class="hint warn">${esc(error.message||'Não foi possível carregar os participantes.')}</p>`;return;}
   const rows=Array.isArray(data)?data:[];
   if(!rows.length){box.innerHTML='<div class="empty">Nenhum participante listado ainda.</div>';return;}
-  box.innerHTML=rows.map(m=>`<div class="list-item"><div class="li-body"><b>${esc(m.display_name||'Jogador')}</b><div class="li-sub">${m.role==='gm'?'Mestre':'Jogador'}${m.character_name?' · Agente: '+esc(m.character_name):' · Ainda não escolheu um agente'}</div></div><span class="tag">${m.character_name?'Agente vinculado':'Participante'}</span></div>`).join('');
+  box.innerHTML=rows.map(m=>{
+    const name=m.display_name||'Jogador';
+    const avatar=m.avatar_url?'<img class="kms-member-avatar" src="'+esc(m.avatar_url)+'" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':'';
+    const initial=esc(String(name).trim().slice(0,1).toUpperCase()||'J');
+    return '<div class="list-item kms-member-row"><div class="kms-member-avatar-wrap">'+avatar+'<span class="kms-member-avatar-fallback" '+(m.avatar_url?'hidden':'')+'>'+initial+'</span></div><div class="li-body"><b>'+esc(name)+'</b><div class="li-sub">'+(m.role==='gm'?'Mestre':'Jogador')+(m.character_name?' · Agente: '+esc(m.character_name):' · Ainda não escolheu um agente')+'</div></div><span class="tag">'+(m.character_name?'Agente vinculado':'Participante')+'</span></div>';
+  }).join('');
   const mine=rows.find(m=>m.member_user_id===KMS_CURRENT_USER.id);
   const select=$('#kmsCampaignAgentSelect');
   if(select&&mine?.character_id)select.value=mine.character_id;
