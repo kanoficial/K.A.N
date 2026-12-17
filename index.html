@@ -521,7 +521,7 @@ footer b{color:var(--txt2)}
     <form id="authForm" onsubmit="kmsSubmitAuth(event)">
       <input id="kmsUsername" name="username" type="hidden" value="">
       <label class="auth-field" for="kmsEmail">E-mail</label><input class="auth-input" id="kmsEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" oninput="kmsUpdateSubmitState()">
-      <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Pelo menos 6 caracteres" oninput="kmsUpdateSubmitState()">
+      <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Pelo menos 10 caracteres" oninput="kmsUpdateSubmitState()">
       <button class="auth-submit" id="authSubmit" type="submit" disabled>Entrar</button>
       <button class="btn ghost sm auth-link" id="authForgot" type="button" style="width:100%;margin-top:9px" onclick="kmsSendPasswordReset()">Esqueci minha senha</button>
     </form>
@@ -3630,18 +3630,11 @@ function kmsUuid(){
 function kmsEmail(){ return String($('#kmsEmail')?.value || '').trim().toLowerCase(); }
 function kmsDisplayName(){ const email=kmsEmail(); const raw=(email.split('@')[0]||'Jogador').replace(/[^\p{L}\p{N}_ -]/gu,'').trim().slice(0,24); return raw.length>=3?raw:'Jogador'; }
 function kmsUpdateSubmitState(){
-  const email=$('#kmsEmail'), pass=$('#kmsPassword'), submit=$('#authSubmit');
+  const email=$('#kmsEmail'),pass=$('#kmsPassword'),submit=$('#authSubmit');
   if(!email||!pass||!submit)return;
   const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
-  submit.disabled=!(emailOk&&pass.value.length>=6);
-}
-async function kmsSendPasswordReset(){
-  const email=kmsEmail(),error=$('#authError');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent='Digite seu e-mail primeiro.';return;}
-  error.textContent='Enviando link de recuperação…';
-  const {error:resetError}=await kmsCloud.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-  if(resetError){error.textContent=resetError.message||'Não foi possível enviar o e-mail.';return;}
-  error.textContent='Se esse e-mail estiver cadastrado, você receberá um link de recuperação.';
+  const passOk=KMS_AUTH_MODE==='register'?pass.value.length>=10:pass.value.length>=6;
+  submit.disabled=!(emailOk&&passOk);
 }
 function kmsSetAuthMode(mode){
   KMS_AUTH_MODE=mode==='register'?'register':'login';
@@ -3657,7 +3650,9 @@ function kmsSetAuthMode(mode){
 async function kmsSubmitAuth(event){
   event.preventDefault();
   const email=kmsEmail(), password=$('#kmsPassword').value, error=$('#authError'), submit=$('#authSubmit');
-  error.textContent=''; submit.disabled=true; submit.textContent='Conectando…';
+  error.textContent='';
+  if(KMS_AUTH_MODE==='register'&&password.length<10){error.textContent='A senha precisa ter pelo menos 10 caracteres.';return;}
+  submit.disabled=true; submit.textContent='Conectando…';
   try{
     let result;
     if(KMS_AUTH_MODE==='register'){
