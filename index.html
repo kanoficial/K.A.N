@@ -3083,6 +3083,16 @@ async function boardStartRealtime(){
   if(error)throw error;
   if(data)applyRemote(data);else await boardPersistRealtime();
   BOARD_RT_CHANNEL=kmsCloud.channel('kan-board-'+campaignId,{config:{broadcast:{self:false},presence:{key:KMS_CURRENT_USER.id}}})
+    .on('broadcast',{event:'board_dice_roll'},message=>{
+      const p=message&&message.payload;if(!p||!Array.isArray(p.dadosRolados))return;
+      const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
+      current.mesa2d.dadosRolados=Array.isArray(current.mesa2d.dadosRolados)?current.mesa2d.dadosRolados:[];
+      const known=new Set(current.mesa2d.dadosRolados.map(d=>d.id));
+      p.dadosRolados.forEach(d=>{if(d&&d.id&&!known.has(d.id)){current.mesa2d.dadosRolados.push(d);known.add(d.id);}});
+      current.mesa2d.dadosRolados=current.mesa2d.dadosRolados.slice(-100);
+      try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a rolagem recebida:',e);}
+      boardRender();boardSetStatus('🎲 Seu amigo rolou os dados!');
+    })
     .on('broadcast',{event:'board_position'},message=>{
       const p=message&&message.payload;if(!p||!['token','object'].includes(p.entity)||!p.id||false)return;
       const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
@@ -3196,6 +3206,11 @@ function boardRollDie(faces){
   k.mesa2d.dadosRolados.push(...lancados);k.mesa2d.dadosRolados=k.mesa2d.dadosRolados.slice(-100);
   const menu=$('#boardDiceMenu');if(menu)menu.hidden=true;
   boardRender();boardSave();
+  if(BOARD_RT_CHANNEL){
+    BOARD_RT_CHANNEL.send({type:'broadcast',event:'board_dice_roll',payload:{dadosRolados:lancados}})
+      .then(status=>{if(status&&status!=='ok')console.warn('Falha ao compartilhar rolagem:',status);})
+      .catch(err=>console.warn('Falha ao compartilhar rolagem:',err));
+  }
   boardSetStatus('🎲 '+quantidade+'×D'+faces+' = '+total);
   toast(quantidade>1?quantidade+' dados D'+faces+' · Total: '+total:'D'+faces+' caiu em '+total+'!');
   return total;
