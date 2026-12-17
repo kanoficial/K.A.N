@@ -49,6 +49,7 @@ header.top{
 }
 .brand{display:flex;align-items:center;gap:11px;cursor:pointer;user-select:none;background:none;border:none;text-align:left}
 .brand img{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 0 8px rgba(224,27,44,.55))}
+.brand-blood-mark{width:42px;height:42px;flex:none;filter:drop-shadow(0 0 8px rgba(224,27,44,.55))}
 .brand-txt{display:flex;flex-direction:column;line-height:1.05}
 .brand-txt b{font-size:17px;letter-spacing:.22em;font-weight:700;text-transform:uppercase}
 .brand-txt span{font-size:9px;letter-spacing:.24em;color:var(--txt3);text-transform:uppercase}
@@ -146,7 +147,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   content:'';position:absolute;left:50%;top:-120px;width:340px;height:340px;transform:translateX(-50%);
   background:radial-gradient(circle,rgba(224,27,44,.3),transparent 65%);filter:blur(40px);pointer-events:none;
 }
-.hero svg.mark,.hero img.mark{width:76px;height:76px;margin-bottom:16px;filter:drop-shadow(0 0 22px rgba(224,27,44,.6));position:relative}
+.hero svg.mark,.hero img.mark{width:76px;height:76px;margin-bottom:16px;filter:drop-shadow(0 0 22px rgba(224,27,44,.6));position:relative;mix-blend-mode:screen}
 .hero h1{font-size:clamp(26px,5vw,40px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;position:relative}
 .hero p{color:var(--txt2);max-width:520px;margin:12px auto 0;font-size:14.5px;position:relative}
 .hero .actions{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap;position:relative}
@@ -414,7 +415,7 @@ footer b{color:var(--txt2)}
 <div id="app">
   <header class="top">
     <button class="brand" onclick="go('home')" aria-label="K.A.N — início">
-      <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22hg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff3a4a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a0a14%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M24%203%20L41%2013.5%20L41%2034.5%20L24%2045%20L7%2034.5%20L7%2013.5%20Z%22%20stroke%3D%22url(%23hg)%22%20stroke-width%3D%221.6%22%20fill%3D%22rgba(179%2C18%2C31%2C.07)%22%2F%3E%3Cpath%20d%3D%22M24%2011%20C24%2011%2014.5%2019.5%2014.5%2026.5%20C14.5%2031.4%2018.8%2034.5%2024%2034.5%20C29.2%2034.5%2033.5%2031.4%2033.5%2026.5%20C33.5%2019.5%2024%2011%2024%2011%20Z%22%20fill%3D%22url(%23hg)%22%2F%3E%3Cpath%20d%3D%22M24%2021.5%20C24%2021.5%2020.3%2025.3%2020.3%2028%20C20.3%2030.1%2021.9%2031.4%2024%2031.4%20C26.1%2031.4%2027.7%2030.1%2027.7%2028%20C27.7%2025.3%2024%2021.5%2024%2021.5%20Z%22%20fill%3D%22%2308070a%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E" alt="Símbolo de Sangue" aria-hidden="true">
+      <svg class="brand-blood-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="Símbolo de Sangue de Ordem Paranormal"><path d="M24 4V44 M24 19L9 10 M24 19L39 10 M24 38L9 29 M24 38L39 29" stroke="#e32636" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>
       <span class="brand-txt"><b>K.A.N</b><span>Registro de Agentes</span></span>
     </button>
     <button class="btn icon ghost" onclick="searchOpen()" aria-label="Busca global" title="Busca global">⌕</button>
