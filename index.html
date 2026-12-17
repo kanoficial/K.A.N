@@ -4157,8 +4157,12 @@ async function kmsLoadCloud(){
   ]);
   if(cr.error)throw cr.error;if(kr.error)throw kr.error;
   const deletedChars=kmsDeletedIds('char'),deletedCamps=kmsDeletedIds('camp');
-  const localChars=DB.chars.filter(c=>!c.remoteId&&!deletedChars.has('local:'+String(c.id)));
-  const localCamps=DB.camps.filter(c=>!c.remoteId&&!deletedCamps.has('local:'+String(c.id))).map(c=>{delete c.inviteCode;delete c.inviteToken;delete c.codeExpiresAt;return c;});
+  const remoteCharIds=new Set((cr.data||[]).map(row=>String(row.id)));
+  const remoteCampIds=new Set((kr.data||[]).map(row=>String(row.id)));
+  // Mantém registros locais que ainda não existem na nuvem, mesmo se um ID remoto
+  // tiver sido reservado antes de uma tentativa de sincronização que falhou.
+  const localChars=DB.chars.filter(c=>(!c.remoteId||!remoteCharIds.has(String(c.remoteId)))&&!deletedChars.has('local:'+String(c.id))&&!deletedChars.has(String(c.remoteId||'')));
+  const localCamps=DB.camps.filter(c=>(!c.remoteId||!remoteCampIds.has(String(c.remoteId)))&&!deletedCamps.has('local:'+String(c.id))&&!deletedCamps.has(String(c.remoteId||''))).map(c=>{delete c.inviteCode;delete c.inviteToken;delete c.codeExpiresAt;return c;});
   const remoteChars=(cr.data||[]).filter(row=>!deletedChars.has(String(row.id))).map(row=>normChar(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,name:row.name})));
   const remoteCamps=(kr.data||[]).filter(row=>!deletedCamps.has(String(row.id))).map(row=>{
     const safeData=Object.assign({},row.data||{});
