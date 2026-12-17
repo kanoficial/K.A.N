@@ -2400,7 +2400,7 @@ function campPaneMesa(k) {
       ${x.imagem ? `<img src="${esc(x.imagem)}" alt="${esc(x.nome)}" style="width:100%;max-height:260px;object-fit:contain;background:#08070a;border-radius:9px;border:1px solid var(--line)">` : `<div class="empty" style="padding:28px">Sem imagem</div>`}
       <h3 style="margin:12px 0 5px">${esc(x.nome)}</h3><p class="hint" style="white-space:pre-wrap">${esc(x.descricao)}</p>
       ${x.notas ? `<details style="margin-top:8px"><summary>Notas do mestre</summary><p class="hint" style="white-space:pre-wrap;margin-top:8px">${esc(x.notas)}</p></details>` : ''}
-      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" onclick="event.stopPropagation();editScene('${x.id}')">Editar</button><button class="btn sm danger" onclick="event.stopPropagation();deleteScene('${x.id}')">Excluir</button></div>
+      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm primary" onclick="event.stopPropagation();openBoard('${x.id}')">Abrir mesa 2D</button><button class="btn sm" onclick="event.stopPropagation();editScene('${x.id}')">Editar</button><button class="btn sm danger" onclick="event.stopPropagation();deleteScene('${x.id}')">Excluir</button></div>
     </article>`).join('')}</div>` : `<div class="empty" style="margin-top:14px"><b>Nenhuma cena criada</b>Adicione o primeiro mapa ou local da campanha.</div>`}
   </div>
   <div class="panel">
@@ -3026,7 +3026,7 @@ function printCamp(id) {
    ========================================================= */
 let BOARD = { activeSceneId:null, keepRequestedScene:false, mode:'virtual', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, dragFrame:0, pendingDrag:null, recentTokenPositions:new Map(), expiryTimers:new Set(), animatedDice:new Set() };
 function boardCamp(){return CUR.camp ? getCamp(CUR.camp) : null;}
-function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>x.id===BOARD.activeSceneId);if(scene){scene.mesa2d=Object.assign({mapa:scene.imagem||'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},scene.mesa2d||{});if(!Array.isArray(scene.mesa2d.objetos))scene.mesa2d.objetos=[];if(!Array.isArray(scene.mesa2d.dadosRolados))scene.mesa2d.dadosRolados=[];return scene.mesa2d;}}return k.mesa2d;}
+function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>String(x.id)===String(BOARD.activeSceneId));if(!scene)return null;scene.mesa2d=Object.assign({mapa:scene.imagem||'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},scene.mesa2d||{});if(!Array.isArray(scene.mesa2d.tokens))scene.mesa2d.tokens=[];if(!Array.isArray(scene.mesa2d.objetos))scene.mesa2d.objetos=[];if(!Array.isArray(scene.mesa2d.desenhos))scene.mesa2d.desenhos=[];if(!Array.isArray(scene.mesa2d.dadosRolados))scene.mesa2d.dadosRolados=[];return scene.mesa2d;}return k.mesa2d;}
 function openBoard(sceneId=null){BOARD.mode='virtual';BOARD.activeSceneId=sceneId||null;BOARD.keepRequestedScene=!!sceneId;const heading=$('#boardHeading');if(heading)heading.textContent='K.A.N · MESA VIRTUAL';BOARD.selectedToken=null;BOARD.ruler=false;BOARD.rulerStart=null;BOARD.rulerMeasurement=null;const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}if(!sceneId)k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); const activeData=boardData(k);if(!activeData){toast('Mapa não encontrado.',true);return;}if(!sceneId&&!activeData.objetos)activeData.objetos=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();boardStartRealtime().catch(e=>{console.warn('K.A.N realtime:',e);boardSetStatus('Sincronização online indisponível · '+(e.message||'verifique sua conexão'));});}
 
 function closeBoard(){if(BOARD.drawing)BOARD.drawing=false;if(BOARD_RT_CHANNEL){kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}boardRenderPlayers();const overlay=$('#boardOverlay');if(overlay)overlay.classList.remove('on');document.body.style.overflow='';}
@@ -3813,14 +3813,17 @@ dupCamp=function(id){kmsDupCampOriginal(id);const k=DB.camps[DB.camps.length-1];
 /* Mantém exclusões sincronizadas entre sessões e dispositivos. */
 function kmsDeletedIds(kind){
   const key=kind==='char'?'kan_deleted_char_ids':'kan_deleted_campaign_ids';
-  const values=KMS_CURRENT_USER?.user_metadata?.[key];
-  return new Set(Array.isArray(values)?values.map(String):[]);
+  let localValues=[];try{localValues=JSON.parse(localStorage.getItem(key)||'[]');}catch(_){}
+  const remoteValues=KMS_CURRENT_USER?.user_metadata?.[key];
+  return new Set([...(Array.isArray(localValues)?localValues:[]),...(Array.isArray(remoteValues)?remoteValues:[])].map(String));
 }
 async function kmsRememberDeleted(kind,id,remoteId,ownerId){
-  if(!KMS_CURRENT_USER)return;
   const key=kind==='char'?'kan_deleted_char_ids':'kan_deleted_campaign_ids';
-  const ids=new Set(Array.isArray(KMS_CURRENT_USER.user_metadata?.[key])?KMS_CURRENT_USER.user_metadata[key].map(String):[]);
+  const ids=kmsDeletedIds(kind);
   if(remoteId)ids.add(String(remoteId));else ids.add('local:'+String(id));
+  // Grava a exclusão no navegador antes de qualquer chamada de rede.
+  localStorage.setItem(key,JSON.stringify(Array.from(ids)));
+  if(!KMS_CURRENT_USER)return;
   const metadata=Object.assign({},KMS_CURRENT_USER.user_metadata||{},{[key]:Array.from(ids)});
   const {data,error}=await kmsCloud.auth.updateUser({data:metadata});
   if(error)throw error;
