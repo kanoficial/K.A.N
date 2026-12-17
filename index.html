@@ -3246,7 +3246,7 @@ const finish=()=>{if(!drag)return;boardSavePrivateNotes(drag.notes);drag=null;};
 document.addEventListener('input',e=>{const el=e.target.closest?.('.board-private-note');if(!el||!e.target.matches('.board-private-note-text'))return;const notes=boardGetPrivateNotes(),n=notes.find(x=>x.id===el.dataset.privateNote);if(n){n.texto=e.target.value;boardSavePrivateNotes(notes);}},true);
 document.addEventListener('contextmenu',e=>{const el=e.target.closest?.('.board-private-note');if(!el)return;e.preventDefault();e.stopPropagation();if(!confirm('Excluir esta anotação privada?'))return;boardSavePrivateNotes(boardGetPrivateNotes().filter(n=>n.id!==el.dataset.privateNote));boardRenderPrivateNotes();},true);
 }
-function boardAddTextNote(){const k=boardCamp();if(!k)return;const texto=prompt('Texto da anotação:','Nova anotação');if(texto===null||!texto.trim())return;boardData(k).objetos=boardData(k).objetos||[];boardData(k).objetos.push({id:uid(),tipo:'texto',texto:texto.trim().slice(0,500),x:50,y:50});boardSave();boardRender();}
+
 function boardToggleDraw(){BOARD.drawing=!BOARD.drawing;boardRender();}
 function boardToggleFog(){const k=boardCamp();if(!k)return;boardData(k).fog=!boardData(k).fog;boardSave();boardRender();toast(boardData(k).fog?'Névoa ativada para a mesa.':'Névoa desativada.');}
 function boardToggleDiceMenu(){const m=$('#boardDiceMenu');if(m)m.hidden=!m.hidden;}
