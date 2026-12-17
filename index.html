@@ -3679,7 +3679,7 @@ window.kmsSendPasswordReset = async function(){
     const redirectTo=location.origin+location.pathname;
     const {error:resetError}=await kmsCloud.auth.resetPasswordForEmail(email,{redirectTo});
     if(resetError)throw resetError;
-    showMessage('Solicitação enviada. Se houver uma conta com esse e-mail, confira sua caixa de entrada, Spam e Promoções.');
+    showMessage('Solicitação enviada! Você receberá um e-mail automático do Supabase com o link para redefinir sua senha. Confira também Spam e Promoções. Se não chegar, verifique se digitou o e-mail cadastrado.');
   }catch(e){
     console.error('K.A.N password recovery error:',e);
     showMessage('Não foi possível enviar a solicitação. Tente novamente mais tarde.');
