@@ -467,7 +467,7 @@ footer b{color:var(--txt2)}
     <p class="auth-sub">Entre na sua conta ou crie uma para começar.</p>
     <div class="auth-tabs"><button type="button" id="authLoginTab" class="active" onclick="kmsSetAuthMode('login')">Entrar</button><button type="button" id="authRegisterTab" onclick="kmsSetAuthMode('register')">Criar conta</button></div>
     <form id="authForm" onsubmit="kmsSubmitAuth(event)">
-      <label class="auth-field" for="kmsUsername">Nome de usuário</label><input class="auth-input" id="kmsUsername" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Seu usuário" oninput="kmsUpdateSubmitState()">
+      <input id="kmsUsername" name="username" type="hidden" value="">
       <label class="auth-field" for="kmsEmail">E-mail</label><input class="auth-input" id="kmsEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" oninput="kmsUpdateSubmitState()">
       <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Pelo menos 6 caracteres" oninput="kmsUpdateSubmitState()">
       <button class="auth-submit" id="authSubmit" type="submit" disabled>Entrar</button>
@@ -3294,13 +3294,12 @@ function kmsUuid(){
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r=crypto.getRandomValues(new Uint8Array(1))[0]&15; return (c==='x'?r:(r&3|8)).toString(16); });
 }
 function kmsEmail(){ return String($('#kmsEmail')?.value || '').trim().toLowerCase(); }
-function kmsDisplayName(){ return String($('#kmsUsername')?.value || '').trim().replace(/[^\p{L}\p{N}_ -]/gu,'').slice(0,24) || 'Jogador'; }
+function kmsDisplayName(){ const email=kmsEmail(); const raw=(email.split('@')[0]||'Jogador').replace(/[^\p{L}\p{N}_ -]/gu,'').trim().slice(0,24); return raw.length>=3?raw:'Jogador'; }
 function kmsUpdateSubmitState(){
-  const email=$('#kmsEmail'), pass=$('#kmsPassword'), submit=$('#authSubmit'), user=$('#kmsUsername');
-  if(!email||!pass||!submit||!user)return;
+  const email=$('#kmsEmail'), pass=$('#kmsPassword'), submit=$('#authSubmit');
+  if(!email||!pass||!submit)return;
   const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
-  const nameOk=KMS_AUTH_MODE==='login'||user.value.trim().length>=3;
-  submit.disabled=!(emailOk&&pass.value.length>=6&&nameOk);
+  submit.disabled=!(emailOk&&pass.value.length>=6);
 }
 function kmsSetAuthMode(mode){
   KMS_AUTH_MODE=mode==='register'?'register':'login';
@@ -3308,9 +3307,7 @@ function kmsSetAuthMode(mode){
   $('#authRegisterTab')?.classList.toggle('active',KMS_AUTH_MODE==='register');
   $('#authSubmit').textContent=KMS_AUTH_MODE==='login'?'Entrar':'Criar minha conta';
   $('#kmsPassword').autocomplete=KMS_AUTH_MODE==='login'?'current-password':'new-password';
-  $('#kmsUsername').required=KMS_AUTH_MODE==='register';
-  if($('#kmsUsername').previousElementSibling) $('#kmsUsername').previousElementSibling.style.display=KMS_AUTH_MODE==='register'?'block':'none';
-  $('#kmsUsername').style.display=KMS_AUTH_MODE==='register'?'block':'none';
+  $('#kmsUsername').required=false;
   $('#authError').textContent='';
   kmsUpdateSubmitState();
 }
@@ -3322,13 +3319,12 @@ async function kmsSubmitAuth(event){
     let result;
     if(KMS_AUTH_MODE==='register'){
       const display_name=kmsDisplayName();
-      if(display_name.length<3) throw new Error('O nome de usuário precisa ter pelo menos 3 caracteres.');
       const signupOptions={data:{display_name}};
       if(/^https?:$/.test(location.protocol)) signupOptions.emailRedirectTo=location.origin+location.pathname;
       result=await kmsCloud.auth.signUp({email,password,options:signupOptions});
       if(result.error) throw result.error;
       if(!result.data.session){
-        error.textContent='O Supabase ainda está exigindo confirmação por e-mail. Para entrar sem abrir o e-mail, o administrador precisa desativar “Confirm email” em Authentication → Sign In / Providers → Email no painel do Supabase. Depois, crie a conta novamente.';
+        error.textContent='Conta criada. Se o login não abrir automaticamente, entre com o mesmo e-mail e senha.';
         return;
       }
     }else{
