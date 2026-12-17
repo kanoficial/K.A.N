@@ -573,6 +573,7 @@ footer b{color:var(--txt2)}
     <nav class="main" id="nav">
       <button data-v="home" class="on" onclick="go('home')">Início</button>
       <button data-v="chars" onclick="go('chars')">Agentes</button>
+      <button data-v="homebrew" onclick="go('homebrew')">Homebrew Público</button>
       <button data-v="camps" onclick="go('camps')">Campanhas</button>
       <button data-v="tools" onclick="go('tools')">Ferramentas</button>
       <button data-v="data" onclick="go('data')">Dados</button>
@@ -602,6 +603,18 @@ footer b{color:var(--txt2)}
       </section>
     </section>
     <section class="view" id="v-chars"></section>
+    <section class="view" id="v-homebrew">
+      <section class="kan-intro" style="margin-top:34px">
+        <div class="eyebrow">COMUNIDADE K.A.N</div>
+        <h2>Homebrew Público</h2>
+        <p>Descubra monstros criados por outros investigadores, consulte suas fichas e adicione-os às suas campanhas.</p>
+      </section>
+  <section class="panel kan-public-homebrew">
+    <div class="kan-public-head"><div><h2>Homebrew Público</h2><p>Monstros criados pela comunidade. Abra uma ficha para ver os detalhes e adicionar a criatura ao bestiário de uma campanha.</p></div><button class="btn primary" onclick="homebrewPublicCreate()">＋ Publicar monstro</button></div>
+    <div class="field kan-public-search"><label for="homebrewPublicSearch">Buscar monstros ou criadores</label><input id="homebrewPublicSearch" type="search" placeholder="Pesquisar na biblioteca…" oninput="homebrewPublicRender()"></div>
+    <div id="homebrewPublicGrid" class="kan-public-grid"><div class="empty">Carregando criações da comunidade…</div></div>
+  </section>
+    </section>
     <section class="view" id="v-sheet"></section>
     <section class="view" id="v-camps"></section>
     <section class="view" id="v-camp"></section>
@@ -1084,6 +1097,7 @@ function go(view) {
   });
   if (view === 'home') renderHome();
   else if (view === 'chars') renderChars();
+  else if (view === 'homebrew') homebrewPublicLoad();
   else if (view === 'sheet') renderSheet();
   else if (view === 'camps') renderCamps();
   else if (view === 'camp') renderCamp();
@@ -1206,11 +1220,7 @@ function renderHome() {
   </section>
 
 
-  <section class="panel kan-public-homebrew">
-    <div class="kan-public-head"><div><h2>Homebrew Público</h2><p>Monstros criados pela comunidade. Abra uma ficha para ver os detalhes e adicionar a criatura ao bestiário de uma campanha.</p></div><button class="btn primary" onclick="homebrewPublicCreate()">＋ Publicar monstro</button></div>
-    <div class="field kan-public-search"><label for="homebrewPublicSearch">Buscar monstros ou criadores</label><input id="homebrewPublicSearch" type="search" placeholder="Pesquisar na biblioteca…" oninput="homebrewPublicRender()"></div>
-    <div id="homebrewPublicGrid" class="kan-public-grid"><div class="empty">Carregando criações da comunidade…</div></div>
-  </section>
+
 
   <div class="panel kan-recent-panel">
     <h2>Últimos agentes</h2>
@@ -1231,7 +1241,6 @@ function renderHome() {
     <h2>Feito por um fã independente (Alves)</h2>
     <p>Esse projeto foi criado para substituir o nosso famigerado e companheiro C.R.I.S. Esse site não tem intuito algum de competição ou zombaria. Fizemos o K.A.N apenas para disponibilizar a criação de fichas de maneira simples. ❤️</p>
   </section>`;
-  homebrewPublicLoad();
 }
 
 
