@@ -3385,7 +3385,11 @@ async function boardStartRealtime(){
     const remoteDice=Array.isArray(remoteMesa.dadosRolados)?remoteMesa.dadosRolados:[];
     const mergedDice=new Map();
     remoteDice.concat(localDice).forEach(d=>{if(d&&d.id)mergedDice.set(d.id,d);});
+    // A câmera é individual por jogador: atualizações remotas não devem reposicionar
+    // nem alterar o zoom da mesa de quem está apenas acompanhando a sincronização.
+    const localCamera={zoom:Number(boardData(current).zoom)||1,panX:Number(boardData(current).panX)||0,panY:Number(boardData(current).panY)||0};
     Object.assign(boardData(current),{tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remoteMesa,{dadosRolados:Array.from(mergedDice.values()).slice(-100)});
+    Object.assign(boardData(current),localCamera);
     protectedPositions.forEach((pos,id)=>{const token=(boardData(current).tokens||[]).find(t=>t.id===id);if(token){token.x=pos.x;token.y=pos.y;}});
     if(activeDrag){const dragged=(boardData(current).tokens||[]).find(t=>t.id===activeDrag.id);if(dragged){dragged.x=activeDrag.x;dragged.y=activeDrag.y;}}
     try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a mesa recebida localmente:',e);}
