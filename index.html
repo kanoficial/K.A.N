@@ -1372,7 +1372,7 @@ function doDelChar(id) {
    ========================================================= */
 const SHEET_TABS = [
   ['ident', 'Identificação'], ['rec', 'Recursos'], ['attr', 'Atributos'], ['perc', 'Perícias'],
-  ['inv', 'Inventário'], ['equip', 'Equipamento'], ['ataq', 'Ações'], ['rit', 'Rituais & Habilidades'], ['hist', 'História']
+  ['inv', 'Inventário e equipamento'], ['ataq', 'Ações'], ['rit', 'Rituais'], ['hab', 'Habilidades'], ['hist', 'História']
 ];
 function renderSheet() {
   const c = getChar(CUR.char);
@@ -1423,10 +1423,10 @@ function paneFor(k, c) {
   if (k === 'rec') return paneRec(c);
   if (k === 'attr') return paneAttr(c);
   if (k === 'perc') return panePerc(c);
-  if (k === 'inv') return paneInv(c);
-  if (k === 'equip') return paneEquip(c);
+  if (k === 'inv') return paneInv(c) + paneEquip(c);
   if (k === 'ataq') return paneAtaques(c);
   if (k === 'rit') return paneRit(c);
+  if (k === 'hab') return paneHab(c);
   if (k === 'hist') return paneHist(c);
   return paneIdent(c);
 }
@@ -1719,27 +1719,21 @@ function rollActionEffect(id) {
   recordAgentCampRoll(c,{expression:q+'d'+faces+(bonus?sign(bonus):''),result:total,dice:rs,details:(a.nome||'Efeito')+' · dados de efeito'});
 }
 
-/* ---------- RITUAIS E HABILIDADES ---------- */
+/* ---------- RITUAIS ---------- */
 function paneRit(c) {
+  const rituais = (c.rit || []).filter(i => i.tipo !== 'habilidade');
   return `
   <div class="panel">
-    <h2>Rituais &amp; habilidades</h2>
-    ${c.rit.length ? c.rit.map(function (i) {
+    <h2>Rituais</h2>
+    ${rituais.length ? rituais.map(function (i) {
       return `<div class="list-item">
         <div class="li-body">
-          <div class="grid g4" style="gap:10px">
-            <div class="field" style="grid-column:span 2"><label>Nome</label><input data-list="rit" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome do ritual/habilidade"></div>
-            <div class="field"><label>Tipo</label>
-              <select data-list="rit" data-lid="${i.id}" data-k="tipo">
-                <option value="ritual"${i.tipo === 'ritual' ? ' selected' : ''}>Ritual</option>
-                <option value="habilidade"${i.tipo === 'habilidade' ? ' selected' : ''}>Habilidade</option>
-              </select></div>
+          <div class="grid g3" style="gap:10px">
+            <div class="field" style="grid-column:span 1"><label>Nome</label><input data-list="rit" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome do ritual"></div>
             <div class="field"><label>Elemento</label>
               <select data-list="rit" data-lid="${i.id}" data-k="elemento">
                 ${ELEMENTOS.map(v => `<option value="${v}"${i.elemento === v ? ' selected' : ''}>${v}</option>`).join('')}
               </select></div>
-          </div>
-          <div class="grid g4" style="gap:10px;margin-top:10px">
             <div class="field"><label>Custo de PE</label><input type="number" min="0" data-list="rit" data-lid="${i.id}" data-k="pe" value="${Number(i.pe) || 0}"></div>
           </div>
           <div class="field" style="margin-top:10px"><label>Descrição</label>
@@ -1747,22 +1741,40 @@ function paneRit(c) {
         </div>
         <button class="btn sm danger" onclick="delItem('rit','${i.id}')" aria-label="Remover ${esc(i.nome || 'ritual')}">✕</button>
       </div>`;
-    }).join('') : '<div class="empty" style="padding:26px"><b>Nenhum ritual ou habilidade</b>Anote o que o agente sabe fazer.</div>'}
-    <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('rit')">＋ Ritual ou habilidade</button></div>
+    }).join('') : '<div class="empty" style="padding:26px"><b>Nenhum ritual cadastrado</b>Adicione os rituais conhecidos pelo agente.</div>'}
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('rit')">＋ Adicionar ritual</button></div>
+    <p class="hint">Registre elemento, custo de PE e descrição de cada ritual.</p>
+  </div>`;
+}
 
-    <h3>Habilidades do elemento</h3>
+/* ---------- HABILIDADES ---------- */
+function paneHab(c) {
+  const antigas = (c.rit || []).filter(i => i.tipo === 'habilidade');
+  return `
+  <div class="panel">
+    <h2>Habilidades</h2>
+    ${antigas.map(function (i) {
+      return `<div class="list-item">
+        <div class="li-body">
+          <div class="field"><label>Nome</label><input data-list="rit" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome da habilidade"></div>
+          <div class="field" style="margin-top:10px"><label>Descrição</label><textarea data-list="rit" data-lid="${i.id}" data-k="desc" rows="2" placeholder="Efeito da habilidade…">${esc(i.desc)}</textarea></div>
+          <div class="hint">Registro antigo</div>
+        </div>
+        <button class="btn sm danger" onclick="delItem('rit','${i.id}')">✕</button>
+      </div>`;
+    }).join('')}
     ${c.hab.length ? c.hab.map(function (i) {
       return `<div class="list-item">
         <div class="li-body">
-          <div class="field"><label>Nome</label><input data-list="hab" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Ex.: Sangue fervente"></div>
+          <div class="field"><label>Nome</label><input data-list="hab" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome da habilidade"></div>
           <div class="field" style="margin-top:10px"><label>Descrição</label>
             <textarea data-list="hab" data-lid="${i.id}" data-k="desc" rows="2" placeholder="O que ela faz na mesa…">${esc(i.desc)}</textarea></div>
         </div>
         <button class="btn sm danger" onclick="delItem('hab','${i.id}')" aria-label="Remover ${esc(i.nome || 'habilidade')}">✕</button>
       </div>`;
-    }).join('') : '<div class="hint">Nenhuma habilidade de elemento registrada.</div>'}
-    <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('hab')">＋ Habilidade do elemento</button></div>
-    <p class="hint warn">Custos e efeitos são livres. O app não valida regras de ritual, elemento ou afinidade.</p>
+    }).join('') : ''}
+    ${!antigas.length && !c.hab.length ? '<div class="empty" style="padding:26px"><b>Nenhuma habilidade cadastrada</b>Adicione habilidades de classe, origem ou elemento.</div>' : ''}
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('hab')">＋ Adicionar habilidade</button></div>
   </div>`;
 }
 
