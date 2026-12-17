@@ -3167,37 +3167,43 @@ function boardAddImageObject(){$('#boardObjectFile').click();}
 function boardObjectSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem.',true);return;}const nome=prompt('Nome da imagem:','Imagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;k.mesa2d.objetos=k.mesa2d.objetos||[];k.mesa2d.objetos.push({id:uid(),nome:nome||'Imagem',imagem:data,x:50,y:50,largura:150,altura:110,rotacao:0});boardSave();boardRender();input.value='';});}
 function boardWireObjects(){
   const stage=$('#boardWorld');if(!stage)return;
+  if(!document.__kanBoardObjectDragBound){
+    document.__kanBoardObjectDragBound=true;
+    document.addEventListener('pointermove',e=>{
+      const drag=BOARD.draggingObject;if(!drag||drag.pointerId!==e.pointerId)return;
+      const rect=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===drag.id);
+      if(!o||!rect.width||!rect.height)return;
+      e.preventDefault();
+      o.x=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100-drag.offsetX));
+      o.y=Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100-drag.offsetY));
+      drag.el.style.left=o.x+'%';drag.el.style.top=o.y+'%';
+      boardBroadcastLive('object',o.id,o.x,o.y);
+    },true);
+    const finishObjectDrag=e=>{
+      const drag=BOARD.draggingObject;if(!drag||drag.pointerId!==e.pointerId)return;
+      if(e.type==='pointerup'){
+        const rect=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===drag.id);
+        if(o&&rect.width&&rect.height){
+          o.x=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100-drag.offsetX));
+          o.y=Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100-drag.offsetY));
+          drag.el.style.left=o.x+'%';drag.el.style.top=o.y+'%';
+        }
+      }
+      BOARD.draggingObject=null;boardSave();
+    };
+    document.addEventListener('pointerup',finishObjectDrag,true);
+    document.addEventListener('pointercancel',finishObjectDrag,true);
+  }
   stage.querySelectorAll('.board-object').forEach(el=>{
     const getObject=()=>boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);
-    const moveTo=(clientX,clientY,drag)=>{
-      const rect=stage.getBoundingClientRect(),o=getObject();if(!o||!rect.width||!rect.height)return;
-      o.x=Math.max(0,Math.min(100,(clientX-rect.left)/rect.width*100-(drag.offsetX||0)));
-      o.y=Math.max(0,Math.min(100,(clientY-rect.top)/rect.height*100-(drag.offsetY||0)));
-      el.style.left=o.x+'%';el.style.top=o.y+'%';
-      boardBroadcastLive('object',o.id,o.x,o.y);
-    };
-    el.style.touchAction='none';el.style.userSelect='none';el.style.webkitUserSelect='none';
+    el.style.pointerEvents='auto';el.style.touchAction='none';el.style.userSelect='none';el.style.webkitUserSelect='none';
     el.onpointerdown=e=>{
       if(BOARD.drawing||BOARD.ruler||e.button!==0)return;
       const o=getObject(),rect=stage.getBoundingClientRect();if(!o||!rect.width||!rect.height)return;
       e.preventDefault();e.stopPropagation();el.classList.remove('remote-smooth');
       const pointerX=(e.clientX-rect.left)/rect.width*100,pointerY=(e.clientY-rect.top)/rect.height*100;
-      const drag={id:el.dataset.object,pointerId:e.pointerId,el,offsetX:pointerX-Number(o.x||0),offsetY:pointerY-Number(o.y||0)};
-      BOARD.draggingObject=drag;
-      try{el.setPointerCapture(e.pointerId);}catch(_){}
+      BOARD.draggingObject={id:el.dataset.object,pointerId:e.pointerId,el,offsetX:pointerX-Number(o.x||0),offsetY:pointerY-Number(o.y||0)};
     };
-    el.onpointermove=e=>{
-      const drag=BOARD.draggingObject;
-      if(!drag||drag.id!==el.dataset.object||drag.pointerId!==e.pointerId)return;
-      e.preventDefault();moveTo(e.clientX,e.clientY,drag);
-    };
-    const stop=e=>{
-      const drag=BOARD.draggingObject;
-      if(!drag||drag.id!==el.dataset.object||drag.pointerId!==e.pointerId)return;
-      if(e.type==='pointerup')moveTo(e.clientX,e.clientY,drag);
-      BOARD.draggingObject=null;boardSave();
-    };
-    el.onpointerup=stop;el.onpointercancel=stop;el.onlostpointercapture=stop;
     el.ondblclick=()=>{
       const o=getObject();if(!o)return;
       if(o.tipo==='texto'){const value=prompt('Editar anotação:',o.texto||'');if(value===null)return;if(!value.trim()){toast('O texto não pode ficar vazio.',true);return;}o.texto=value.trim().slice(0,500);boardSave();boardRender();return;}
