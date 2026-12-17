@@ -461,7 +461,13 @@ footer b{color:var(--txt2)}
 .board-extra-tools{position:absolute;left:14px;bottom:14px;z-index:140;display:flex;gap:7px;flex-wrap:wrap;max-width:calc(100% - 28px)}
 .board-extra-panel{position:absolute;z-index:145;left:14px;bottom:64px;width:min(390px,calc(100% - 28px));max-height:min(68vh,620px);overflow:auto;padding:14px;border:1px solid #514653;border-radius:13px;background:#17131df5;color:#f4f1f4;box-shadow:0 12px 38px #000b}
 .board-extra-panel[hidden]{display:none!important}.board-extra-panel h3{margin:0 0 10px}.board-extra-panel input,.board-extra-panel select{width:100%;background:#0d0b10;color:#f4f1f4;border:1px solid #514653;border-radius:7px;padding:8px}.board-combat-row,.board-chat-msg,.board-library-item{padding:9px 0;border-bottom:1px solid #3b333d}.board-combat-row.active{background:#38252d;border-radius:8px;padding:9px}.board-token-state{position:absolute;left:50%;top:-17px;transform:translateX(-50%);white-space:nowrap;border-radius:8px;padding:2px 5px;background:#211b25;color:#ffe28a;font-size:10px;font-weight:800;border:1px solid #786044;pointer-events:none}.board-token-hp{position:absolute;left:8%;right:8%;bottom:-6px;height:4px;border-radius:4px;background:#4a2028;overflow:hidden;pointer-events:none}.board-token-hp i{display:block;height:100%;background:#5bd27c}.board-chat-log{max-height:260px;overflow:auto}.board-chat-form{display:flex;gap:6px;margin-top:8px}.board-chat-form input{flex:1}
-@media(max-width:650px){.board-top{max-height:34vh;overflow:auto}.board-top strong{width:100%;margin:0}.board-extra-panel{bottom:58px}.board-extra-tools{bottom:8px}.board-status{max-width:100%}}
+@media(max-width:650px){.board-top{max-height:none;overflow:visible}.board-top strong{width:100%;margin:0}.board-extra-panel{bottom:58px}.board-extra-tools{bottom:8px}.board-status{max-width:100%}}
+
+/* Dicas sempre acima dos ícones e de todos os elementos da mesa */
+.board-top{position:relative;z-index:1200;overflow:visible}
+.board-overlay button[data-tooltip]{z-index:1201}
+.board-overlay button[data-tooltip]::after{z-index:99999}
+.board-stage{z-index:0}
 
 /* Dicas flutuantes para os ícones da mesa */
 .board-overlay button[data-tooltip]{position:relative}
