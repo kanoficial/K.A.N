@@ -645,14 +645,14 @@ footer b{color:var(--txt2)}
     <button class="btn sm" type="button" onclick="boardAddImageToken()">＋ Token imagem</button>
     <button class="btn sm" type="button" onclick="boardAddRectToken()">＋ Imagem não circular</button>
     <button class="btn sm" type="button" onclick="boardAddImageObject()">＋ Imagem no mapa</button>
-    <button class="btn sm" id="boardRulerBtn" type="button" onclick="boardToggleRuler()">Régua</button>
+    <button class="btn sm" id="boardRulerBtn" type="button" onclick="boardToggleRuler()" title="Régua" aria-label="Régua">📏</button>
     <button class="btn sm" type="button" onclick="boardClearObjects()">Limpar imagens</button>
     <button class="btn sm" id="boardGridBtn" type="button" onclick="boardToggleGrid()">Grade</button>
     <button class="btn sm" type="button" onclick="boardSetGridSize()">Tamanho da grade</button>
     <button class="btn sm" id="boardGridTypeBtn" type="button" onclick="boardToggleGridType()">Grade: quadrada</button>
     <button class="btn sm" id="boardPrivateNotesBtn" type="button" onclick="boardAddPrivateNote()">Anotação</button>
     <button class="btn sm" type="button" onclick="boardSetGridMeters()">Metros por quadrado</button>
-    <button class="btn sm" id="boardDrawBtn" type="button" onclick="boardToggleDraw()">Desenhar</button>
+    <button class="btn sm" id="boardDrawBtn" type="button" onclick="boardToggleDraw()" title="Desenhar" aria-label="Desenhar">✏️</button>
     <button class="btn sm" type="button" onclick="boardClearDraw()">Apagar desenhos</button>
     
     <button class="btn sm" type="button" onclick="boardExportPDF()">Exportar mapa PDF</button>
@@ -667,7 +667,7 @@ footer b{color:var(--txt2)}
     <span class="board-status" id="boardStatus">Mesa compartilhada · sincronização online</span>
   </div>
       <button class="btn sm" id="boardPanBtn" type="button" onclick="boardTogglePan()">✥ Mover mesa</button>
-    <button class="btn sm" type="button" onclick="boardTogglePanel('layers')">▦ Camadas</button>
+    <button class="btn sm" type="button" onclick="boardTogglePanel('options')">⚙️ Opções</button>
     <button class="btn sm" type="button" onclick="boardTogglePanel('resources')">▤ Biblioteca de recursos</button>
     <button class="btn sm" type="button" onclick="boardTogglePanel('extensions')">＋ Extensões</button>
     <button class="btn sm" id="boardFogBtn" type="button" onclick="boardToggleFog()">🌫 Névoa: desligada</button>
@@ -694,7 +694,7 @@ footer b{color:var(--txt2)}
     <section class="board-extra-panel" id="boardCombatPanel" hidden></section>
     <section class="board-extra-panel" id="boardChatPanel" hidden></section>
     <section class="board-extra-panel" id="boardLibraryPanel" hidden></section>
-    <section class="board-extra-panel" id="boardLayersPanel" hidden></section>
+    <section class="board-extra-panel" id="boardOptionsPanel" hidden></section>
     <section class="board-extra-panel" id="boardResourcesPanel" hidden></section>
     <section class="board-extra-panel" id="boardExtensionsPanel" hidden></section>
   </div>
@@ -3251,7 +3251,7 @@ function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){cons
 /* ---------- FERRAMENTAS AVANÇADAS DA MESA VIRTUAL ---------- */
 let BOARD_FOG_MODE='reveal',BOARD_FOG_POINTER=null;
 function boardIsMaster(){const k=boardCamp();return !!(k&&k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);}
-function boardTogglePanel(name){const allowed=['combat','chat','library','layers','resources','extensions'];if(!allowed.includes(name))return;const target=$('#board'+name.charAt(0).toUpperCase()+name.slice(1)+'Panel');if(!target)return;const opening=target.hidden;allowed.forEach(n=>{const el=$('#board'+n.charAt(0).toUpperCase()+n.slice(1)+'Panel');if(el)el.hidden=true;});target.hidden=!opening;if(!opening)return;if(name==='combat')boardRenderCombat();if(name==='chat'){boardRenderChat();const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}if(name==='library')boardRenderLibrary();if(name==='layers')boardRenderLayers();if(name==='resources')boardRenderResources();if(name==='extensions')boardRenderExtensions();}
+function boardTogglePanel(name){const allowed=['combat','chat','library','options','resources','extensions'];if(!allowed.includes(name))return;const target=$('#board'+name.charAt(0).toUpperCase()+name.slice(1)+'Panel');if(!target)return;const opening=target.hidden;allowed.forEach(n=>{const el=$('#board'+n.charAt(0).toUpperCase()+n.slice(1)+'Panel');if(el)el.hidden=true;});target.hidden=!opening;if(!opening)return;if(name==='combat')boardRenderCombat();if(name==='chat'){boardRenderChat();const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}if(name==='library')boardRenderLibrary();if(name==='options')boardRenderOptions();if(name==='resources')boardRenderResources();if(name==='extensions')boardRenderExtensions();}
 function boardRenderFog(){
  const b=boardData(),canvas=$('#boardFogCanvas');if(!b||!canvas)return;
  const master=boardIsMaster();
@@ -3276,7 +3276,7 @@ function boardToggleFog(){
  b.fog=!b.fog;
  boardSave();
  boardRender();
- if($('#boardLayersPanel')&&!$('#boardLayersPanel').hidden)boardRenderLayers();
+ if($('#boardOptionsPanel')&&!$('#boardOptionsPanel').hidden)boardRenderOptions();
  toast(b.fog?'Névoa ativada.':'Névoa desativada.');
 }
 function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.id===id);if(!t)return;const s=prompt('Condição ou estado visual do token (ex.: Ferido, Caído). Vazio remove:',t.statusLabel||'');if(s===null)return;const pv=prompt('PV atual (vazio remove a barra de vida):',t.pvMax>0?String(t.pv):'');if(pv===null)return;if(pv.trim()===''){delete t.pv;delete t.pvMax;}else{const max=prompt('PV máximo:',String(t.pvMax||Math.max(1,Number(pv)||1)));if(max===null)return;const m=Number(max),v=Number(pv);if(!Number.isFinite(m)||m<=0||!Number.isFinite(v))return toast('Valores de PV inválidos.',true);t.pvMax=m;t.pv=Math.max(0,Math.min(m,v));}t.statusLabel=s.trim().slice(0,28);if(!t.statusLabel)delete t.statusLabel;boardSave();boardRender();}
@@ -4277,10 +4277,10 @@ function boardLayerState(b=boardData()){
   b.layers=Object.assign({map:true,tokens:true,objects:true,draw:true,grid:true,fog:true},b.layers||{});
   return b.layers;
 }
-function boardRenderLayers(){
-  const p=$('#boardLayersPanel'),b=boardData();if(!p||p.hidden||!b)return;
-  const a=boardLayerState(b),items=[['map','Mapa'],['tokens','Tokens'],['objects','Objetos'],['draw','Desenhos'],['grid','Grade'],['fog','Névoa']];
-  p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▦ Camadas da mesa</h3><button class="btn sm" onclick="boardTogglePanel(\'layers\')">Fechar</button></div><p class="hint">Oculte ou mostre cada parte da cena sem apagar seu conteúdo.</p><div class="row" style="gap:8px;flex-wrap:wrap">'+items.map(([id,label])=>'<button class="btn sm '+(a[id]?'primary':'')+'" type="button" onclick="boardSetLayer(\''+id+'\')">'+(a[id]?'◉ ':'○ ')+label+'</button>').join('')+'</div>'+(boardIsMaster()?'<div class="divider"></div><p class="hint">Controle do mestre: a névoa precisa estar ligada para cobrir o mapa.</p><button class="btn sm '+(b.fog?'primary':'')+'" type="button" onclick="boardToggleFog()">🌫 '+(b.fog?'Desativar névoa':'Ativar névoa')+'</button>':'');
+function boardRenderOptions(){
+  const p=$('#boardOptionsPanel'),b=boardData();if(!p||p.hidden||!b)return;
+  const a=boardLayerState(b),items=[['map','🗺️ Mapa'],['tokens','🎭 Tokens'],['objects','🧩 Objetos'],['draw','✏️ Desenhos'],['grid','▦ Grade']];
+  p.innerHTML='<div class="row" style="justify-content:space-between"><h3>⚙️ Opções da mesa</h3><button class="btn sm" onclick="boardTogglePanel(\'options\')">Fechar</button></div><p class="hint">Mostre ou oculte elementos da cena sem apagar o conteúdo.</p><div class="row" style="gap:8px;flex-wrap:wrap">'+items.map(([id,label])=>'<button class="btn sm '+(a[id]?'primary':'')+'" type="button" onclick="boardSetLayer(\''+id+'\')">'+(a[id]?'◉ ':'○ ')+label+'</button>').join('')+'</div>';
 }
 function boardSetLayer(name){
   const b=boardData();if(!b||!['map','tokens','objects','draw','grid','fog'].includes(name))return;
@@ -4432,7 +4432,8 @@ function boardInstallCamera(){
     const r=stage.getBoundingClientRect(),cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;
     const raw=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*stage.clientHeight:e.deltaY;
     const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
-    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-raw*.001)));
+    const steps=Math.max(-4,Math.min(4,raw/100));
+    const next=Math.max(.15,Math.min(4.5,old*Math.pow(1.1,-steps)));
     const px=Number(b.panX)||0,py=Number(b.panY)||0;
     b.panX=px+cx-(cx-px)*next/old;
     b.panY=py+cy-(cy-py)*next/old;
