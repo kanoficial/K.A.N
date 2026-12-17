@@ -1779,7 +1779,7 @@ function sheetInput(e) {
    CAMPANHAS
    ========================================================= */
 const CAMP_TABS = [
-  ['info','Informações'],['escudo','Escudo do mestre'],['elenco','Elenco'],['participantes','Participantes'],['agentes','Agentes'],['sessoes','Sessões'],['dados','Histórico de dados'],['npcs','NPCs'],
+  ['info','Informações'],['escudo','Escudo do mestre'],['elenco','Elenco'],['participantes','Participantes'],['sessoes','Sessões'],['dados','Histórico de dados'],['npcs','NPCs'],
   ['objetivos','Objetivos'],['bestiario','Bestiário'],['homebrew','Homebrew'],['mesa','Mesa virtual'],['regras','Regras'],['notas','Notas']
 ];
 
@@ -1950,7 +1950,6 @@ function renderCampBody() {
   else if (CTAB === 'escudo') box.innerHTML = campPaneEscudo(k);
   else if (CTAB === 'elenco') box.innerHTML = campPaneElenco(k);
   else if (CTAB === 'participantes') { box.innerHTML = campPaneParticipants(k); kmsRefreshCampaignMembers(); }
-  else if (CTAB === 'agentes') box.innerHTML = campPaneAgents(k);
   else if (CTAB === 'sessoes') box.innerHTML = campPaneSessoes(k);
   else if (CTAB === 'dados') box.innerHTML = campPaneDiceHistory(k);
   else if (CTAB === 'npcs') box.innerHTML = campPaneNpcs(k);
