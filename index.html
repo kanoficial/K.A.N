@@ -1372,7 +1372,7 @@ function doDelChar(id) {
    ========================================================= */
 const SHEET_TABS = [
   ['ident', 'Identificação'], ['rec', 'Recursos'], ['attr', 'Atributos'], ['perc', 'Perícias'],
-  ['inv', 'Inventário e equipamento'], ['ataq', 'Ações'], ['rit', 'Rituais'], ['hab', 'Habilidades'], ['hist', 'História']
+  ['inv', 'Equipamentos e inventário'], ['ataq', 'Ações'], ['rit', 'Rituais'], ['hab', 'Habilidades'], ['hist', 'História']
 ];
 function renderSheet() {
   const c = getChar(CUR.char);
@@ -1660,16 +1660,17 @@ function paneInv(c) {
       </div>`;
     }).join('') : '<div class="empty" style="padding:26px"><b>Inventário vazio</b>Adicione armas, kits e achados da investigação.</div>'}
     <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('inv')">＋ Adicionar item</button></div>
-    <p class="hint">Carga registrada: <b id="loadSummary">${c.inv.reduce((n,i)=>n+(Number(i.peso)||0)*(Number(i.qtd)||1),0).toFixed(1)}</b> / ${Number(c.equipamento.cargaMax)||0} espaços. Configure o limite na aba Equipamento.</p>
-  </div>`;
+    <p class="hint">Carga registrada: <b id="loadSummary">${c.inv.reduce((n,i)=>n+(Number(i.peso)||0)*(Number(i.qtd)||1),0).toFixed(1)}</b> / ${Number(c.equipamento.cargaMax)||0} espaços.</p>
+    <div class="divider"></div>
+    <h2>Equipamentos, proteção e resistências</h2>`;
 }
 
 /* ---------- EQUIPAMENTO E DEFESAS ---------- */
 function paneEquip(c) {
   const e=c.equipamento||{};
   const carga=c.inv.reduce((n,i)=>n+(Number(i.peso)||0)*(Number(i.qtd)||1),0);
-  return `<div class="panel">
-    <h2>Equipamento, proteção e resistências</h2>
+  return ` 
+    <div class="grid g2">
     <div class="grid g2">
       <div class="field"><label>Proteção / armadura (descrição)</label><input data-f="equipamento.protecao" value="${esc(e.protecao||'')}" placeholder="Nome ou descrição definida pela mesa"></div>
       <div class="field"><label>Bônus adicional de Defesa</label><input type="number" data-f="equipamento.bonusDefesa" value="${Number(e.bonusDefesa)||0}"></div>
