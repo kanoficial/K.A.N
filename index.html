@@ -3607,7 +3607,29 @@ $('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.boar
 $('#boardStage')?.addEventListener('pointermove',boardDrawMove);
 $('#boardStage')?.addEventListener('pointerup',boardDrawEnd);
 $('#boardStage')?.addEventListener('pointercancel',boardDrawEnd);
-/* O zoom da câmera é instalado ao abrir a mesa para manter o ponto sob o cursor. */
+/* Zoom da mesa: captura global para funcionar mesmo quando a mesa é reaberta ou recriada. */
+let BOARD_WHEEL_ZOOM_READY=false;
+function boardInstallWheelZoom(){
+  if(BOARD_WHEEL_ZOOM_READY)return;
+  BOARD_WHEEL_ZOOM_READY=true;
+  document.addEventListener('wheel',e=>{
+    const stage=e.target&&e.target.closest?e.target.closest('#boardStage'):null;
+    if(!stage||!$('#boardOverlay')?.classList.contains('on'))return;
+    if(e.target.closest('button,input,textarea,select,.board-extra-panel,.board-players'))return;
+    const b=boardData();if(!b)return;
+    e.preventDefault();
+    const r=stage.getBoundingClientRect();
+    const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;
+    const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
+    const raw=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*stage.clientHeight:e.deltaY;
+    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-raw*.002)));
+    b.panX=(Number(b.panX)||0)+cx-(cx-(Number(b.panX)||0))*next/old;
+    b.panY=(Number(b.panY)||0)+cy-(cy-(Number(b.panY)||0))*next/old;
+    b.zoom=next;boardCameraTransform();boardSave();
+  },{capture:true,passive:false});
+}
+boardInstallWheelZoom();
+
 
 /* =========================================================
    INICIALIZAÇÃO
