@@ -3080,7 +3080,7 @@ async function boardStartRealtime(){
     const stamp=Date.parse(row.updated_at||'')||Date.now();
     if(stamp<BOARD_RT_LAST_REMOTE)return;
     BOARD_RT_LAST_REMOTE=stamp;
-    const remote=row.state;
+    const remote=row.state;if(remote.scene_id!==undefined)BOARD.activeSceneId=remote.scene_id||null;
     const remoteMesa=remote.mesa2d||remote||{};
     const now=Date.now();
     const protectedPositions=new Map();
@@ -3090,7 +3090,7 @@ async function boardStartRealtime(){
     const remoteDice=Array.isArray(remoteMesa.dadosRolados)?remoteMesa.dadosRolados:[];
     const mergedDice=new Map();
     remoteDice.concat(localDice).forEach(d=>{if(d&&d.id)mergedDice.set(d.id,d);});
-    boardData(current)=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remoteMesa,{dadosRolados:Array.from(mergedDice.values()).slice(-100)});
+    Object.assign(boardData(current),{tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remoteMesa,{dadosRolados:Array.from(mergedDice.values()).slice(-100)});
     protectedPositions.forEach((pos,id)=>{const token=(boardData(current).tokens||[]).find(t=>t.id===id);if(token){token.x=pos.x;token.y=pos.y;}});
     if(activeDrag){const dragged=(boardData(current).tokens||[]).find(t=>t.id===activeDrag.id);if(dragged){dragged.x=activeDrag.x;dragged.y=activeDrag.y;}}
     try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a mesa recebida localmente:',e);}
@@ -3172,7 +3172,7 @@ function boardWireObjects(){
     document.__kanBoardObjectDragBound=true;
     document.addEventListener('pointermove',e=>{
       const drag=BOARD.draggingObject;if(!drag||drag.pointerId!==e.pointerId)return;
-      const rect=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===drag.id);
+      const rect=stage.getBoundingClientRect(),o=boardData().objetos.find(x=>x.id===drag.id);
       if(!o||!rect.width||!rect.height)return;
       if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>3)drag.moved=true;
       e.preventDefault();
@@ -3184,7 +3184,7 @@ function boardWireObjects(){
     const finishObjectDrag=e=>{
       const drag=BOARD.draggingObject;if(!drag||drag.pointerId!==e.pointerId)return;
       if(e.type==='pointerup'){
-        const rect=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===drag.id);
+        const rect=stage.getBoundingClientRect(),o=boardData().objetos.find(x=>x.id===drag.id);
         if(o&&rect.width&&rect.height){
           o.x=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100-drag.offsetX));
           o.y=Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100-drag.offsetY));
@@ -3197,7 +3197,7 @@ function boardWireObjects(){
     document.addEventListener('pointercancel',finishObjectDrag,true);
   }
   stage.querySelectorAll('.board-object').forEach(el=>{
-    const getObject=()=>boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);
+    const getObject=()=>boardData().objetos.find(x=>x.id===el.dataset.object);
     el.style.pointerEvents='auto';el.style.touchAction='none';el.style.userSelect='none';el.style.webkitUserSelect='none';
     el.onpointerdown=e=>{
       const o=getObject();if(!o||BOARD.drawing||BOARD.ruler)return;
@@ -3265,7 +3265,7 @@ function boardWireTokens(){
       el.classList.remove('remote-smooth');
       el.style.transition='none';
       world.querySelectorAll('.board-token').forEach(token=>token.classList.toggle('selected',token.dataset.token===id));
-      boardRenderTokenControls(boardCamp()?.mesa2d);
+      boardRenderTokenControls(boardData());
       try{el.setPointerCapture(e.pointerId);}catch(_){}
     },true);
     document.addEventListener('pointermove',e=>{
@@ -3300,7 +3300,7 @@ function boardWireTokens(){
       BOARD.dragging=null;
       try{if(dragged.el.hasPointerCapture(e.pointerId))dragged.el.releasePointerCapture(e.pointerId);}catch(_){}
       const controls=$('#boardTokenControls');if(controls)controls.style.visibility='visible';
-      boardRenderTokenControls(boardCamp()?.mesa2d);
+      boardRenderTokenControls(boardData());
       boardSave();
     };
     document.addEventListener('pointerup',finish);
@@ -3335,7 +3335,7 @@ function boardBroadcastLive(entity,id,x,y){
   }
   clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),260);
 }
-$('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.board-token')){BOARD.selectedToken=null;$('#boardTokens')?.querySelectorAll('.board-token').forEach(token=>token.classList.remove('selected'));boardRenderTokenControls(boardCamp()?.mesa2d);}if(BOARD.drawing){boardDrawStart(e);return;}if(BOARD.ruler){const b=boardCamp()?.mesa2d||{},world=$('#boardWorld'),r=world.getBoundingClientRect(),w=Number(b.largura)||1100,h=Number(b.altura)||720;if(!r.width||!r.height)return;const x=Math.max(0,Math.min(w,(e.clientX-r.left)/r.width*w)),y=Math.max(0,Math.min(h,(e.clientY-r.top)/r.height*h));if(!BOARD.rulerStart){BOARD.rulerStart={x,y};BOARD.rulerMeasurement=null;boardRender();}else{const dx=x-BOARD.rulerStart.x,dy=y-BOARD.rulerStart.y,dist=Math.hypot(dx,dy),cell=Number(b.gridSize)||50,meters=(dist/cell)*(Number(b.metersPerCell)||1.5);BOARD.rulerMeasurement={x1:BOARD.rulerStart.x,y1:BOARD.rulerStart.y,x2:x,y2:y,label:meters.toLocaleString('pt-BR',{maximumFractionDigits:2})+' m'};BOARD.rulerStart=null;boardRender();toast('Distância: '+BOARD.rulerMeasurement.label);}return;}});
+$('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.board-token')){BOARD.selectedToken=null;$('#boardTokens')?.querySelectorAll('.board-token').forEach(token=>token.classList.remove('selected'));boardRenderTokenControls(boardData());}if(BOARD.drawing){boardDrawStart(e);return;}if(BOARD.ruler){const b=boardData()||{},world=$('#boardWorld'),r=world.getBoundingClientRect(),w=Number(b.largura)||1100,h=Number(b.altura)||720;if(!r.width||!r.height)return;const x=Math.max(0,Math.min(w,(e.clientX-r.left)/r.width*w)),y=Math.max(0,Math.min(h,(e.clientY-r.top)/r.height*h));if(!BOARD.rulerStart){BOARD.rulerStart={x,y};BOARD.rulerMeasurement=null;boardRender();}else{const dx=x-BOARD.rulerStart.x,dy=y-BOARD.rulerStart.y,dist=Math.hypot(dx,dy),cell=Number(b.gridSize)||50,meters=(dist/cell)*(Number(b.metersPerCell)||1.5);BOARD.rulerMeasurement={x1:BOARD.rulerStart.x,y1:BOARD.rulerStart.y,x2:x,y2:y,label:meters.toLocaleString('pt-BR',{maximumFractionDigits:2})+' m'};BOARD.rulerStart=null;boardRender();toast('Distância: '+BOARD.rulerMeasurement.label);}return;}});
 $('#boardStage')?.addEventListener('pointermove',boardDrawMove);
 $('#boardStage')?.addEventListener('pointerup',boardDrawEnd);
 $('#boardStage')?.addEventListener('pointercancel',boardDrawEnd);
