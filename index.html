@@ -4560,7 +4560,7 @@ function boardFitViewOnEntry(){
   // o zoom aproximado que ficou salvo da última sessão.
   // Usa um limite inferior bem menor e deixa margem para o mapa
   // inteiro aparecer, inclusive em telas menores.
-  const fitScale=Math.min((sw-96)/ww,(sh-96)/wh)*0.94;
+  const fitScale=Math.min((sw-96)/ww,(sh-96)/wh)*0.72;
   b.zoom=Math.max(0.02,Math.min(4.5,fitScale));
   b.panX=0;b.panY=0;
   boardCameraTransform();
