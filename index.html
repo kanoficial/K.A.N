@@ -3926,7 +3926,6 @@ async function kmsSubmitAuth(event){
 }
 async function kmsStartSession(user){
   KMS_CURRENT_USER=user;
-  const label=user.user_metadata?.display_name || user.email?.split('@')[0] || 'Jogador';
   KEY='kamsamida_user_'+user.id+'_v1';
   try{
     if(!localStorage.getItem(KEY)){
@@ -3935,12 +3934,23 @@ async function kmsStartSession(user){
     }
     localStorage.setItem(KMS_SESSION_KEY,user.id);
   }catch(_){}
+  // Mostra o aplicativo assim que o Supabase confirma o login.
+  // A sincronização da nuvem continua em segundo plano para não deixar
+  // o botão "Conectando…" preso em celulares/conexões lentas.
   $('#authGate').hidden=true; $('#accountBadge').hidden=false; kmsSetHeaderProfile(user);
   DB={chars:[],camps:[],meta:{v:1,tools:{dice:[],init:[],initByCamp:{},notes:'',notesAt:0}}};
-  if(!KMS_APP_STARTED) initApp(); else { load(); go('home'); }
-  await kmsLoadCloud();
-  await kmsHandleInviteLink();
+  if(!KMS_APP_STARTED) initApp(); else { load(); }
   go('home');
+  void (async()=>{
+    try{
+      await kmsLoadCloud();
+      await kmsHandleInviteLink();
+    }catch(e){
+      console.error('K.A.N cloud startup error:',e);
+      const state=$('#saveState');
+      if(state){state.textContent='conectado · sincronização pendente';state.className='savestate dirty';}
+    }
+  })();
 }
 let KMS_PASSWORD_RECOVERY_PENDING = false;
 function kmsIsPasswordRecoveryLink(){
