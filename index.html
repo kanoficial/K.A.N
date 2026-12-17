@@ -3024,12 +3024,12 @@ function printCamp(id) {
 /* =========================================================
    MESA 2D COLABORATIVA (WebRTC via PeerJS)
    ========================================================= */
-let BOARD = { activeSceneId:null, mode:'virtual', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, dragFrame:0, pendingDrag:null, recentTokenPositions:new Map(), expiryTimers:new Set(), animatedDice:new Set() };
+let BOARD = { activeSceneId:null, keepRequestedScene:false, mode:'virtual', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, dragFrame:0, pendingDrag:null, recentTokenPositions:new Map(), expiryTimers:new Set(), animatedDice:new Set() };
 function boardCamp(){return CUR.camp ? getCamp(CUR.camp) : null;}
 function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>x.id===BOARD.activeSceneId);if(scene){scene.mesa2d=Object.assign({mapa:scene.imagem||'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},scene.mesa2d||{});if(!Array.isArray(scene.mesa2d.objetos))scene.mesa2d.objetos=[];if(!Array.isArray(scene.mesa2d.dadosRolados))scene.mesa2d.dadosRolados=[];return scene.mesa2d;}}return k.mesa2d;}
-function openBoard(sceneId=null){BOARD.mode='virtual';BOARD.activeSceneId=sceneId||null;const heading=$('#boardHeading');if(heading)heading.textContent='K.A.N · MESA VIRTUAL';BOARD.selectedToken=null;BOARD.ruler=false;BOARD.rulerStart=null;BOARD.rulerMeasurement=null;const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}if(!sceneId)k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); const activeData=boardData(k);if(!activeData){toast('Mapa não encontrado.',true);return;}if(!sceneId&&!activeData.objetos)activeData.objetos=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();boardStartRealtime().catch(e=>{console.warn('K.A.N realtime:',e);boardSetStatus('Sincronização online indisponível · '+(e.message||'verifique sua conexão'));});}
+function openBoard(sceneId=null){BOARD.mode='virtual';BOARD.activeSceneId=sceneId||null;BOARD.keepRequestedScene=!!sceneId;const heading=$('#boardHeading');if(heading)heading.textContent='K.A.N · MESA VIRTUAL';BOARD.selectedToken=null;BOARD.ruler=false;BOARD.rulerStart=null;BOARD.rulerMeasurement=null;const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}if(!sceneId)k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); const activeData=boardData(k);if(!activeData){toast('Mapa não encontrado.',true);return;}if(!sceneId&&!activeData.objetos)activeData.objetos=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();boardStartRealtime().catch(e=>{console.warn('K.A.N realtime:',e);boardSetStatus('Sincronização online indisponível · '+(e.message||'verifique sua conexão'));});}
 
-function closeBoard(){BOARD.activeSceneId=null;if(BOARD.drawing)BOARD.drawing=false;if(BOARD_RT_CHANNEL){kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}boardRenderPlayers();const overlay=$('#boardOverlay');if(overlay)overlay.classList.remove('on');document.body.style.overflow='';}
+function closeBoard(){if(BOARD.drawing)BOARD.drawing=false;if(BOARD_RT_CHANNEL){kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}boardRenderPlayers();const overlay=$('#boardOverlay');if(overlay)overlay.classList.remove('on');document.body.style.overflow='';}
 function boardRenderTokenControls(b){
   const selected=(b&&b.tokens||[]).find(t=>t.id===BOARD.selectedToken),layer=$('#boardTokenControls'),stage=$('#boardStage');
   if(!layer||!stage)return;
@@ -3080,7 +3080,7 @@ async function boardStartRealtime(){
     const stamp=Date.parse(row.updated_at||'')||Date.now();
     if(stamp<BOARD_RT_LAST_REMOTE)return;
     BOARD_RT_LAST_REMOTE=stamp;
-    const remote=row.state;if(remote.scene_id!==undefined)BOARD.activeSceneId=remote.scene_id||null;
+    const remote=row.state;if(BOARD.keepRequestedScene){BOARD.keepRequestedScene=false;if((remote.scene_id||null)!==(BOARD.activeSceneId||null)){boardPersistRealtime();return;}}if(remote.scene_id!==undefined)BOARD.activeSceneId=remote.scene_id||null;
     const remoteMesa=remote.mesa2d||remote||{};
     const now=Date.now();
     const protectedPositions=new Map();
@@ -3703,9 +3703,9 @@ async function kmsLoadCloud(){
     kmsCloud.from('campaigns').select('id,owner_id,title,data,invite_code,invite_token,code_expires_at,updated_at')
   ]);
   if(cr.error)throw cr.error;if(kr.error)throw kr.error;
-  const localChars=DB.chars.filter(c=>!c.remoteId);
-  const localCamps=DB.camps.filter(c=>!c.remoteId);
   const deletedChars=kmsDeletedIds('char'),deletedCamps=kmsDeletedIds('camp');
+  const localChars=DB.chars.filter(c=>!c.remoteId&&!deletedChars.has('local:'+String(c.id)));
+  const localCamps=DB.camps.filter(c=>!c.remoteId&&!deletedCamps.has('local:'+String(c.id)));
   const remoteChars=(cr.data||[]).filter(row=>!deletedChars.has(String(row.id))).map(row=>normChar(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,name:row.name})));
   const remoteCamps=(kr.data||[]).filter(row=>!deletedCamps.has(String(row.id))).map(row=>{
     const k=normCamp(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,ownerId:row.owner_id,name:row.title,inviteCode:row.invite_code,inviteToken:row.invite_token,codeExpiresAt:row.code_expires_at}));
