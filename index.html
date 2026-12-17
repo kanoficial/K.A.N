@@ -4547,7 +4547,22 @@ boardRender=function(){
   const fog=$('#boardFogBtn');if(fog){fog.style.display=boardIsMaster()?'':'none';fog.disabled=!boardIsMaster();fog.title='Somente o mestre pode ativar ou desativar a névoa';}
 };
 const boardOpenBeforeCamera=openBoard;
-openBoard=function(sceneId=null){boardOpenBeforeCamera(sceneId);boardInstallCamera();};
+function boardFitViewOnEntry(){
+  const b=boardData(),stage=$('#boardStage'),world=$('#boardWorld');
+  if(!b||!stage||!world)return;
+  const sw=stage.clientWidth,sh=stage.clientHeight,ww=world.offsetWidth,wh=world.offsetHeight;
+  if(!sw||!sh||!ww||!wh)return;
+  // Ao entrar, enquadra o mapa inteiro de 150 × 150 sem herdar
+  // o zoom aproximado que ficou salvo da última sessão.
+  b.zoom=Math.max(.15,Math.min(4.5,Math.min((sw-48)/ww,(sh-48)/wh)));
+  b.panX=0;b.panY=0;
+  boardCameraTransform();
+}
+openBoard=function(sceneId=null){
+  boardOpenBeforeCamera(sceneId);
+  boardInstallCamera();
+  requestAnimationFrame(()=>requestAnimationFrame(boardFitViewOnEntry));
+};
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kmsRestoreSession,{once:true});
 else kmsRestoreSession();
