@@ -4439,9 +4439,10 @@ function boardInstallCamera(){
     e.preventDefault();
     const raw=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*stage.clientHeight:e.deltaY;
     const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
-    // Zoom suave e centralizado para evitar saltos causados pela roda do mouse.
-    const normalized=Math.max(-1,Math.min(1,raw/100));
-    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-normalized*0.035)));
+    // Sensibilidade baixa e limitada por evento para evitar teleporte em rolagens longas.
+    const normalized=Math.max(-0.25,Math.min(0.25,raw/100));
+    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-normalized*0.012)));
+    if(Math.abs(next-old)<0.00001)return;
     b.zoom=next;boardCameraTransform();boardSave();
   },{passive:false});
   stage.addEventListener('pointerdown',e=>{
