@@ -162,8 +162,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 
 
 /* ---------- HOME LANDING: apresentação de recursos ---------- */
-.kan-landing-hero{padding:62px 24px 34px;background:radial-gradient(ellipse 65% 90% at 50% 0%,rgba(179,18,31,.28),transparent 72%),linear-gradient(180deg,#171017,#0b090d)}
-.kan-pinterest-banner{position:absolute;inset:0;z-index:0;overflow:hidden;margin:0;border:0;border-radius:20px;background:#08070a;pointer-events:none}.kan-pinterest-banner iframe{position:absolute;left:50%;top:50%;display:block;width:160%;height:180%;max-width:none;border:0;background:#08070a;transform:translate(-50%,-50%) scale(1.25);filter:brightness(.58) saturate(.85)}.kan-pinterest-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,7,10,.68),rgba(8,7,10,.25) 50%,rgba(8,7,10,.68)),linear-gradient(0deg,rgba(8,7,10,.72),rgba(8,7,10,.08) 55%,rgba(8,7,10,.5));pointer-events:none}.kan-landing-hero::after{z-index:1}.kan-landing-hero .eyebrow,.kan-landing-hero h1,.kan-landing-hero p,.kan-landing-hero .actions,.kan-landing-hero .kan-hero-note{position:relative;z-index:2}
+.kan-landing-hero{padding:62px 24px 34px;background-image:linear-gradient(90deg,rgba(8,7,10,.78),rgba(8,7,10,.43) 52%,rgba(8,7,10,.76)),linear-gradient(0deg,rgba(8,7,10,.72),rgba(8,7,10,.18)),url('https://i.pinimg.com/1200x/9b/6c/31/9b6c313ff0566cfab9ddc80b2daea835.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;position:relative;isolation:isolate}.kan-landing-hero::after{z-index:1}.kan-landing-hero .eyebrow,.kan-landing-hero h1,.kan-landing-hero p,.kan-landing-hero .actions,.kan-landing-hero .kan-hero-note{position:relative;z-index:2}
 .kan-landing-hero .eyebrow{margin-top:2px;position:relative}
 .kan-landing-hero h1{font-size:clamp(38px,7vw,58px);letter-spacing:.2em;text-shadow:0 0 26px rgba(224,27,44,.28)}
 .kan-landing-hero p{max-width:620px;font-size:16px}
@@ -964,7 +963,6 @@ function renderHome() {
   const recent = DB.chars.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 3);
   $('#v-home').innerHTML = `
   <div class="hero kan-landing-hero">
-    <div class="kan-pinterest-banner"><iframe src="https://assets.pinterest.com/ext/embed.html?id=664140276295095081" title="Banner do K.A.N no Pinterest" width="100%" height="420" frameborder="0" scrolling="no" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <div class="eyebrow">PLATAFORMA DE RPG · ORDEM PARANORMAL</div>
     <h1>K.A.N</h1>
     <p>Crie agentes, organize campanhas e conduza suas sessões em uma mesa digital. Tudo reunido em um só lugar.</p>
