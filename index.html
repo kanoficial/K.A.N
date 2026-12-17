@@ -655,7 +655,7 @@ function newCamp(name) {
     id: uid(), name: name || 'Nova campanha', mestre: '', sistema: 'Ordem Paranormal (adaptado)',
     status: 'Em planejamento', sinopse: '', capa: '', editChars: true,
     regras: { formulas: { pv: '', pe: '', san: '', det: '', defesa: '' }, obs: '' },
-    sessoes: [], npcs: [], objetivos: [], bestiario: [], homebrew: [], cenas: [], handouts: [], mesa2d: { mapa: '', tokens: [], desenhos: [], grid: true, zoom: 1 }, notas: '',
+    sessoes: [], npcs: [], objetivos: [], bestiario: [], homebrew: [], cenas: [], handouts: [], historicoDados: [], mesa2d: { mapa: '', tokens: [], desenhos: [], grid: true, zoom: 1 }, notas: '',
     created: Date.now(), updated: Date.now()
   };
 }
@@ -709,6 +709,7 @@ function normCamp(raw) {
     id: s.id || uid(), num: Number(s.num) || 1, data: s.data || '', titulo: s.titulo || '', resumo: s.resumo || ''
   }));
   c.npcs = (raw && raw.npcs || []).map(n => ({ id: n.id || uid(), nome: n.nome || '', papel: n.papel || '', desc: n.desc || '' }));
+  c.historicoDados = Array.isArray(raw && raw.historicoDados) ? raw.historicoDados.slice(-200) : [];
   c.objetivos = (raw && raw.objetivos || []).map(o => ({
     id: o.id || uid(), txt: o.txt || o.objetivo || '', desc: o.desc || o.detalhes || '', feito: !!o.feito
   }));
@@ -1423,6 +1424,7 @@ function rollSkill(key, attr) {
     </div>`;
   }
   toast(esc(key) + ': ' + total + (crit ? ' — CRÍTICO' : fail ? ' — desastre' : ''), fail);
+  if (c.campId) recordCampRoll(c.campId, { expression: dados.length + 'd20' + sign(bonus), result: total, dice: dados, details: key + ' · escolhido ' + escolhido + ' ' + sign(bonus) });
 }
 
 /* ---------- INVENTÁRIO ---------- */
@@ -1492,6 +1494,7 @@ function rollAction(id) {
   const p=PERICIAS.find(x=>x[0]===a.pericia)||['', 'int']; const qtd=Math.max(0,Number((c.attrs||{})[p[1]])||0); const dados=Array.from({length:qtd>0?qtd:2},()=>d20()); const die=qtd>0?Math.max(...dados):Math.min(...dados); const bonus=skillTotal(c,a.pericia,p[1])+(Number(a.bonus)||0); const resultado=die+bonus;
   const out=$('#actionRollOut'); if(out)out.innerHTML=`<div class="roll-box ${die===20?'crit':die===1?'fail':''}"><div class="roll-num">${resultado}</div><div><b>${esc(a.nome||'Ação')}</b><div class="hint">${dados.length}d20 [${dados.join(', ')}] · ${qtd>0?'maior':'menor (atributo 0)'} = ${die} ${sign(bonus)} · ${die===20?'20 natural':die===1?'1 natural':'teste realizado'}</div></div></div>`;
   toast((a.nome||'Ação')+': '+resultado);
+  if(c.campId)recordCampRoll(c.campId,{expression:dados.length+'d20'+sign(bonus),result:resultado,dice:dados,details:(a.nome||'Ação')+' · teste'});
 }
 function rollActionEffect(id) {
   const c=getChar(CUR.char),a=c&&(c.ataques||[]).find(x=>x.id===id); if(!a)return;
@@ -1501,6 +1504,7 @@ function rollActionEffect(id) {
   if(faces<2||faces>1000){toast('Quantidade de faces inválida.',true);return;}
   const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*faces)); const total=rs.reduce((x,y)=>x+y,0)+bonus;
   const out=$('#actionRollOut'); if(out)out.innerHTML=`<div class="roll-box"><div class="roll-num">${total}</div><div><b>${esc(a.nome||'Efeito')}</b><div class="hint">${q}d${faces}${bonus?sign(bonus):''} · [${rs.join(', ')}]</div></div></div>`;
+  if(c.campId)recordCampRoll(c.campId,{expression:q+'d'+faces+(bonus?sign(bonus):''),result:total,dice:rs,details:(a.nome||'Efeito')+' · dados de efeito'});
 }
 
 /* ---------- RITUAIS E HABILIDADES ---------- */
@@ -1766,7 +1770,7 @@ function sheetInput(e) {
    CAMPANHAS
    ========================================================= */
 const CAMP_TABS = [
-  ['info','Informações'],['escudo','Escudo do mestre'],['elenco','Elenco'],['participantes','Participantes'],['agentes','Agentes'],['sessoes','Sessões'],['npcs','NPCs'],
+  ['info','Informações'],['escudo','Escudo do mestre'],['elenco','Elenco'],['participantes','Participantes'],['agentes','Agentes'],['sessoes','Sessões'],['dados','Histórico de dados'],['npcs','NPCs'],
   ['objetivos','Objetivos'],['bestiario','Bestiário'],['homebrew','Homebrew'],['mesa','Mesa virtual'],['regras','Regras'],['notas','Notas']
 ];
 
@@ -1908,6 +1912,7 @@ function renderCampBody() {
   else if (CTAB === 'participantes') { box.innerHTML = campPaneParticipants(k); kmsRefreshCampaignMembers(); }
   else if (CTAB === 'agentes') box.innerHTML = campPaneAgents(k);
   else if (CTAB === 'sessoes') box.innerHTML = campPaneSessoes(k);
+  else if (CTAB === 'dados') box.innerHTML = campPaneDiceHistory(k);
   else if (CTAB === 'npcs') box.innerHTML = campPaneNpcs(k);
   else if (CTAB === 'objetivos') box.innerHTML = campPaneObj(k);
   else if (CTAB === 'bestiario') box.innerHTML = campPaneBest(k);
@@ -1916,6 +1921,7 @@ function renderCampBody() {
   else if (CTAB === 'regras') box.innerHTML = campPaneRegras(k);
   else box.innerHTML = campPaneNotas(k);
   wireCamp();
+  if (CTAB === 'dados') refreshCampDiceHistory(k.id);
 }
 
 function campPaneParticipants(k) {
@@ -1979,7 +1985,7 @@ function campPaneEscudo(k) {
     </div><div class="panel"><h2>Rolagem rápida</h2><p class="hint">Role dados sem sair do escudo do mestre.</p><div class="grid g2"><div class="field"><label>Quantidade</label><input id="gmDiceQty" type="number" min="1" max="30" value="1"></div><div class="field"><label>Faces</label><select id="gmDiceFaces"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option><option>100</option></select></div><div class="field"><label>Bônus</label><input id="gmDiceBonus" type="number" value="0"></div><div class="field" style="justify-content:end"><button class="btn primary" onclick="gmRollDice()">Rolar</button></div></div><div id="gmDiceOut" class="dice-out">O resultado aparecerá aqui.</div>
     <div class="divider"></div><h3>Materiais privados</h3>${privados.length?privados.map(h=>`<details class="list-item"><summary><b>${esc(h.titulo)}</b> · ${esc(h.tipo)}</summary><p style="white-space:pre-wrap">${esc(h.conteudo)}</p></details>`).join(''):`<p class="hint">Nenhum handout privado. Crie materiais na aba Mesa virtual.</p>`}</div></div>`;
 }
-function gmRollDice(){const q=clamp(parseInt(($('#gmDiceQty')||{}).value,10)||1,1,30),f=parseInt(($('#gmDiceFaces')||{}).value,10)||20,b=parseInt(($('#gmDiceBonus')||{}).value,10)||0;const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*f));const total=rs.reduce((a,v)=>a+v,0)+b;const out=$('#gmDiceOut');if(out)out.innerHTML=`<div class="dice-total">${total}</div><div>${q}d${f}${b?sign(b):''}</div><div class="mono">[${rs.join(', ')}]</div>`;}
+function gmRollDice(){const q=clamp(parseInt(($('#gmDiceQty')||{}).value,10)||1,1,30),f=parseInt(($('#gmDiceFaces')||{}).value,10)||20,b=parseInt(($('#gmDiceBonus')||{}).value,10)||0;const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*f));const total=rs.reduce((a,v)=>a+v,0)+b;const out=$('#gmDiceOut');if(out)out.innerHTML=`<div class="dice-total">${total}</div><div>${q}d${f}${b?sign(b):''}</div><div class="mono">[${rs.join(', ')}]</div>`;const k=getCamp(CUR.camp);if(k)recordCampRoll(k.id,{expression:q+'d'+f+(b?sign(b):''),result:total,dice:rs,details:'Rolagem rápida do mestre'});}
 
 function campPaneInfo(k) {
   const elenco = DB.chars.filter(function (c) { return c.campId === k.id; });
@@ -2256,6 +2262,40 @@ function campPaneRegras(k) {
     <div class="field" style="margin-top:10px"><label>Observações de regras (variações da casa, limites, etc.)</label>
       <textarea rows="4" data-cfr-obs="1" placeholder="Ex.: ajustes da nossa mesa...">${esc(k.regras.obs || '')}</textarea></div>
   </div>`;
+}
+
+function campRollNick(){
+  const u=KMS_CURRENT_USER;
+  if(!u)return 'Jogador';
+  if(typeof u==='string')return u;
+  return u.user_metadata?.display_name || u.user_metadata?.username || u.email?.split('@')[0] || 'Jogador';
+}
+async function recordCampRoll(campId,roll){
+  const k=getCamp(campId);if(!k)return;
+  const entry={id:uid(),player_nick:campRollNick(),expression:String(roll.expression||'Rolagem'),result:Number(roll.result)||0,dice:Array.isArray(roll.dice)?roll.dice:[],details:String(roll.details||''),created_at:new Date().toISOString()};
+  if(!Array.isArray(k.historicoDados))k.historicoDados=[];
+  k.historicoDados.push(entry);k.historicoDados=k.historicoDados.slice(-200);touchCamp(k);
+  if(KMS_CURRENT_USER&&typeof KMS_CURRENT_USER==='object'&&KMS_CURRENT_USER.id&&k.remoteId){
+    const {error}=await kmsCloud.from('campaign_dice_rolls').insert({campaign_id:k.remoteId,user_id:KMS_CURRENT_USER.id,player_nick:entry.player_nick,dice_expression:entry.expression,result:entry.result,dice_values:entry.dice,details:entry.details});
+    if(error)console.warn('Histórico de dados:',error.message);
+  }
+  const box=$('#campDiceHistory');
+  if(box&&CUR.camp===campId)refreshCampDiceHistory(campId);
+}
+function renderCampDiceRows(rows){
+  if(!rows.length)return '<div class="empty">Nenhuma rolagem registrada nesta campanha ainda.</div>';
+  return '<div class="note-list">'+rows.map(r=>'<div class="list-item"><div class="li-body"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(r.player_nick||'Jogador')+'</b><span class="tag red">'+esc(String(r.result))+'</span></div><div class="li-sub">'+esc(r.dice_expression||'')+' · ['+(Array.isArray(r.dice_values)?r.dice_values:[]).map(v=>esc(String(v))).join(', ')+']</div>'+(r.details?'<div class="hint">'+esc(r.details)+'</div>':'')+'<div class="li-sub">'+esc(new Date(r.created_at||Date.now()).toLocaleString('pt-BR'))+'</div></div></div>').join('')+'</div>';
+}
+async function refreshCampDiceHistory(campId){
+  const box=$('#campDiceHistory'),k=getCamp(campId);if(!box||!k)return;
+  box.innerHTML=renderCampDiceRows((k.historicoDados||[]).slice().reverse());
+  if(!KMS_CURRENT_USER||typeof KMS_CURRENT_USER!=='object'||!KMS_CURRENT_USER.id||!k.remoteId)return;
+  const {data,error}=await kmsCloud.from('campaign_dice_rolls').select('id,player_nick,dice_expression,result,dice_values,details,created_at').eq('campaign_id',k.remoteId).order('created_at',{ascending:false}).limit(100);
+  if(error){console.warn('Não foi possível atualizar o histórico compartilhado:',error.message);return;}
+  if($('#campDiceHistory')&&CUR.camp===campId)$('#campDiceHistory').innerHTML=renderCampDiceRows(data||[]);
+}
+function campPaneDiceHistory(k){
+  return '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Histórico de dados</h2><p class="hint">Rolagens desta campanha, com o nick de quem rolou e o resultado. Compartilhado com os participantes conectados.</p></div><button class="btn sm" onclick="refreshCampDiceHistory(\''+k.id+'\')">↻ Atualizar</button></div><div class="divider"></div><div id="campDiceHistory">'+renderCampDiceRows((k.historicoDados||[]).slice().reverse())+'</div></div>';
 }
 
 function campPaneNotas(k) {
