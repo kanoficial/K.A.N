@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tuzimalves13-cmd.github.io/K.A.N/sitemap.xml
