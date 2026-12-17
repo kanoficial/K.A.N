@@ -3242,7 +3242,7 @@ function boardRenderFog(){
  const master=boardIsMaster();
  canvas.style.display=b.fog?'block':'none';
  canvas.style.pointerEvents='none';
- canvas.style.opacity=master?'0.14':'0.88';
+ canvas.style.opacity=master?'0.28':'0.88';
  const w=Math.max(1,Number(b.largura)||1100),h=Math.max(1,Number(b.altura)||720);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;canvas.dataset.mask='__unset__';canvas.dataset.baseFog='';}
  const ctx=canvas.getContext('2d'),src=b.fogMask||'';
@@ -3260,7 +3260,8 @@ function boardToggleFog(){
  const b=boardData();if(!b)return;
  b.fog=!b.fog;
  boardSave();
- boardRenderFog();
+ boardRender();
+ if($('#boardLayersPanel')&&!$('#boardLayersPanel').hidden)boardRenderLayers();
  toast(b.fog?'Névoa ativada.':'Névoa desativada.');
 }
 function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.id===id);if(!t)return;const s=prompt('Condição ou estado visual do token (ex.: Ferido, Caído). Vazio remove:',t.statusLabel||'');if(s===null)return;const pv=prompt('PV atual (vazio remove a barra de vida):',t.pvMax>0?String(t.pv):'');if(pv===null)return;if(pv.trim()===''){delete t.pv;delete t.pvMax;}else{const max=prompt('PV máximo:',String(t.pvMax||Math.max(1,Number(pv)||1)));if(max===null)return;const m=Number(max),v=Number(pv);if(!Number.isFinite(m)||m<=0||!Number.isFinite(v))return toast('Valores de PV inválidos.',true);t.pvMax=m;t.pv=Math.max(0,Math.min(m,v));}t.statusLabel=s.trim().slice(0,28);if(!t.statusLabel)delete t.statusLabel;boardSave();boardRender();}
@@ -3610,23 +3611,9 @@ $('#boardStage')?.addEventListener('pointercancel',boardDrawEnd);
 /* Zoom da mesa: captura global para funcionar mesmo quando a mesa é reaberta ou recriada. */
 let BOARD_WHEEL_ZOOM_READY=false;
 function boardInstallWheelZoom(){
-  if(BOARD_WHEEL_ZOOM_READY)return;
+  /* O zoom é instalado uma única vez em #boardStage por boardInstallCamera.
+     Evita dois listeners processarem a mesma rolagem. */
   BOARD_WHEEL_ZOOM_READY=true;
-  document.addEventListener('wheel',e=>{
-    const stage=e.target&&e.target.closest?e.target.closest('#boardStage'):null;
-    if(!stage||!$('#boardOverlay')?.classList.contains('on'))return;
-    if(e.target.closest('button,input,textarea,select,.board-extra-panel,.board-players'))return;
-    const b=boardData();if(!b)return;
-    e.preventDefault();
-    const r=stage.getBoundingClientRect();
-    const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;
-    const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
-    const raw=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*stage.clientHeight:e.deltaY;
-    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-raw*.002)));
-    b.panX=(Number(b.panX)||0)+cx-(cx-(Number(b.panX)||0))*next/old;
-    b.panY=(Number(b.panY)||0)+cy-(cy-(Number(b.panY)||0))*next/old;
-    b.zoom=next;boardCameraTransform();boardSave();
-  },{capture:true,passive:false});
 }
 boardInstallWheelZoom();
 
@@ -4278,7 +4265,7 @@ function boardLayerState(b=boardData()){
 function boardRenderLayers(){
   const p=$('#boardLayersPanel'),b=boardData();if(!p||p.hidden||!b)return;
   const a=boardLayerState(b),items=[['map','Mapa'],['tokens','Tokens'],['objects','Objetos'],['draw','Desenhos'],['grid','Grade'],['fog','Névoa']];
-  p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▦ Camadas da mesa</h3><button class="btn sm" onclick="boardTogglePanel(\'layers\')">Fechar</button></div><p class="hint">Oculte ou mostre cada parte da cena sem apagar seu conteúdo.</p><div class="row" style="gap:8px;flex-wrap:wrap">'+items.map(([id,label])=>'<button class="btn sm '+(a[id]?'primary':'')+'" type="button" onclick="boardSetLayer(\''+id+'\')">'+(a[id]?'◉ ':'○ ')+label+'</button>').join('')+'</div>';
+  p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▦ Camadas da mesa</h3><button class="btn sm" onclick="boardTogglePanel(\'layers\')">Fechar</button></div><p class="hint">Oculte ou mostre cada parte da cena sem apagar seu conteúdo.</p><div class="row" style="gap:8px;flex-wrap:wrap">'+items.map(([id,label])=>'<button class="btn sm '+(a[id]?'primary':'')+'" type="button" onclick="boardSetLayer(\''+id+'\')">'+(a[id]?'◉ ':'○ ')+label+'</button>').join('')+'</div>'+(boardIsMaster()?'<div class="divider"></div><p class="hint">Controle do mestre: a névoa precisa estar ligada para cobrir o mapa.</p><button class="btn sm '+(b.fog?'primary':'')+'" type="button" onclick="boardToggleFog()">🌫 '+(b.fog?'Desativar névoa':'Ativar névoa')+'</button>':'');
 }
 function boardSetLayer(name){
   const b=boardData();if(!b||!['map','tokens','objects','draw','grid','fog'].includes(name))return;
@@ -4343,9 +4330,13 @@ function boardExtensionStore(){
 function boardAddExtension(){
   const list=boardExtensionStore();if(!list)return;
   const name=prompt('Nome do módulo:','Novo módulo');if(name===null||!name.trim())return;
-  const description=prompt('O que este módulo deve organizar ou acrescentar à mesa?','');if(description===null)return;
-  list.push({id:uid(),name:name.trim().slice(0,50),description:description.trim().slice(0,400),enabled:true,createdAt:Date.now()});
-  boardSave();boardRenderExtensions();toast('Módulo criado.');
+  const description=prompt('Descrição do módulo:','');if(description===null)return;
+  const choice=prompt('Escolha a função do módulo:\n1 = Anotações da sessão\n2 = Contador (ex.: pistas ou turnos)\n3 = Lista de tarefas','1');
+  if(choice===null)return;
+  const type=({'1':'notes','2':'counter','3':'checklist'})[choice.trim()];
+  if(!type)return toast('Escolha 1, 2 ou 3.',true);
+  list.push({id:uid(),name:name.trim().slice(0,50),description:description.trim().slice(0,400),type,enabled:true,content:'',count:0,items:[],createdAt:Date.now()});
+  boardSave();boardRenderExtensions();toast('Módulo funcional criado.');
 }
 function boardToggleExtension(id){
   const list=boardExtensionStore(),m=list&&list.find(x=>String(x.id)===String(id));if(!m)return;
@@ -4356,10 +4347,46 @@ function boardDeleteExtension(id){
   const i=list.findIndex(x=>String(x.id)===String(id));if(i<0||!confirm('Excluir este módulo?'))return;
   list.splice(i,1);boardSave();boardRenderExtensions();
 }
+function boardExtensionFind(id){const list=boardExtensionStore();return list&&list.find(x=>String(x.id)===String(id));}
+function boardSaveExtensionNote(id){
+  const m=boardExtensionFind(id),field=$('#boardExtNote_'+CSS.escape(String(id)));if(!m||!field)return;
+  m.content=field.value.slice(0,5000);boardSave();toast('Anotações salvas.');
+}
+function boardAdjustExtensionCounter(id,delta){
+  const m=boardExtensionFind(id);if(!m)return;
+  m.count=Math.max(0,Math.min(999999,(Number(m.count)||0)+delta));boardSave();boardRenderExtensions();
+}
+function boardResetExtensionCounter(id){
+  const m=boardExtensionFind(id);if(!m)return;
+  m.count=0;boardSave();boardRenderExtensions();
+}
+function boardAddExtensionItem(id){
+  const m=boardExtensionFind(id),field=$('#boardExtItem_'+CSS.escape(String(id)));if(!m||!field)return;
+  const value=field.value.trim().slice(0,160);if(!value)return;
+  if(!Array.isArray(m.items))m.items=[];
+  m.items.push({id:uid(),text:value,done:false});field.value='';boardSave();boardRenderExtensions();
+}
+function boardToggleExtensionItem(id,itemId){
+  const m=boardExtensionFind(id),item=m&&Array.isArray(m.items)&&m.items.find(x=>String(x.id)===String(itemId));if(!item)return;
+  item.done=!item.done;boardSave();boardRenderExtensions();
+}
+function boardDeleteExtensionItem(id,itemId){
+  const m=boardExtensionFind(id);if(!m||!Array.isArray(m.items))return;
+  m.items=m.items.filter(x=>String(x.id)!==String(itemId));boardSave();boardRenderExtensions();
+}
 function boardRenderExtensions(){
   const p=$('#boardExtensionsPanel');if(!p||p.hidden)return;
   const list=boardExtensionStore()||[];
-  p.innerHTML='<div class="row" style="justify-content:space-between"><div><h3>＋ Extensões da mesa</h3><p class="hint">Crie módulos próprios para organizar regras, controles e informações extras da sessão.</p></div><button class="btn sm" onclick="boardTogglePanel(\'extensions\')">Fechar</button></div><button class="btn sm primary" style="margin:10px 0" onclick="boardAddExtension()">＋ Criar módulo</button><div class="divider"></div>'+(list.length?list.map(m=>'<div class="board-library-item"><div class="row" style="justify-content:space-between"><b>'+esc(m.name)+'</b><span class="tag">'+(m.enabled?'Ativo':'Desativado')+'</span></div><p>'+esc(m.description||'Sem descrição.')+'</p><div class="row" style="gap:7px"><button class="btn sm" onclick="boardToggleExtension(\''+esc(m.id)+'\')">'+(m.enabled?'Desativar':'Ativar')+'</button><button class="btn sm danger" onclick="boardDeleteExtension(\''+esc(m.id)+'\')">Excluir</button></div></div>').join(''):'<p class="hint">Nenhum módulo criado ainda.</p>');
+  const renderModule=m=>{
+    const type=m.type||'notes';
+    let body='';
+    if(type==='counter')body='<div class="row" style="align-items:center;gap:8px"><button class="btn sm" onclick="boardAdjustExtensionCounter(\''+esc(m.id)+'\',-1)">−</button><strong style="font-size:22px;min-width:48px;text-align:center">'+(Number(m.count)||0)+'</strong><button class="btn sm primary" onclick="boardAdjustExtensionCounter(\''+esc(m.id)+'\',1)">＋</button><button class="btn sm" onclick="boardResetExtensionCounter(\''+esc(m.id)+'\')">Zerar</button></div>';
+    else if(type==='checklist')body='<div class="row" style="gap:6px"><input id="boardExtItem_'+esc(m.id)+'" class="input" maxlength="160" placeholder="Nova tarefa"><button class="btn sm primary" onclick="boardAddExtensionItem(\''+esc(m.id)+'\')">Adicionar</button></div><div>'+(Array.isArray(m.items)?m.items.map(it=>'<div class="row" style="justify-content:space-between;gap:8px"><label><input type="checkbox" '+(it.done?'checked':'')+' onchange="boardToggleExtensionItem(\''+esc(m.id)+'\',\''+esc(it.id)+'\')"> '+esc(it.text)+'</label><button class="btn sm danger" onclick="boardDeleteExtensionItem(\''+esc(m.id)+'\',\''+esc(it.id)+'\')">×</button></div>').join(''):'')+'</div>';
+    else body='<textarea id="boardExtNote_'+esc(m.id)+'" class="input" rows="4" maxlength="5000" placeholder="Escreva anotações para este módulo...">'+esc(m.content||'')+'</textarea><button class="btn sm primary" style="margin-top:6px" onclick="boardSaveExtensionNote(\''+esc(m.id)+'\')">Salvar anotações</button>';
+    return '<div class="board-library-item"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(m.name)+'</b><span class="tag">Ativo · '+(type==='counter'?'Contador':type==='checklist'?'Lista':'Anotações')+'</span></div><p>'+esc(m.description||'Sem descrição.')+'</p>'+body+'<div class="row" style="gap:7px;margin-top:8px"><button class="btn sm" onclick="boardToggleExtension(\''+esc(m.id)+'\')">Desativar</button><button class="btn sm danger" onclick="boardDeleteExtension(\''+esc(m.id)+'\')">Excluir</button></div></div>';
+  };
+  const enabled=list.filter(m=>m.enabled);
+  p.innerHTML='<div class="row" style="justify-content:space-between"><div><h3>＋ Extensões da mesa</h3><p class="hint">Módulos que funcionam dentro da mesa: anotações, contadores e listas.</p></div><button class="btn sm" onclick="boardTogglePanel(\'extensions\')">Fechar</button></div><button class="btn sm primary" style="margin:10px 0" onclick="boardAddExtension()">＋ Criar módulo</button><div class="divider"></div>'+(enabled.length?enabled.map(renderModule).join(''):'<p class="hint">Nenhum módulo ativo. Crie um ou reative um desativado.</p>')+(list.some(m=>!m.enabled)?'<div class="divider"></div><h4>Desativados</h4>'+list.filter(m=>!m.enabled).map(m=>'<div class="row" style="justify-content:space-between"><span>'+esc(m.name)+'</span><button class="btn sm" onclick="boardToggleExtension(\''+esc(m.id)+'\')">Reativar</button></div>').join(''):'');
 }
 /* Câmera: a área de trabalho pode ser percorrida livremente, com zoom no ponto do cursor. */
 function boardCameraTransform(){
@@ -4384,11 +4411,16 @@ function boardInstallCamera(){
   stage.dataset.cameraReady='yes';
   stage.addEventListener('wheel',e=>{
     if(!$('#boardOverlay')?.classList.contains('on'))return;
-    e.preventDefault();const b=boardData();if(!b)return;
+    if(e.target.closest('button,input,textarea,select,.board-extra-panel,.board-players,[contenteditable="true"]'))return;
+    const b=boardData();if(!b)return;
+    e.preventDefault();
     const r=stage.getBoundingClientRect(),cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;
-    const old=Math.max(.15,Number(b.zoom)||1),next=Math.max(.15,Math.min(4.5,old*Math.exp(-e.deltaY*.0015)));
-    b.panX=(Number(b.panX)||0)+(cx-(cx-(Number(b.panX)||0))*next/old);
-    b.panY=(Number(b.panY)||0)+(cy-(cy-(Number(b.panY)||0))*next/old);
+    const raw=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*stage.clientHeight:e.deltaY;
+    const old=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
+    const next=Math.max(.15,Math.min(4.5,old*Math.exp(-raw*.002)));
+    const px=Number(b.panX)||0,py=Number(b.panY)||0;
+    b.panX=px+cx-(cx-px)*next/old;
+    b.panY=py+cy-(cy-py)*next/old;
     b.zoom=next;boardCameraTransform();boardSave();
   },{passive:false});
   stage.addEventListener('pointerdown',e=>{
