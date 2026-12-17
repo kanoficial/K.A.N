@@ -427,7 +427,7 @@ footer b{color:var(--txt2)}
 .board-world.no-grid{background-image:none}.board-map{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
 .board-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff24 1px,transparent 1px),linear-gradient(90deg,#ffffff24 1px,transparent 1px);background-size:var(--board-grid-size,50px) var(--board-grid-size,50px)}
 .board-grid.hex{background-image:linear-gradient(30deg,#ffffff24 1px,transparent 1px),linear-gradient(150deg,#ffffff24 1px,transparent 1px),linear-gradient(90deg,#ffffff24 1px,transparent 1px);background-size:var(--board-grid-size,50px) calc(var(--board-grid-size,50px)*1.732);background-position:0 0,0 0,calc(var(--board-grid-size,50px)*.866) 0}
-.board-text-note{position:absolute;z-index:6;min-width:90px;max-width:300px;padding:7px 11px;border:1px solid #e6c56b;border-radius:7px;background:#211b25ef;color:#ffe9a8;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 14px #0009;cursor:grab;user-select:none;touch-action:none;text-align:center}.board-text-note:active{cursor:grabbing}
+.board-text-note{pointer-events:auto;position:absolute;z-index:6;min-width:90px;max-width:300px;padding:7px 11px;border:1px solid #e6c56b;border-radius:7px;background:#211b25ef;color:#ffe9a8;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 14px #0009;cursor:grab;user-select:none;touch-action:none;text-align:center}.board-text-note:active{cursor:grabbing}
 .board-token{position:absolute;width:54px;height:54px;border-radius:50%;border:2px solid #f3d7da;background:#a61f35;color:white;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;box-shadow:0 4px 15px #000b;cursor:grab;user-select:none;touch-action:none;transform:translate3d(-50%,-50%,0);z-index:5;will-change:transform;backface-visibility:hidden;contain:layout}
 .board-token.remote-smooth{transition:transform 65ms cubic-bezier(.2,.75,.25,1)}.board-object.remote-smooth{transition:left 60ms cubic-bezier(.2,.75,.25,1),top 60ms cubic-bezier(.2,.75,.25,1)}.board-token:active{cursor:grabbing}.board-token.non-circular{border-radius:9px}.board-token.non-circular>img{border-radius:6px!important}.board-token-toolbar{position:absolute;z-index:100;display:flex;align-items:center;gap:5px;transform:translateX(-50%);pointer-events:auto;white-space:nowrap;filter:drop-shadow(0 3px 8px #000b)}.board-token-toolbar button{width:29px;height:29px;padding:0;border:1px solid #fff;border-radius:7px;background:#211b25;color:#fff;font-size:18px;line-height:25px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px #000d}.board-token-toolbar button[data-token-remove]{background:#b51f38;border:2px solid #fff;color:#fff;font-size:20px}.board-token small{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;background:#100e12dd;padding:3px 7px;border-radius:5px;font-weight:600}
 .board-draw{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}.board-draw path{fill:none;stroke:#ff5368;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -3168,43 +3168,39 @@ function boardObjectSelected(input){const f=input.files&&input.files[0];if(!f)re
 function boardWireObjects(){
   const stage=$('#boardWorld');if(!stage)return;
   stage.querySelectorAll('.board-object').forEach(el=>{
+    const getObject=()=>boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);
+    const moveTo=(clientX,clientY)=>{
+      const rect=stage.getBoundingClientRect(),o=getObject();if(!o||!rect.width||!rect.height)return;
+      o.x=Math.max(0,Math.min(100,(clientX-rect.left)/rect.width*100));
+      o.y=Math.max(0,Math.min(100,(clientY-rect.top)/rect.height*100));
+      el.style.left=o.x+'%';el.style.top=o.y+'%';
+      boardBroadcastLive('object',o.id,o.x,o.y);
+    };
     el.onpointerdown=e=>{
-      if(BOARD.drawing||BOARD.ruler)return;
-      e.preventDefault();el.classList.remove('remote-smooth');BOARD.draggingObject={id:el.dataset.object,pointerId:e.pointerId};
+      if(BOARD.drawing||BOARD.ruler||e.button!==0)return;
+      e.preventDefault();e.stopPropagation();el.classList.remove('remote-smooth');
+      BOARD.draggingObject={id:el.dataset.object,pointerId:e.pointerId,el};
       try{el.setPointerCapture(e.pointerId);}catch(_){}
     };
     el.onpointermove=e=>{
       if(!BOARD.draggingObject||BOARD.draggingObject.id!==el.dataset.object||BOARD.draggingObject.pointerId!==e.pointerId)return;
-      BOARD.pendingObjectDrag={id:el.dataset.object,clientX:e.clientX,clientY:e.clientY,el};
-      if(!BOARD.dragFrame)BOARD.dragFrame=requestAnimationFrame(()=>{
-        BOARD.dragFrame=0;const p=BOARD.pendingObjectDrag;BOARD.pendingObjectDrag=null;
-        if(!p||!BOARD.draggingObject||BOARD.draggingObject.id!==p.id)return;
-        const r=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===p.id);if(!o)return;
-        o.x=Math.max(0,Math.min(100,(p.clientX-r.left)/r.width*100));
-        o.y=Math.max(0,Math.min(100,(p.clientY-r.top)/r.height*100));
-        p.el.style.left=o.x+'%';p.el.style.top=o.y+'%';boardBroadcastLive('object',o.id,o.x,o.y);
-      });
+      moveTo(e.clientX,e.clientY);
     };
-    const stop= e=>{
+    const stop=e=>{
       if(!BOARD.draggingObject||BOARD.draggingObject.id!==el.dataset.object||BOARD.draggingObject.pointerId!==e.pointerId)return;
-      if(BOARD.dragFrame){cancelAnimationFrame(BOARD.dragFrame);BOARD.dragFrame=0;}
-      const p=BOARD.pendingObjectDrag;BOARD.pendingObjectDrag=null;
-      if(p&&p.id===el.dataset.object){
-        const r=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===p.id);
-        if(o){o.x=Math.max(0,Math.min(100,(p.clientX-r.left)/r.width*100));o.y=Math.max(0,Math.min(100,(p.clientY-r.top)/r.height*100));el.style.left=o.x+'%';el.style.top=o.y+'%';}
-      }
+      if(e.type==='pointerup')moveTo(e.clientX,e.clientY);
       BOARD.draggingObject=null;boardSave();
     };
     el.onpointerup=stop;el.onpointercancel=stop;el.onlostpointercapture=stop;
     el.ondblclick=()=>{
-      const o=boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);if(!o)return;
+      const o=getObject();if(!o)return;
       if(o.tipo==='texto'){const value=prompt('Editar anotação:',o.texto||'');if(value===null)return;if(!value.trim()){toast('O texto não pode ficar vazio.',true);return;}o.texto=value.trim().slice(0,500);boardSave();boardRender();return;}
       const w=prompt('Largura da imagem em pixels:',String(o.largura||150));if(w===null)return;
       const h=prompt('Altura da imagem em pixels:',String(o.altura||110));if(h===null)return;
       const rot=prompt('Rotação em graus:',String(o.rotacao||0));if(rot===null)return;
       o.largura=Math.max(30,Math.min(800,Number(w)||150));o.altura=Math.max(30,Math.min(800,Number(h)||110));o.rotacao=Number(rot)||0;boardSave();boardRender();
     };
-    el.oncontextmenu=e=>{e.preventDefault();const k=boardCamp();if(k&&confirm('Remover esta imagem?')){k.mesa2d.objetos=k.mesa2d.objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};
+    el.oncontextmenu=e=>{e.preventDefault();const k=boardCamp();if(k&&confirm(el.classList.contains('board-text-note')?'Remover esta anotação?':'Remover esta imagem?')){k.mesa2d.objetos=k.mesa2d.objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};
   });
 }
 function boardClearObjects(){const k=boardCamp();if(!k)return;if(!confirm('Remover todas as imagens adicionadas ao mapa?'))return;k.mesa2d.objetos=[];boardSave();boardRender();}
