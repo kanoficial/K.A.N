@@ -3360,7 +3360,6 @@ function boardRenderPlayers(){
     const meta=KMS_CURRENT_USER.user_metadata||{};
     players.set(String(KMS_CURRENT_USER.id),{user_id:String(KMS_CURRENT_USER.id),display_name:String(meta.display_name||meta.username||(KMS_CURRENT_USER.email||'Jogador').split('@')[0]).slice(0,32)});
   }
-  const ordered=Array.from(players.values()).sort((a,b)=>String(a.display_name||a.username||'Jogador').localeCompare(String(b.display_name||b.username||'Jogador'),'pt-BR'));
   const masterId=String(boardCamp()?.ownerId||'');
   count.textContent=String(ordered.length);
   list.innerHTML=ordered.length?ordered.map(p=>'<div class="board-player"><span class="board-player-dot"></span><span class="board-player-name">'+esc(p.display_name||p.username||'Jogador')+(String(p.user_id)===masterId?' <span class="board-master-mark" title="Mestre da campanha">M</span>':'')+(String(p.user_id)===String(KMS_CURRENT_USER?.id||'')?' (você)':'')+'</span></div>').join(''):'<div class="board-players-empty">Ninguém conectado ainda.</div>';
