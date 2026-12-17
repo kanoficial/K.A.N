@@ -654,6 +654,7 @@ footer b{color:var(--txt2)}
     <button class="btn sm" type="button" onclick="boardSetGridMeters()">Metros por quadrado</button>
     <button class="btn sm" id="boardDrawBtn" type="button" onclick="boardToggleDraw()">Desenhar</button>
     <button class="btn sm" type="button" onclick="boardClearDraw()">Apagar desenhos</button>
+    <button class="btn sm" id="boardFogBtn" type="button" onclick="boardToggleFog()" style="display:none">Névoa: desligada</button>
     <button class="btn sm" type="button" onclick="boardExportPDF()">Exportar mapa PDF</button>
     <div class="board-dice-wrap">
       <button class="btn sm" id="boardDiceBtn" type="button" onclick="boardToggleDiceMenu()">🎲 Dados ▾</button>
@@ -3229,34 +3230,32 @@ function boardData(k=boardCamp()){if(!k)return null;if(BOARD.activeSceneId){cons
 let BOARD_FOG_MODE='reveal',BOARD_FOG_POINTER=null;
 function boardIsMaster(){const k=boardCamp();return !!(k&&k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);}
 function boardTogglePanel(name){['combat','chat','library'].forEach(n=>{const el=$('#board'+n.charAt(0).toUpperCase()+n.slice(1)+'Panel');if(el)el.hidden=n!==name?!0:!el.hidden;});if(name==='combat')boardRenderCombat();if(name==='chat')boardRenderChat();if(name==='library')boardRenderLibrary();if(name==='chat'){const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}}
-function boardSetFogMode(mode){
- if(!boardIsMaster()){toast('Somente o mestre pode editar a névoa.',true);return;}
- const b=boardData();if(!b)return;if(!b.fog){b.fog=true;b.fogMask='';}
- BOARD_FOG_MODE=mode==='hide'?'hide':'reveal';BOARD.fogEdit=true;boardRenderFog();
- const btn=$('#boardFogEditBtn');if(btn){btn.textContent=BOARD_FOG_MODE==='reveal'?'Revelar áreas (ativo)':'Esconder áreas (ativo)';btn.classList.add('primary');}
- let finish=$('#boardFogFinishBtn');if(!finish){finish=document.createElement('button');finish.id='boardFogFinishBtn';finish.className='btn sm primary';finish.type='button';finish.textContent='Finalizar névoa';finish.onclick=boardFinishFogEdit;$('#boardFogEditBtn').after(finish);}
- boardSetStatus('Pinte o mapa para '+(BOARD_FOG_MODE==='reveal'?'revelar':'esconder')+' áreas.');
-}
-function boardFinishFogEdit(){BOARD.fogEdit=false;BOARD_FOG_POINTER=null;const c=$('#boardFogCanvas');if(c)c.style.pointerEvents='none';const btn=$('#boardFogEditBtn');if(btn){btn.textContent='Editar névoa';btn.classList.remove('primary');}const f=$('#boardFogFinishBtn');if(f)f.remove();boardSave();boardRenderFog();boardSetStatus('Névoa salva e sincronizada.');}
 function boardRenderFog(){
  const b=boardData(),canvas=$('#boardFogCanvas');if(!b||!canvas)return;
- canvas.style.display=b.fog?'block':'none';canvas.style.pointerEvents=BOARD.fogEdit?'auto':'none';
+ const master=boardIsMaster();
+ canvas.style.display=b.fog?'block':'none';
+ canvas.style.pointerEvents='none';
+ canvas.style.opacity=master?'0.14':'0.88';
  const w=Math.max(1,Number(b.largura)||1100),h=Math.max(1,Number(b.altura)||720);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;canvas.dataset.mask='__unset__';canvas.dataset.baseFog='';}
  const ctx=canvas.getContext('2d'),src=b.fogMask||'';
- if(canvas.dataset.mask!==src||(b.fog&&!src&&canvas.dataset.baseFog!=='yes')){ctx.clearRect(0,0,w,h);if(src){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);canvas.dataset.mask=src;canvas.dataset.baseFog='yes';};img.src=src;}else if(b.fog){ctx.fillStyle='rgba(0,0,0,.9)';ctx.fillRect(0,0,w,h);canvas.dataset.mask='';canvas.dataset.baseFog='yes';}else{canvas.dataset.mask='';canvas.dataset.baseFog='';}}
- const btn=$('#boardFogBtn');if(btn){btn.textContent='Névoa: '+(b.fog?'ligada':'desligada');btn.classList.toggle('primary',!!b.fog);}
- const edit=$('#boardFogEditBtn');if(edit)edit.style.display=boardIsMaster()?'':'none';
- if(!canvas.dataset.wired){
-  canvas.dataset.wired='1';
-  canvas.addEventListener('pointerdown',e=>{if(!BOARD.fogEdit||!boardIsMaster())return;e.preventDefault();e.stopPropagation();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;BOARD_FOG_POINTER={id:e.pointerId,x:x,y:y};try{canvas.setPointerCapture(e.pointerId);}catch(_){}const c=canvas.getContext('2d');c.save();c.globalCompositeOperation=BOARD_FOG_MODE==='reveal'?'destination-out':'source-over';c.fillStyle='#000';c.beginPath();c.arc(x,y,38,0,Math.PI*2);c.fill();c.restore();});
-  canvas.addEventListener('pointermove',e=>{if(!BOARD_FOG_POINTER||BOARD_FOG_POINTER.id!==e.pointerId)return;e.preventDefault();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height,c=canvas.getContext('2d');c.save();c.globalCompositeOperation=BOARD_FOG_MODE==='reveal'?'destination-out':'source-over';c.strokeStyle='#000';c.fillStyle='#000';c.lineWidth=76;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(BOARD_FOG_POINTER.x,BOARD_FOG_POINTER.y);c.lineTo(x,y);c.stroke();c.beginPath();c.arc(x,y,38,0,Math.PI*2);c.fill();c.restore();BOARD_FOG_POINTER.x=x;BOARD_FOG_POINTER.y=y;});
-  const end=e=>{if(!BOARD_FOG_POINTER||BOARD_FOG_POINTER.id!==e.pointerId)return;BOARD_FOG_POINTER=null;const b=boardData();if(b){b.fogMask=canvas.toDataURL('image/png');boardSave();}};
-  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+ if(canvas.dataset.mask!==src||(b.fog&&!src&&canvas.dataset.baseFog!=='yes')){
+  ctx.clearRect(0,0,w,h);
+  if(src){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);canvas.dataset.mask=src;canvas.dataset.baseFog='yes';};img.src=src;}
+  else if(b.fog){ctx.fillStyle='rgba(0,0,0,1)';ctx.fillRect(0,0,w,h);canvas.dataset.mask='';canvas.dataset.baseFog='yes';}
+  else{canvas.dataset.mask='';canvas.dataset.baseFog='';}
  }
+ const btn=$('#boardFogBtn');
+ if(btn){btn.style.display=master?'':'none';btn.disabled=!master;btn.textContent='Névoa: '+(b.fog?'ligada':'desligada');btn.classList.toggle('primary',!!b.fog);btn.title='Somente o mestre pode ativar ou desativar a névoa';}
 }
-function boardToggleFog(){if(!boardIsMaster()){toast('Somente o mestre pode alterar a névoa.',true);return;}const b=boardData();if(!b)return;b.fog=!b.fog;if(!b.fog){BOARD.fogEdit=false;const f=$('#boardFogFinishBtn');if(f)f.remove();}boardSave();boardRenderFog();}
-function boardResetFog(mode){if(!boardIsMaster()){toast('Somente o mestre pode alterar a névoa.',true);return;}const b=boardData(),c=$('#boardFogCanvas');if(!b||!c)return;b.fog=true;const ctx=c.getContext('2d');if(mode==='clear'){b.fog=false;b.fogMask='';BOARD.fogEdit=false;ctx.clearRect(0,0,c.width,c.height);toast('Névoa removida.');}else{BOARD.fogEdit=false;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.9)';ctx.fillRect(0,0,c.width,c.height);b.fogMask=c.toDataURL('image/png');toast('Mapa totalmente escondido.');}const finish=$('#boardFogFinishBtn');if(finish)finish.remove();boardSave();boardRenderFog();}
+function boardToggleFog(){
+ if(!boardIsMaster()){toast('Somente o mestre pode alterar a névoa.',true);return;}
+ const b=boardData();if(!b)return;
+ b.fog=!b.fog;
+ boardSave();
+ boardRenderFog();
+ toast(b.fog?'Névoa ativada.':'Névoa desativada.');
+}
 function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.id===id);if(!t)return;const s=prompt('Condição ou estado visual do token (ex.: Ferido, Caído). Vazio remove:',t.statusLabel||'');if(s===null)return;const pv=prompt('PV atual (vazio remove a barra de vida):',t.pvMax>0?String(t.pv):'');if(pv===null)return;if(pv.trim()===''){delete t.pv;delete t.pvMax;}else{const max=prompt('PV máximo:',String(t.pvMax||Math.max(1,Number(pv)||1)));if(max===null)return;const m=Number(max),v=Number(pv);if(!Number.isFinite(m)||m<=0||!Number.isFinite(v))return toast('Valores de PV inválidos.',true);t.pvMax=m;t.pv=Math.max(0,Math.min(m,v));}t.statusLabel=s.trim().slice(0,28);if(!t.statusLabel)delete t.statusLabel;boardSave();boardRender();}
 function boardCombat(){const b=boardData();if(!b)return null;b.combat=Object.assign({round:1,turn:0,entries:[]},b.combat||{});if(!Array.isArray(b.combat.entries))b.combat.entries=[];return b.combat;}
 function boardRenderCombat(){const p=$('#boardCombatPanel');if(!p||p.hidden)return;const k=boardCamp(),c=boardCombat();if(!k||!c)return;const linked=DB.chars.filter(x=>x.campId===k.id);p.innerHTML='<div class="row" style="justify-content:space-between"><h3>⚔ Combate e iniciativa</h3><button class="btn sm" onclick="boardTogglePanel(&#39;combat&#39;)">Fechar</button></div><span class="tag">Rodada '+(Number(c.round)||1)+'</span> <span class="tag">Participantes: '+c.entries.length+'</span><div class="field"><label>Agente</label><select id="boardCombatAgent"><option value="">Escolha um agente</option>'+linked.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div><button class="btn sm" onclick="boardCombatAddAgent()">＋ Agente</button><button class="btn sm" onclick="boardCombatAddNPC()">＋ NPC/inimigo</button><button class="btn sm primary" onclick="boardCombatRollAll()">Rolar iniciativa</button><button class="btn sm primary" onclick="boardCombatNext()">Próximo turno</button><button class="btn sm" onclick="boardCombatReset()">Limpar combate</button><div class="divider"></div>'+(c.entries.length?c.entries.map((e,i)=>'<div class="board-combat-row '+(i===Number(c.turn)?'active':'')+'"><b>'+esc(e.name)+'</b> · Iniciativa '+(Number(e.init)||0)+'<br><small>'+esc(e.kind||'Participante')+(e.hp!==null&&e.hp!==undefined?' · PV '+e.hp+'/'+(e.maxHp||e.hp):'')+'</small><br><button class="btn sm" onclick="boardCombatEdit('+i+')">Editar PV</button><button class="btn sm danger" onclick="boardCombatRemove('+i+')">Remover</button></div>').join(''):'<p class="hint">Adicione participantes para organizar o combate.</p>');}
@@ -3487,7 +3486,7 @@ document.addEventListener('contextmenu',e=>{const el=e.target.closest?.('.board-
 }
 
 function boardToggleDraw(){BOARD.drawing=!BOARD.drawing;boardRender();}
-function boardToggleFog(){const k=boardCamp();if(!k)return;boardData(k).fog=!boardData(k).fog;boardSave();boardRender();toast(boardData(k).fog?'Névoa ativada para a mesa.':'Névoa desativada.');}
+
 function boardToggleDiceMenu(){const m=$('#boardDiceMenu');if(m)m.hidden=!m.hidden;}
 async function boardRollDie(faces){
   const k=boardCamp();if(!k)return;
