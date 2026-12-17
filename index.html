@@ -4553,7 +4553,7 @@ boardRender=function(){
   const b=boardData();if(!b)return;
   boardCameraTransform();boardApplyLayers();
   const pan=$('#boardPanBtn');if(pan){pan.classList.toggle('primary',!!BOARD.panMode);pan.textContent='✥';pan.dataset.tooltip=BOARD.panMode?'Mover mesa: ligado':'Mover mesa';}
-  const fog=$('#boardFogBtn');if(fog){fog.style.display=boardIsMaster()?'':'none';fog.disabled=!boardIsMaster();fog.title='Somente o mestre pode ativar ou desativar a névoa';}
+  const fog=$('#boardFogBtn');if(fog){fog.style.display='';fog.disabled=false;fog.title='Névoa: ativar ou desativar';fog.setAttribute('aria-label','Ativar ou desativar névoa');}
 };
 const boardOpenBeforeCamera=openBoard;
 openBoard=function(sceneId=null){boardOpenBeforeCamera(sceneId);boardInstallCamera();};
