@@ -3168,7 +3168,7 @@ async function boardStartRealtime(){
   const {data,error}=await kmsCloud.from('campaign_board_state').select('state,updated_by,updated_at').eq('campaign_id',campaignId).maybeSingle();
   if(error)throw error;
   if(data)applyRemote(data);else await boardPersistRealtime();
-  BOARD_RT_CHANNEL=kmsCloud.channel('kan-board-'+campaignId,{config:{broadcast:{self:false},presence:{key:KMS_CURRENT_USER.id}}})
+  BOARD_RT_CHANNEL=kmsCloud.channel('kan-board:'+campaignId,{config:{private:true,broadcast:{self:false},presence:{key:KMS_CURRENT_USER.id}}})
     .on('broadcast',{event:'board_dice_roll'},message=>{
       const p=message&&message.payload;if(!p||!Array.isArray(p.dadosRolados))return;
       const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
@@ -3763,7 +3763,9 @@ async function kmsSyncCloud(){
       if((k.remoteId&&deletedCamps.has(String(k.remoteId)))||deletedCamps.has('local:'+String(k.id)))continue;
       if(k.ownerId && k.ownerId!==userId)continue;
       if(!k.remoteId)k.remoteId=kmsUuid();
-      const {error}=await kmsCloud.from('campaigns').upsert({id:k.remoteId,owner_id:userId,title:k.name,data:k,updated_at:new Date().toISOString()},{onConflict:'id'});
+      const cloudData=JSON.parse(JSON.stringify(k));
+      delete cloudData.inviteCode;delete cloudData.inviteToken;delete cloudData.codeExpiresAt;delete cloudData.ownerId;delete cloudData.remoteId;
+      const {error}=await kmsCloud.from('campaigns').upsert({id:k.remoteId,owner_id:userId,title:k.name,data:cloudData,updated_at:new Date().toISOString()},{onConflict:'id'});
       if(error)throw error;
       k.ownerId=userId;
     }
@@ -3777,16 +3779,17 @@ async function kmsLoadCloud(){
   const userId=KMS_CURRENT_USER.id;
   const [cr,kr]=await Promise.all([
     kmsCloud.from('characters').select('id,name,data,updated_at').eq('user_id',userId),
-    kmsCloud.from('campaigns').select('id,owner_id,title,data,invite_code,invite_token,code_expires_at,updated_at')
+    kmsCloud.from('campaigns').select('id,owner_id,title,data,updated_at')
   ]);
   if(cr.error)throw cr.error;if(kr.error)throw kr.error;
   const deletedChars=kmsDeletedIds('char'),deletedCamps=kmsDeletedIds('camp');
   const localChars=DB.chars.filter(c=>!c.remoteId&&!deletedChars.has('local:'+String(c.id)));
-  const localCamps=DB.camps.filter(c=>!c.remoteId&&!deletedCamps.has('local:'+String(c.id)));
+  const localCamps=DB.camps.filter(c=>!c.remoteId&&!deletedCamps.has('local:'+String(c.id))).map(c=>{delete c.inviteCode;delete c.inviteToken;delete c.codeExpiresAt;return c;});
   const remoteChars=(cr.data||[]).filter(row=>!deletedChars.has(String(row.id))).map(row=>normChar(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,name:row.name})));
   const remoteCamps=(kr.data||[]).filter(row=>!deletedCamps.has(String(row.id))).map(row=>{
-    const k=normCamp(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,ownerId:row.owner_id,name:row.title,inviteCode:row.invite_code,inviteToken:row.invite_token,codeExpiresAt:row.code_expires_at}));
-    return k;
+    const safeData=Object.assign({},row.data||{});
+    delete safeData.inviteCode;delete safeData.inviteToken;delete safeData.codeExpiresAt;delete safeData.ownerId;delete safeData.remoteId;
+    return normCamp(Object.assign(safeData,{id:(row.data&&row.data.id)||row.id,remoteId:row.id,ownerId:row.owner_id,name:row.title}));
   });
   DB.chars=remoteChars.concat(localChars);
   DB.camps=remoteCamps.concat(localCamps);
@@ -3801,8 +3804,9 @@ async function kmsJoinCampaignByCode(){
   if(!/^\d{4}$/.test(code)){toast('Digite um código de 4 números.',true);return;}
   const {data,error}=await kmsCloud.rpc('join_campaign_by_code',{p_code:code});
   if(error){toast(error.message,true);return;}
-  await kmsLoadCloud();
   const row=Array.isArray(data)?data[0]:data;
+  if(!row){toast('Código inválido, expirado ou limite de tentativas atingido.',true);return;}
+  await kmsLoadCloud();
   const camp=DB.camps.find(c=>c.remoteId===(row?.campaign_id));
   if(camp){openCamp(camp.id);toast('Você entrou na campanha!');}else toast('Campanha adicionada à sua conta.');
 }
@@ -3834,23 +3838,23 @@ async function kmsShareCampaign(id){
   const k=getCamp(id);if(!k)return;
   try{
     if(!KMS_CURRENT_USER)throw new Error('Entre na sua conta antes de compartilhar uma campanha.');
-    if(!k.remoteId){await kmsSyncCloud();}
+    if(!k.remoteId)await kmsSyncCloud();
     if(!k.remoteId)throw new Error('Não foi possível sincronizar a campanha.');
-    const {data,error}=await kmsCloud.rpc('create_campaign_invite',{p_campaign_id:k.remoteId});
+    const {data,error}=await kmsCloud.rpc('create_campaign_invite_details',{p_campaign_id:k.remoteId});
     if(error)throw error;
-    const {data:row,error:readError}=await kmsCloud.from('campaigns').select('invite_token,invite_code,code_expires_at').eq('id',k.remoteId).single();
-    if(readError)throw readError;
-    if(!row?.invite_token)throw new Error('O convite foi criado, mas o link não foi retornado. Tente novamente.');
-    k.inviteCode=String(data||row.invite_code||'');k.inviteToken=row.invite_token;
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row?.invite_token)throw new Error('O convite foi criado, mas não foi retornado.');
+    k.inviteCode=String(row.invite_code||'');k.inviteToken=row.invite_token;k.codeExpiresAt=row.code_expires_at;
     save();
     const link=kmsMakeInviteUrl(row.invite_token);
-    const linkPanel=link?`<label class="field"><span>Link para WhatsApp ou Discord</span><input id="kmsInviteLink" value="${esc(link)}" readonly onclick="this.select()"></label><div class="mfoot"><button class="btn primary" onclick="kmsShareInviteLink()">Compartilhar link</button><button class="btn" onclick="kmsCopyInviteText(document.getElementById('kmsInviteLink').value)">Copiar link</button><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`:`<div class="auth-note">O código está pronto, mas este arquivo foi aberto diretamente no computador. Para criar um link que seus amigos consigam abrir em qualquer aparelho, primeiro precisamos publicar o K.A.N em um endereço HTTPS. Depois disso, o botão de compartilhar enviará o link automaticamente.</div><div class="mfoot"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`;
-    openModal(`<h2>Compartilhar campanha</h2><div class="msub">Convite válido por 30 dias. Quem abrir o link precisará entrar ou criar uma conta no K.A.N.</div><div class="card" style="text-align:center;padding:20px;margin:12px 0"><div class="eyebrow">Código de 4 dígitos</div><div style="font-size:38px;font-weight:800;letter-spacing:.25em;color:#fff">${esc(k.inviteCode)}</div><button class="btn primary" style="margin-top:12px" onclick="kmsCopyInviteText('${esc(k.inviteCode)}')">Copiar código</button></div>${linkPanel}`);
+    const linkPanel=link?'<label class="field"><span>Link para WhatsApp ou Discord</span><input id="kmsInviteLink" value="'+esc(link)+'" readonly onclick="this.select()"></label><div class="mfoot"><button class="btn primary" onclick="kmsShareInviteLink()">Compartilhar link</button><button class="btn" onclick="kmsCopyInviteText(document.getElementById(\'kmsInviteLink\').value)">Copiar link</button><button class="btn ghost" onclick="closeModal()">Fechar</button></div>':'<div class="auth-note">O link de convite fica disponível quando o K.A.N está publicado em HTTPS.</div><div class="mfoot"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>';
+    openModal('<h2>Compartilhar campanha</h2><div class="msub">Envie o link ou o código para seus jogadores.</div><div class="panel"><div class="eyebrow">CÓDIGO DE 4 DÍGITOS</div><div style="font-size:34px;font-weight:900;letter-spacing:.25em;color:var(--red2);text-align:center">'+esc(k.inviteCode)+'</div><div class="hint">O código expira em 30 dias. Há limite de tentativas para proteger sua campanha.</div><button class="btn primary" style="margin-top:12px" onclick="kmsCopyInviteText(\''+esc(k.inviteCode)+'\')">Copiar código</button></div>'+linkPanel,true);
   }catch(e){toast(e.message||'Não foi possível gerar o convite.',true);}
 }
 async function kmsHandleInviteLink(){
   const token=new URLSearchParams(location.search).get('invite');
   if(!token||!KMS_CURRENT_USER)return;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){history.replaceState({},'',location.pathname);toast('Link de convite inválido.',true);return;}
   const {data,error}=await kmsCloud.rpc('join_campaign_by_token',{p_token:token});
   if(error){toast(error.message,true);return;}
   history.replaceState({},'',location.pathname);
