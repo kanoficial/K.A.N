@@ -3169,26 +3169,32 @@ function boardWireObjects(){
   const stage=$('#boardWorld');if(!stage)return;
   stage.querySelectorAll('.board-object').forEach(el=>{
     const getObject=()=>boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);
-    const moveTo=(clientX,clientY)=>{
+    const moveTo=(clientX,clientY,drag)=>{
       const rect=stage.getBoundingClientRect(),o=getObject();if(!o||!rect.width||!rect.height)return;
-      o.x=Math.max(0,Math.min(100,(clientX-rect.left)/rect.width*100));
-      o.y=Math.max(0,Math.min(100,(clientY-rect.top)/rect.height*100));
+      o.x=Math.max(0,Math.min(100,(clientX-rect.left)/rect.width*100-(drag.offsetX||0)));
+      o.y=Math.max(0,Math.min(100,(clientY-rect.top)/rect.height*100-(drag.offsetY||0)));
       el.style.left=o.x+'%';el.style.top=o.y+'%';
       boardBroadcastLive('object',o.id,o.x,o.y);
     };
+    el.style.touchAction='none';el.style.userSelect='none';el.style.webkitUserSelect='none';
     el.onpointerdown=e=>{
       if(BOARD.drawing||BOARD.ruler||e.button!==0)return;
+      const o=getObject(),rect=stage.getBoundingClientRect();if(!o||!rect.width||!rect.height)return;
       e.preventDefault();e.stopPropagation();el.classList.remove('remote-smooth');
-      BOARD.draggingObject={id:el.dataset.object,pointerId:e.pointerId,el};
+      const pointerX=(e.clientX-rect.left)/rect.width*100,pointerY=(e.clientY-rect.top)/rect.height*100;
+      const drag={id:el.dataset.object,pointerId:e.pointerId,el,offsetX:pointerX-Number(o.x||0),offsetY:pointerY-Number(o.y||0)};
+      BOARD.draggingObject=drag;
       try{el.setPointerCapture(e.pointerId);}catch(_){}
     };
     el.onpointermove=e=>{
-      if(!BOARD.draggingObject||BOARD.draggingObject.id!==el.dataset.object||BOARD.draggingObject.pointerId!==e.pointerId)return;
-      moveTo(e.clientX,e.clientY);
+      const drag=BOARD.draggingObject;
+      if(!drag||drag.id!==el.dataset.object||drag.pointerId!==e.pointerId)return;
+      e.preventDefault();moveTo(e.clientX,e.clientY,drag);
     };
     const stop=e=>{
-      if(!BOARD.draggingObject||BOARD.draggingObject.id!==el.dataset.object||BOARD.draggingObject.pointerId!==e.pointerId)return;
-      if(e.type==='pointerup')moveTo(e.clientX,e.clientY);
+      const drag=BOARD.draggingObject;
+      if(!drag||drag.id!==el.dataset.object||drag.pointerId!==e.pointerId)return;
+      if(e.type==='pointerup')moveTo(e.clientX,e.clientY,drag);
       BOARD.draggingObject=null;boardSave();
     };
     el.onpointerup=stop;el.onpointercancel=stop;el.onlostpointercapture=stop;
