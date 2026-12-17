@@ -3132,7 +3132,47 @@ function boardRectTokenSelected(input){const f=input.files&&input.files[0];if(!f
 function boardTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);return;}const nome=prompt('Nome do token:','Personagem');if(nome===null)return;const k=boardCamp();if(!k)return;k.mesa2d.tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:data,cor:'#a61f35',x:50,y:50});boardSave();boardRender();input.value='';});}
 function boardAddImageObject(){$('#boardObjectFile').click();}
 function boardObjectSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem.',true);return;}const nome=prompt('Nome da imagem:','Imagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;k.mesa2d.objetos=k.mesa2d.objetos||[];k.mesa2d.objetos.push({id:uid(),nome:nome||'Imagem',imagem:data,x:50,y:50,largura:150,altura:110,rotacao:0});boardSave();boardRender();input.value='';});}
-function boardWireObjects(){const stage=$('#boardWorld');if(!stage)return;stage.querySelectorAll('.board-object').forEach(el=>{el.onpointerdown=e=>{if(BOARD.drawing||BOARD.ruler)return;e.preventDefault();BOARD.draggingObject=el.dataset.object;el.setPointerCapture(e.pointerId);};el.onpointermove=e=>{if(!BOARD.draggingObject||BOARD.draggingObject!==el.dataset.object)return;const r=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);if(!o)return;o.x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));o.y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));el.style.left=o.x+'%';el.style.top=o.y+'%';boardBroadcastLive('object',o.id,o.x,o.y);};el.onpointerup=()=>{if(BOARD.draggingObject){BOARD.draggingObject=null;boardSave();}};el.ondblclick=()=>{const o=boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);if(!o)return;const w=prompt('Largura da imagem em pixels:',String(o.largura||150));if(w===null)return;const h=prompt('Altura da imagem em pixels:',String(o.altura||110));if(h===null)return;const rot=prompt('Rotação em graus:',String(o.rotacao||0));if(rot===null)return;o.largura=Math.max(30,Math.min(800,Number(w)||150));o.altura=Math.max(30,Math.min(800,Number(h)||110));o.rotacao=Number(rot)||0;boardSave();boardRender();};el.oncontextmenu=e=>{e.preventDefault();const k=boardCamp();if(k&&confirm('Remover esta imagem?')){k.mesa2d.objetos=k.mesa2d.objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};});}
+function boardWireObjects(){
+  const stage=$('#boardWorld');if(!stage)return;
+  stage.querySelectorAll('.board-object').forEach(el=>{
+    el.onpointerdown=e=>{
+      if(BOARD.drawing||BOARD.ruler)return;
+      e.preventDefault();BOARD.draggingObject={id:el.dataset.object,pointerId:e.pointerId};
+      try{el.setPointerCapture(e.pointerId);}catch(_){}
+    };
+    el.onpointermove=e=>{
+      if(!BOARD.draggingObject||BOARD.draggingObject.id!==el.dataset.object||BOARD.draggingObject.pointerId!==e.pointerId)return;
+      BOARD.pendingObjectDrag={id:el.dataset.object,clientX:e.clientX,clientY:e.clientY,el};
+      if(!BOARD.dragFrame)BOARD.dragFrame=requestAnimationFrame(()=>{
+        BOARD.dragFrame=0;const p=BOARD.pendingObjectDrag;BOARD.pendingObjectDrag=null;
+        if(!p||!BOARD.draggingObject||BOARD.draggingObject.id!==p.id)return;
+        const r=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===p.id);if(!o)return;
+        o.x=Math.max(0,Math.min(100,(p.clientX-r.left)/r.width*100));
+        o.y=Math.max(0,Math.min(100,(p.clientY-r.top)/r.height*100));
+        p.el.style.left=o.x+'%';p.el.style.top=o.y+'%';boardBroadcastLive('object',o.id,o.x,o.y);
+      });
+    };
+    const stop= e=>{
+      if(!BOARD.draggingObject||BOARD.draggingObject.id!==el.dataset.object||BOARD.draggingObject.pointerId!==e.pointerId)return;
+      if(BOARD.dragFrame){cancelAnimationFrame(BOARD.dragFrame);BOARD.dragFrame=0;}
+      const p=BOARD.pendingObjectDrag;BOARD.pendingObjectDrag=null;
+      if(p&&p.id===el.dataset.object){
+        const r=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===p.id);
+        if(o){o.x=Math.max(0,Math.min(100,(p.clientX-r.left)/r.width*100));o.y=Math.max(0,Math.min(100,(p.clientY-r.top)/r.height*100));el.style.left=o.x+'%';el.style.top=o.y+'%';}
+      }
+      BOARD.draggingObject=null;boardSave();
+    };
+    el.onpointerup=stop;el.onpointercancel=stop;el.onlostpointercapture=stop;
+    el.ondblclick=()=>{
+      const o=boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);if(!o)return;
+      const w=prompt('Largura da imagem em pixels:',String(o.largura||150));if(w===null)return;
+      const h=prompt('Altura da imagem em pixels:',String(o.altura||110));if(h===null)return;
+      const rot=prompt('Rotação em graus:',String(o.rotacao||0));if(rot===null)return;
+      o.largura=Math.max(30,Math.min(800,Number(w)||150));o.altura=Math.max(30,Math.min(800,Number(h)||110));o.rotacao=Number(rot)||0;boardSave();boardRender();
+    };
+    el.oncontextmenu=e=>{e.preventDefault();const k=boardCamp();if(k&&confirm('Remover esta imagem?')){k.mesa2d.objetos=k.mesa2d.objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};
+  });
+}
 function boardClearObjects(){const k=boardCamp();if(!k)return;if(!confirm('Remover todas as imagens adicionadas ao mapa?'))return;k.mesa2d.objetos=[];boardSave();boardRender();}
 function boardToggleRuler(){BOARD.ruler=!BOARD.ruler;BOARD.rulerStart=null;boardRender();toast(BOARD.ruler?'Régua ativada: clique no início e depois no fim.':'Régua desativada.');}
 function boardToggleGrid(){const k=boardCamp();if(!k)return;k.mesa2d.grid=!k.mesa2d.grid;boardSave();boardRender();}
@@ -3219,7 +3259,7 @@ function boardBroadcastLive(entity,id,x,y){
   }
   clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),260);
 }
-$('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.board-token')){BOARD.selectedToken=null;$('#boardTokens')?.querySelectorAll('.board-token').forEach(token=>token.classList.remove('selected'));}if(BOARD.drawing){boardDrawStart(e);return;}if(BOARD.ruler){const b=boardCamp()?.mesa2d||{},world=$('#boardWorld'),r=world.getBoundingClientRect(),w=Number(b.largura)||1100,h=Number(b.altura)||720;if(!r.width||!r.height)return;const x=Math.max(0,Math.min(w,(e.clientX-r.left)/r.width*w)),y=Math.max(0,Math.min(h,(e.clientY-r.top)/r.height*h));if(!BOARD.rulerStart){BOARD.rulerStart={x,y};BOARD.rulerMeasurement=null;boardRender();}else{const dx=x-BOARD.rulerStart.x,dy=y-BOARD.rulerStart.y,dist=Math.hypot(dx,dy),cell=Number(b.gridSize)||50,meters=(dist/cell)*(Number(b.metersPerCell)||1.5);BOARD.rulerMeasurement={x1:BOARD.rulerStart.x,y1:BOARD.rulerStart.y,x2:x,y2:y,label:meters.toLocaleString('pt-BR',{maximumFractionDigits:2})+' m'};BOARD.rulerStart=null;boardRender();toast('Distância: '+BOARD.rulerMeasurement.label);}return;}});
+$('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.board-token')){BOARD.selectedToken=null;$('#boardTokens')?.querySelectorAll('.board-token').forEach(token=>token.classList.remove('selected'));boardRenderTokenControls(boardCamp()?.mesa2d);}if(BOARD.drawing){boardDrawStart(e);return;}if(BOARD.ruler){const b=boardCamp()?.mesa2d||{},world=$('#boardWorld'),r=world.getBoundingClientRect(),w=Number(b.largura)||1100,h=Number(b.altura)||720;if(!r.width||!r.height)return;const x=Math.max(0,Math.min(w,(e.clientX-r.left)/r.width*w)),y=Math.max(0,Math.min(h,(e.clientY-r.top)/r.height*h));if(!BOARD.rulerStart){BOARD.rulerStart={x,y};BOARD.rulerMeasurement=null;boardRender();}else{const dx=x-BOARD.rulerStart.x,dy=y-BOARD.rulerStart.y,dist=Math.hypot(dx,dy),cell=Number(b.gridSize)||50,meters=(dist/cell)*(Number(b.metersPerCell)||1.5);BOARD.rulerMeasurement={x1:BOARD.rulerStart.x,y1:BOARD.rulerStart.y,x2:x,y2:y,label:meters.toLocaleString('pt-BR',{maximumFractionDigits:2})+' m'};BOARD.rulerStart=null;boardRender();toast('Distância: '+BOARD.rulerMeasurement.label);}return;}});
 $('#boardStage')?.addEventListener('pointermove',boardDrawMove);
 $('#boardStage')?.addEventListener('pointerup',boardDrawEnd);
 $('#boardStage')?.addEventListener('pointercancel',boardDrawEnd);
