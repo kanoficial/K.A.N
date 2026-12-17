@@ -473,7 +473,7 @@ footer b{color:var(--txt2)}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px;border-radius:10px;background:#09080b;margin-bottom:18px}
 .auth-tabs button{padding:9px;border-radius:8px;color:var(--txt2)}.auth-tabs button.active{background:#351019;color:#fff}
 .auth-field{display:block;margin:12px 0 5px;color:var(--txt2);font-size:13px}.auth-input{width:100%;padding:12px 13px;border:1px solid var(--line2);border-radius:9px;background:#09080b;color:var(--txt)}
-.auth-submit{width:100%;margin-top:18px;padding:12px;border-radius:9px;background:var(--red);color:#fff;font-weight:700}.auth-submit:disabled{opacity:.45;cursor:not-allowed}
+.auth-submit{width:100%;margin-top:18px;padding:12px;border-radius:9px;background:var(--red);color:#fff;font-weight:700}.auth-submit:disabled{opacity:.45;cursor:not-allowed}.auth-link[hidden]{display:none!important}
 .auth-error{min-height:20px;margin-top:10px;color:#ff8290;font-size:13px;text-align:center}.auth-note{margin-top:16px;padding:10px;border:1px solid #55421f;border-radius:9px;background:#211a0d;color:#d7bd83;font-size:11px;line-height:1.45}
 #accountBadge{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:12px;margin-left:auto}#accountBadge button{padding:6px 9px;border:1px solid var(--line2);border-radius:7px;color:var(--txt)}#accountAvatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--line2);background:var(--panel2)}
 .profile-avatar-preview{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid var(--line2);background:var(--panel2);display:block;margin:0 auto 12px}.profile-upload{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.profile-upload input{max-width:100%;font-size:12px}.profile-help{font-size:11px;color:var(--txt3);text-align:center;margin-top:7px}
@@ -523,6 +523,7 @@ footer b{color:var(--txt2)}
       <label class="auth-field" for="kmsEmail">E-mail</label><input class="auth-input" id="kmsEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" oninput="kmsUpdateSubmitState()">
       <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Pelo menos 6 caracteres" oninput="kmsUpdateSubmitState()">
       <button class="auth-submit" id="authSubmit" type="submit" disabled>Entrar</button>
+      <button class="btn ghost sm auth-link" id="authForgot" type="button" style="width:100%;margin-top:9px" onclick="kmsSendPasswordReset()">Esqueci minha senha</button>
     </form>
     <div class="auth-error" id="authError" aria-live="polite"></div>
     <div class="auth-note"><b>Conta online:</b> use seu e-mail para criar a conta. Personagens e campanhas serão sincronizados com a nuvem quando o K.A.N estiver aberto com internet. Não compartilhe sua senha.</div>
@@ -559,6 +560,7 @@ footer b{color:var(--txt2)}
 
   <footer>
     <b>K.A.N</b> · Registro de Agentes<br>
+    <a href="./privacy.html">Privacidade</a> · <a href="./terms.html">Termos de uso</a><br>
     Projeto de fã, independente e não oficial. Sem vínculo com os criadores ou titulares de Ordem Paranormal.<br>
     Não substitui o livro de regras: confira valores e fórmulas com a sua mesa.<br>
     Dados sincronizados na nuvem quando conectado à internet — faça backups em <b>Dados</b>.
@@ -3588,6 +3590,14 @@ function kmsUpdateSubmitState(){
   const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
   submit.disabled=!(emailOk&&pass.value.length>=6);
 }
+async function kmsSendPasswordReset(){
+  const email=kmsEmail(),error=$('#authError');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent='Digite seu e-mail primeiro.';return;}
+  error.textContent='Enviando link de recuperação…';
+  const {error:resetError}=await kmsCloud.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(resetError){error.textContent=resetError.message||'Não foi possível enviar o e-mail.';return;}
+  error.textContent='Se esse e-mail estiver cadastrado, você receberá um link de recuperação.';
+}
 function kmsSetAuthMode(mode){
   KMS_AUTH_MODE=mode==='register'?'register':'login';
   $('#authLoginTab')?.classList.toggle('active',KMS_AUTH_MODE==='login');
@@ -3595,6 +3605,7 @@ function kmsSetAuthMode(mode){
   $('#authSubmit').textContent=KMS_AUTH_MODE==='login'?'Entrar':'Criar minha conta';
   $('#kmsPassword').autocomplete=KMS_AUTH_MODE==='login'?'current-password':'new-password';
   $('#kmsUsername').required=false;
+  const forgot=$('#authForgot');if(forgot)forgot.hidden=KMS_AUTH_MODE!=='login';
   $('#authError').textContent='';
   kmsUpdateSubmitState();
 }
@@ -3684,7 +3695,7 @@ function kmsOpenProfile(){
   '<div class="field" style="margin-top:18px"><label for="profileDisplayName">Nome exibido</label><input id="profileDisplayName" maxlength="32" value="'+esc(name)+'" placeholder="Como você quer aparecer"></div>'+
   '<div class="field" style="margin-top:12px"><label for="profileBio">Sobre mim</label><textarea id="profileBio" maxlength="160" placeholder="Uma pequena descrição (opcional)">'+esc(bio)+'</textarea></div>'+
   '<p class="profile-help" style="text-align:left">Seu e-mail permanece privado e não aparece no perfil.</p>'+
-  '<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" type="button" onclick="kmsRemoveProfilePhoto()">Remover foto</button><button class="btn primary" id="profileSaveBtn" type="button" onclick="kmsSaveProfile()">Salvar perfil</button></div><div id="profileError" class="auth-error" role="status"></div></div>';
+  '<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" type="button" onclick="kmsRemoveProfilePhoto()">Remover foto</button><button class="btn primary" id="profileSaveBtn" type="button" onclick="kmsSaveProfile()">Salvar perfil</button></div><div class="actions" style="justify-content:space-between;margin-top:14px"><button class="btn sm" type="button" onclick="kmsChangePassword()">Alterar senha</button><button class="btn sm danger" type="button" onclick="kmsDeleteAccount()">Excluir minha conta</button></div><div id="profileError" class="auth-error" role="status"></div></div>';
   openModal(html,true);
 }
 function kmsProfileFileChanged(event){
@@ -3726,6 +3737,43 @@ async function kmsSaveProfile(){
   finally{if($('#profileSaveBtn')){button.disabled=false;button.textContent='Salvar perfil';}}
 }
 
+async function kmsChangePassword(){
+  const first=prompt('Digite a nova senha (mínimo de 10 caracteres):');
+  if(first===null)return;
+  if(first.length<10){toast('Use uma senha com pelo menos 10 caracteres.',true);return;}
+  const second=prompt('Digite a nova senha novamente:');
+  if(second===null)return;
+  if(first!==second){toast('As senhas não coincidem.',true);return;}
+  const {error}=await kmsCloud.auth.updateUser({password:first});
+  if(error){toast(error.message||'Não foi possível alterar a senha.',true);return;}
+  toast('Senha alterada com sucesso.');
+}
+async function kmsDeleteAccount(){
+  if(!KMS_CURRENT_USER||typeof KMS_CURRENT_USER==='string'){toast('A exclusão exige uma conta online autenticada.',true);return;}
+  if(!confirm('A exclusão é permanente. Suas fichas, campanhas próprias, perfil e dados na nuvem serão apagados. Exporte um backup antes. Deseja continuar?'))return;
+  if(prompt('Para confirmar, digite APAGAR:')!=='APAGAR')return;
+  try{
+    const {data:{session}}=await kmsCloud.auth.getSession();
+    if(!session?.access_token)throw new Error('Sua sessão expirou. Entre novamente.');
+    const response=await fetch(KMS_SUPABASE_URL+'/functions/v1/delete-account',{
+      method:'POST',
+      headers:{apikey:KMS_SUPABASE_KEY,Authorization:'Bearer '+session.access_token}
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.success)throw new Error(result.error||'Não foi possível excluir a conta.');
+    try{
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(KMS_SESSION_KEY);
+      localStorage.removeItem('kan_deleted_char_ids');
+      localStorage.removeItem('kan_deleted_campaign_ids');
+      const prefix='kan_private_board_notes_v2:'+KMS_CURRENT_USER.id+':';
+      Object.keys(localStorage).filter(k=>k.startsWith(prefix)).forEach(k=>localStorage.removeItem(k));
+    }catch(_){}
+    await kmsCloud.auth.signOut({scope:'local'}).catch(()=>{});
+    alert('Conta excluída com sucesso.');
+    location.reload();
+  }catch(e){toast(e.message||'Falha ao excluir a conta.',true);}
+}
 async function kmsLogout(){
   if(!confirm('Deseja sair da sua conta? Os dados sincronizados continuarão salvos na nuvem.'))return;
   try{save();}catch(_){}
