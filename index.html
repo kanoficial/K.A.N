@@ -3173,6 +3173,7 @@ function boardWireObjects(){
       const drag=BOARD.draggingObject;if(!drag||drag.pointerId!==e.pointerId)return;
       const rect=stage.getBoundingClientRect(),o=boardCamp()?.mesa2d.objetos.find(x=>x.id===drag.id);
       if(!o||!rect.width||!rect.height)return;
+      if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>3)drag.moved=true;
       e.preventDefault();
       o.x=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100-drag.offsetX));
       o.y=Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100-drag.offsetY));
@@ -3189,7 +3190,7 @@ function boardWireObjects(){
           drag.el.style.left=o.x+'%';drag.el.style.top=o.y+'%';
         }
       }
-      BOARD.draggingObject=null;boardSave();
+      if(drag.button===2&&drag.moved)drag.el.dataset.rightDraggedAt=String(Date.now());BOARD.draggingObject=null;boardSave();
     };
     document.addEventListener('pointerup',finishObjectDrag,true);
     document.addEventListener('pointercancel',finishObjectDrag,true);
@@ -3198,11 +3199,13 @@ function boardWireObjects(){
     const getObject=()=>boardCamp()?.mesa2d.objetos.find(x=>x.id===el.dataset.object);
     el.style.pointerEvents='auto';el.style.touchAction='none';el.style.userSelect='none';el.style.webkitUserSelect='none';
     el.onpointerdown=e=>{
-      if(BOARD.drawing||BOARD.ruler||e.button!==0)return;
-      const o=getObject(),rect=stage.getBoundingClientRect();if(!o||!rect.width||!rect.height)return;
+      const o=getObject();if(!o||BOARD.drawing||BOARD.ruler)return;
+      const rightText=e.button===2&&o.tipo==='texto';
+      if(e.button!==0&&!rightText)return;
+      const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
       e.preventDefault();e.stopPropagation();el.classList.remove('remote-smooth');
       const pointerX=(e.clientX-rect.left)/rect.width*100,pointerY=(e.clientY-rect.top)/rect.height*100;
-      BOARD.draggingObject={id:el.dataset.object,pointerId:e.pointerId,el,offsetX:pointerX-Number(o.x||0),offsetY:pointerY-Number(o.y||0)};
+      BOARD.draggingObject={id:el.dataset.object,pointerId:e.pointerId,el,button:e.button,startX:e.clientX,startY:e.clientY,moved:false,offsetX:pointerX-Number(o.x||0),offsetY:pointerY-Number(o.y||0)};
     };
     el.ondblclick=()=>{
       const o=getObject();if(!o)return;
@@ -3212,7 +3215,7 @@ function boardWireObjects(){
       const rot=prompt('Rotação em graus:',String(o.rotacao||0));if(rot===null)return;
       o.largura=Math.max(30,Math.min(800,Number(w)||150));o.altura=Math.max(30,Math.min(800,Number(h)||110));o.rotacao=Number(rot)||0;boardSave();boardRender();
     };
-    el.oncontextmenu=e=>{e.preventDefault();const k=boardCamp();if(k&&confirm(el.classList.contains('board-text-note')?'Remover esta anotação?':'Remover esta imagem?')){k.mesa2d.objetos=k.mesa2d.objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};
+    el.oncontextmenu=e=>{e.preventDefault();if(Date.now()-Number(el.dataset.rightDraggedAt||0)<900){delete el.dataset.rightDraggedAt;return;}const k=boardCamp();if(k&&confirm(el.classList.contains('board-text-note')?'Remover esta anotação?':'Remover esta imagem?')){k.mesa2d.objetos=k.mesa2d.objetos.filter(x=>x.id!==el.dataset.object);boardSave();boardRender();}};
   });
 }
 function boardClearObjects(){const k=boardCamp();if(!k)return;if(!confirm('Remover todas as imagens adicionadas ao mapa?'))return;k.mesa2d.objetos=[];boardSave();boardRender();}
