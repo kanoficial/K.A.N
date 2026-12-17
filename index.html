@@ -3647,6 +3647,23 @@ function kmsSetAuthMode(mode){
   $('#authError').textContent='';
   kmsUpdateSubmitState();
 }
+async function kmsSendPasswordReset(){
+  const email=kmsEmail(), error=$('#authError'), button=$('#authForgot');
+  if(!email){error.textContent='Digite seu e-mail no campo acima antes de solicitar a recuperação.';$('#kmsEmail').focus();return;}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){error.textContent='Digite um endereço de e-mail válido.';return;}
+  error.textContent='';
+  if(button){button.disabled=true;button.textContent='Enviando…';}
+  try{
+    const redirectTo=location.origin+location.pathname;
+    const {error:resetError}=await kmsCloud.auth.resetPasswordForEmail(email,{redirectTo});
+    if(resetError)throw resetError;
+    error.textContent='Se houver uma conta cadastrada com esse e-mail, enviaremos um link de recuperação. Confira também Spam e Promoções.';
+  }catch(e){
+    error.textContent='Não foi possível solicitar a recuperação agora. Tente novamente mais tarde.';
+  }finally{
+    if(button){button.disabled=false;button.textContent='Esqueci minha senha';}
+  }
+}
 async function kmsSubmitAuth(event){
   event.preventDefault();
   const email=kmsEmail(), password=$('#kmsPassword').value, error=$('#authError'), submit=$('#authSubmit');
