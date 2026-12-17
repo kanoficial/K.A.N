@@ -1920,7 +1920,7 @@ function syncCampTabsSlider(){
 function campTabsSlide(value){
   const tabs=$('#v-camp .tabs');if(!tabs)return;
   const max=Math.max(0,tabs.scrollWidth-tabs.clientWidth);
-  tabs.scrollTo({left:max*(Number(value)||0)/1000,behavior:'smooth'});
+  tabs.scrollLeft=max*(Number(value)||0)/1000;
 }
 function campTab(t) { CTAB = t; renderCamp(); }
 
@@ -2297,7 +2297,7 @@ async function recordAgentCampRoll(character,roll){
   if(!character)return;
   let camp=character.campId?getCamp(character.campId):null;
   if(!camp&&KMS_CURRENT_USER?.id&&character.remoteId){
-    const {data,error}=await kmsCloud.from('campaign_members').select('campaign_id').eq('user_id',KMS_CURRENT_USER.id).eq('character_id',character.remoteId).maybeSingle();
+    const {data,error}=await kmsCloud.from('campaign_members').select('campaign_id').eq('user_id',KMS_CURRENT_USER.id).eq('character_id',character.remoteId).limit(1).maybeSingle();
     if(error){console.warn('Não foi possível localizar a campanha do agente:',error.message);toast('Não consegui identificar a campanha deste agente. Confira a aba Agentes da campanha.',true);return;}
     if(data?.campaign_id)camp=DB.camps.find(x=>x.remoteId===data.campaign_id)||null;
   }
