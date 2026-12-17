@@ -231,6 +231,10 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .empty .btn{margin-top:14px}
 
 /* ---------- TABS ---------- */
+.camp-tabs-nav{display:flex;align-items:center;gap:5px;min-width:0}
+.camp-tabs-nav .tabs{flex:1;min-width:0}
+.camp-tabs-arrow{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.07);color:#fff;font-size:28px;line-height:1;cursor:pointer;transition:background .15s,border-color .15s}
+.camp-tabs-arrow:hover{background:rgba(255,255,255,.17);border-color:#fff}
 .tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);margin-bottom:5px;scrollbar-width:thin;scrollbar-color:var(--red2) var(--bg2);padding-bottom:5px;scroll-behavior:smooth;overscroll-behavior-x:contain}
 .tabs::-webkit-scrollbar{display:block;height:8px}
 .tabs::-webkit-scrollbar-track{background:var(--bg2);border-radius:8px}
@@ -1897,19 +1901,33 @@ function renderCamp() {
       <button class="btn sm danger" onclick="delCamp('${k.id}')">Excluir</button>
     </div>
   </div>
-  <div class="tabs" role="tablist">
-    ${CAMP_TABS.map(function (t) {
-      return `<button role="tab" aria-selected="${CTAB === t[0]}" class="${CTAB === t[0] ? 'on' : ''}" onclick="campTab('${t[0]}')">${t[1]}</button>`;
-    }).join('')}
+  <div class="camp-tabs-nav">
+    <button id="campTabsLeft" class="camp-tabs-arrow" type="button" aria-label="Voltar opções da campanha" onclick="campTabsArrow(-1)" style="display:none">‹</button>
+    <div class="tabs" role="tablist">
+      ${CAMP_TABS.map(function (t) {
+        return `<button role="tab" aria-selected="${CTAB === t[0]}" class="${CTAB === t[0] ? 'on' : ''}" onclick="campTab('${t[0]}')">${t[1]}</button>`;
+      }).join('')}
+    </div>
+    <button id="campTabsRight" class="camp-tabs-arrow" type="button" aria-label="Avançar opções da campanha" onclick="campTabsArrow(1)">›</button>
   </div>
   <div class="camp-tabs-slider"><input id="campTabsSlider" type="range" min="0" max="1000" value="0" step="1" aria-label="Deslizar abas da campanha" oninput="campTabsSlide(this.value)"></div>
   <div id="campBody"></div>`;
   const tabStrip=$('#v-camp .tabs');
   if(tabStrip){
-    tabStrip.addEventListener('scroll',syncCampTabsSlider,{passive:true});
-    requestAnimationFrame(syncCampTabsSlider);
+    tabStrip.addEventListener('scroll',function(){syncCampTabsSlider();syncCampTabsArrows();},{passive:true});
+    requestAnimationFrame(function(){syncCampTabsSlider();syncCampTabsArrows();});
   }
   renderCampBody();
+}
+function syncCampTabsArrows(){
+  const tabs=$('#v-camp .tabs'),left=$('#campTabsLeft'),right=$('#campTabsRight');if(!tabs||!left||!right)return;
+  const max=Math.max(0,tabs.scrollWidth-tabs.clientWidth);
+  left.style.display=max>2&&tabs.scrollLeft>2?'flex':'none';
+  right.style.display=max>2&&tabs.scrollLeft<max-2?'flex':'none';
+}
+function campTabsArrow(direction){
+  const tabs=$('#v-camp .tabs');if(!tabs)return;
+  tabs.scrollBy({left:direction*Math.max(180,tabs.clientWidth*.7),behavior:'smooth'});
 }
 function syncCampTabsSlider(){
   const tabs=$('#v-camp .tabs'),slider=$('#campTabsSlider');if(!tabs||!slider)return;
