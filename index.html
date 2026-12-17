@@ -427,7 +427,7 @@ footer b{color:var(--txt2)}
 .board-world.no-grid{background-image:none}.board-map{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
 .board-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff24 1px,transparent 1px),linear-gradient(90deg,#ffffff24 1px,transparent 1px);background-size:var(--board-grid-size,50px) var(--board-grid-size,50px)}
 .board-token{position:absolute;width:54px;height:54px;border-radius:50%;border:2px solid #f3d7da;background:#a61f35;color:white;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;box-shadow:0 4px 15px #000b;cursor:grab;user-select:none;touch-action:none;transform:translate3d(-50%,-50%,0);z-index:5;will-change:transform;backface-visibility:hidden;contain:layout}
-.board-token.remote-smooth{transition:transform 60ms cubic-bezier(.2,.75,.25,1)}.board-object.remote-smooth{transition:left 60ms cubic-bezier(.2,.75,.25,1),top 60ms cubic-bezier(.2,.75,.25,1)}.board-token:active{cursor:grabbing}.board-token.non-circular{border-radius:9px}.board-token.non-circular>img{border-radius:6px!important}.board-token-toolbar{position:absolute;z-index:100;display:flex;align-items:center;gap:5px;transform:translateX(-50%);pointer-events:auto;white-space:nowrap;filter:drop-shadow(0 3px 8px #000b)}.board-token-toolbar button{width:29px;height:29px;padding:0;border:1px solid #fff;border-radius:7px;background:#211b25;color:#fff;font-size:18px;line-height:25px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px #000d}.board-token-toolbar button[data-token-remove]{background:#b51f38;border:2px solid #fff;color:#fff;font-size:20px}.board-token small{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;background:#100e12dd;padding:3px 7px;border-radius:5px;font-weight:600}
+.board-token.remote-smooth{transition:transform 45ms linear}.board-object.remote-smooth{transition:left 60ms cubic-bezier(.2,.75,.25,1),top 60ms cubic-bezier(.2,.75,.25,1)}.board-token:active{cursor:grabbing}.board-token.non-circular{border-radius:9px}.board-token.non-circular>img{border-radius:6px!important}.board-token-toolbar{position:absolute;z-index:100;display:flex;align-items:center;gap:5px;transform:translateX(-50%);pointer-events:auto;white-space:nowrap;filter:drop-shadow(0 3px 8px #000b)}.board-token-toolbar button{width:29px;height:29px;padding:0;border:1px solid #fff;border-radius:7px;background:#211b25;color:#fff;font-size:18px;line-height:25px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px #000d}.board-token-toolbar button[data-token-remove]{background:#b51f38;border:2px solid #fff;color:#fff;font-size:20px}.board-token small{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;background:#100e12dd;padding:3px 7px;border-radius:5px;font-weight:600}
 .board-draw{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}.board-draw path{fill:none;stroke:#ff5368;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .board-object{position:absolute;width:150px;height:110px;object-fit:contain;left:50%;top:50%;transform:translate3d(-50%,-50%,0);cursor:move;touch-action:none;z-index:4;filter:drop-shadow(0 3px 8px #0009);user-select:none;will-change:transform;backface-visibility:hidden}.board-object.selected{outline:2px dashed #ff5368;outline-offset:3px}
 .board-dice-layer{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
@@ -3076,13 +3076,15 @@ async function boardStartRealtime(){
     BOARD_RT_LAST_REMOTE=stamp;
     const remote=row.state;
     const remoteMesa=remote.mesa2d||remote||{};
+    const activeDrag=BOARD.dragging?{id:BOARD.dragging.id,x:(current.mesa2d.tokens||[]).find(t=>t.id===BOARD.dragging.id)?.x,y:(current.mesa2d.tokens||[]).find(t=>t.id===BOARD.dragging.id)?.y}:null;
     const localDice=Array.isArray(current.mesa2d?.dadosRolados)?current.mesa2d.dadosRolados:[];
     const remoteDice=Array.isArray(remoteMesa.dadosRolados)?remoteMesa.dadosRolados:[];
     const mergedDice=new Map();
     remoteDice.concat(localDice).forEach(d=>{if(d&&d.id)mergedDice.set(d.id,d);});
     current.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},remoteMesa,{dadosRolados:Array.from(mergedDice.values()).slice(-100)});
+    if(activeDrag){const dragged=(current.mesa2d.tokens||[]).find(t=>t.id===activeDrag.id);if(dragged){dragged.x=activeDrag.x;dragged.y=activeDrag.y;}}
     try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a mesa recebida localmente:',e);}
-    boardRender();boardSetStatus('Mesa sincronizada em tempo real');
+    if(!BOARD.dragging)boardRender();boardSetStatus('Mesa sincronizada em tempo real');
   };
   const {data,error}=await kmsCloud.from('campaign_board_state').select('state,updated_by,updated_at').eq('campaign_id',campaignId).maybeSingle();
   if(error)throw error;
@@ -3291,7 +3293,7 @@ let BOARD_LAST_LIVE_BROADCAST=0;
 function boardBroadcastLive(entity,id,x,y){
   if(entity&&id){
     const now=performance.now();
-    if(BOARD_RT_CHANNEL&&now-BOARD_LAST_LIVE_BROADCAST>=40){
+    if(BOARD_RT_CHANNEL&&now-BOARD_LAST_LIVE_BROADCAST>=30){
       BOARD_LAST_LIVE_BROADCAST=now;
       BOARD_RT_CHANNEL.send({type:'broadcast',event:'board_position',payload:{entity,id,x:Number(x),y:Number(y),mode:BOARD.mode}})
         .then(status=>{if(status&&status!=='ok')console.warn('Falha ao transmitir posição:',status);})
