@@ -1496,12 +1496,12 @@ function paneIdent(c) {
         <div class="nex-val" id="nexVal">${c.nex}<small>%</small></div>
         <div class="row" style="gap:8px">
           <label class="hint" for="nexNum">Ajuste fino</label>
-          <input class="nex-input" id="nexNum" type="number" min="0" max="99" step="5" data-f="nex" value="${c.nex}" aria-label="NEX em porcentagem">
+          <input class="nex-input" id="nexNum" type="number" min="0" max="99" step="1" data-f="nex" value="${c.nex}" aria-label="NEX em porcentagem">
         </div>
         <div class="spacer"></div>
         <span class="hint">Recalcula os máximos da ficha.</span>
       </div>
-      <input type="range" id="nexRange" min="0" max="99" step="5" value="${c.nex}" data-f="nex"
+      <input type="range" id="nexRange" min="0" max="99" step="1" value="${c.nex}" data-f="nex"
         style="--pct:${(c.nex / 99 * 100).toFixed(1)}%" aria-label="NEX (0 a 99)">
       <div class="nex-marks">${[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99].map(n => `<span>${n}</span>`).join('')}</div>
     </div>
