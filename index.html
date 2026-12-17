@@ -231,11 +231,13 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .empty .btn{margin-top:14px}
 
 /* ---------- TABS ---------- */
-.tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);margin-bottom:18px;scrollbar-width:thin;scrollbar-color:var(--red-dim) var(--bg2);padding-bottom:5px;scroll-behavior:smooth;overscroll-behavior-x:contain}
-.tabs::-webkit-scrollbar{display:block;height:7px}
+.tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);margin-bottom:5px;scrollbar-width:thin;scrollbar-color:var(--red2) var(--bg2);padding-bottom:5px;scroll-behavior:smooth;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:block;height:8px}
 .tabs::-webkit-scrollbar-track{background:var(--bg2);border-radius:8px}
-.tabs::-webkit-scrollbar-thumb{background:var(--red-dim);border-radius:8px}
-.tabs::-webkit-scrollbar-thumb:hover{background:var(--red2)}
+.tabs::-webkit-scrollbar-thumb{background:var(--red2);border-radius:8px}
+.tabs::-webkit-scrollbar-thumb:hover{background:var(--red)}
+.camp-tabs-slider{display:block;width:100%;height:22px;margin:0 0 16px;padding:0 2px;cursor:ew-resize;accent-color:var(--red2)}
+.camp-tabs-slider input{display:block;width:100%;height:18px;margin:0;cursor:ew-resize}
 .tabs button{padding:10px 15px;font-size:13px;font-weight:600;color:var(--txt3);border-bottom:2px solid transparent;white-space:nowrap;transition:.16s}
 .tabs button:hover{color:var(--txt2)}
 .tabs button.on{color:#fff;border-bottom-color:var(--red2)}
@@ -1427,7 +1429,7 @@ function rollSkill(key, attr) {
     </div>`;
   }
   toast(esc(key) + ': ' + total + (crit ? ' — CRÍTICO' : fail ? ' — desastre' : ''), fail);
-  if (c.campId) recordCampRoll(c.campId, { expression: dados.length + 'd20' + sign(bonus), result: total, dice: dados, details: key + ' · escolhido ' + escolhido + ' ' + sign(bonus) });
+  recordAgentCampRoll(c, { expression: dados.length + 'd20' + sign(bonus), result: total, dice: dados, details: key + ' · escolhido ' + escolhido + ' ' + sign(bonus) });
 }
 
 /* ---------- INVENTÁRIO ---------- */
@@ -1497,7 +1499,7 @@ function rollAction(id) {
   const p=PERICIAS.find(x=>x[0]===a.pericia)||['', 'int']; const qtd=Math.max(0,Number((c.attrs||{})[p[1]])||0); const dados=Array.from({length:qtd>0?qtd:2},()=>d20()); const die=qtd>0?Math.max(...dados):Math.min(...dados); const bonus=skillTotal(c,a.pericia,p[1])+(Number(a.bonus)||0); const resultado=die+bonus;
   const out=$('#actionRollOut'); if(out)out.innerHTML=`<div class="roll-box ${die===20?'crit':die===1?'fail':''}"><div class="roll-num">${resultado}</div><div><b>${esc(a.nome||'Ação')}</b><div class="hint">${dados.length}d20 [${dados.join(', ')}] · ${qtd>0?'maior':'menor (atributo 0)'} = ${die} ${sign(bonus)} · ${die===20?'20 natural':die===1?'1 natural':'teste realizado'}</div></div></div>`;
   toast((a.nome||'Ação')+': '+resultado);
-  if(c.campId)recordCampRoll(c.campId,{expression:dados.length+'d20'+sign(bonus),result:resultado,dice:dados,details:(a.nome||'Ação')+' · teste'});
+  recordAgentCampRoll(c,{expression:dados.length+'d20'+sign(bonus),result:resultado,dice:dados,details:(a.nome||'Ação')+' · teste'});
 }
 function rollActionEffect(id) {
   const c=getChar(CUR.char),a=c&&(c.ataques||[]).find(x=>x.id===id); if(!a)return;
@@ -1507,7 +1509,7 @@ function rollActionEffect(id) {
   if(faces<2||faces>1000){toast('Quantidade de faces inválida.',true);return;}
   const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*faces)); const total=rs.reduce((x,y)=>x+y,0)+bonus;
   const out=$('#actionRollOut'); if(out)out.innerHTML=`<div class="roll-box"><div class="roll-num">${total}</div><div><b>${esc(a.nome||'Efeito')}</b><div class="hint">${q}d${faces}${bonus?sign(bonus):''} · [${rs.join(', ')}]</div></div></div>`;
-  if(c.campId)recordCampRoll(c.campId,{expression:q+'d'+faces+(bonus?sign(bonus):''),result:total,dice:rs,details:(a.nome||'Efeito')+' · dados de efeito'});
+  recordAgentCampRoll(c,{expression:q+'d'+faces+(bonus?sign(bonus):''),result:total,dice:rs,details:(a.nome||'Efeito')+' · dados de efeito'});
 }
 
 /* ---------- RITUAIS E HABILIDADES ---------- */
@@ -1900,8 +1902,25 @@ function renderCamp() {
       return `<button role="tab" aria-selected="${CTAB === t[0]}" class="${CTAB === t[0] ? 'on' : ''}" onclick="campTab('${t[0]}')">${t[1]}</button>`;
     }).join('')}
   </div>
+  <div class="camp-tabs-slider"><input id="campTabsSlider" type="range" min="0" max="1000" value="0" step="1" aria-label="Deslizar abas da campanha" oninput="campTabsSlide(this.value)"></div>
   <div id="campBody"></div>`;
+  const tabStrip=$('#v-camp .tabs');
+  if(tabStrip){
+    tabStrip.addEventListener('scroll',syncCampTabsSlider,{passive:true});
+    requestAnimationFrame(syncCampTabsSlider);
+  }
   renderCampBody();
+}
+function syncCampTabsSlider(){
+  const tabs=$('#v-camp .tabs'),slider=$('#campTabsSlider');if(!tabs||!slider)return;
+  const max=Math.max(0,tabs.scrollWidth-tabs.clientWidth);
+  slider.value=max?String(Math.round(tabs.scrollLeft/max*1000)):'0';
+  slider.parentElement.style.display=max>2?'block':'none';
+}
+function campTabsSlide(value){
+  const tabs=$('#v-camp .tabs');if(!tabs)return;
+  const max=Math.max(0,tabs.scrollWidth-tabs.clientWidth);
+  tabs.scrollTo({left:max*(Number(value)||0)/1000,behavior:'smooth'});
 }
 function campTab(t) { CTAB = t; renderCamp(); }
 
@@ -2274,17 +2293,32 @@ function campRollNick(){
   if(typeof u==='string')return u;
   return u.user_metadata?.display_name || u.user_metadata?.username || u.email?.split('@')[0] || 'Jogador';
 }
+async function recordAgentCampRoll(character,roll){
+  if(!character)return;
+  let camp=character.campId?getCamp(character.campId):null;
+  if(!camp&&KMS_CURRENT_USER?.id&&character.remoteId){
+    const {data,error}=await kmsCloud.from('campaign_members').select('campaign_id').eq('user_id',KMS_CURRENT_USER.id).eq('character_id',character.remoteId).maybeSingle();
+    if(error){console.warn('Não foi possível localizar a campanha do agente:',error.message);toast('Não consegui identificar a campanha deste agente. Confira a aba Agentes da campanha.',true);return;}
+    if(data?.campaign_id)camp=DB.camps.find(x=>x.remoteId===data.campaign_id)||null;
+  }
+  if(!camp)return;
+  await recordCampRoll(camp.id,roll);
+}
 async function recordCampRoll(campId,roll){
   const k=getCamp(campId);if(!k)return;
-  const entry={id:uid(),player_nick:campRollNick(),expression:String(roll.expression||'Rolagem'),result:Number(roll.result)||0,dice:Array.isArray(roll.dice)?roll.dice:[],details:String(roll.details||''),created_at:new Date().toISOString(),remoteSaved:false};
+  if(KMS_CURRENT_USER?.id&&!k.remoteId){
+    try{await kmsSyncCloud();}catch(e){console.warn('Falha ao sincronizar campanha antes da rolagem:',e);}
+  }
+  const values=Array.isArray(roll.dice)?roll.dice:[];
+  const entry={id:uid(),player_nick:campRollNick(),dice_expression:String(roll.expression||'Rolagem'),expression:String(roll.expression||'Rolagem'),result:Number(roll.result)||0,dice_values:values,dice:values,details:String(roll.details||''),created_at:new Date().toISOString(),remoteSaved:false};
   if(!Array.isArray(k.historicoDados))k.historicoDados=[];
   k.historicoDados.push(entry);k.historicoDados=k.historicoDados.slice(-200);
   k.updated=Date.now();save();
-  if(KMS_CURRENT_USER&&typeof KMS_CURRENT_USER==='object'&&KMS_CURRENT_USER.id&&k.remoteId){
-    const {error}=await kmsCloud.from('campaign_dice_rolls').insert({campaign_id:k.remoteId,user_id:KMS_CURRENT_USER.id,player_nick:entry.player_nick,dice_expression:entry.expression,result:entry.result,dice_values:entry.dice,details:entry.details});
+  if(KMS_CURRENT_USER?.id&&k.remoteId){
+    const {error}=await kmsCloud.from('campaign_dice_rolls').insert({campaign_id:k.remoteId,user_id:KMS_CURRENT_USER.id,player_nick:entry.player_nick,dice_expression:entry.dice_expression,result:entry.result,dice_values:entry.dice_values,details:entry.details});
     if(error){
       console.error('Histórico de dados:',error.message);
-      toast('A rolagem aconteceu, mas não foi enviada ao histórico compartilhado: '+error.message,true);
+      toast('A rolagem foi feita, mas o histórico online recusou o registro: '+error.message,true);
     }else{
       entry.remoteSaved=true;save();
     }
@@ -2294,7 +2328,7 @@ async function recordCampRoll(campId,roll){
 
 function renderCampDiceRows(rows){
   if(!rows.length)return '<div class="empty">Nenhuma rolagem registrada nesta campanha ainda.</div>';
-  return '<div class="note-list">'+rows.map(r=>'<div class="list-item"><div class="li-body"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(r.player_nick||'Jogador')+'</b><span class="tag red">'+esc(String(r.result))+'</span></div><div class="li-sub">'+esc(r.dice_expression||'')+' · ['+(Array.isArray(r.dice_values)?r.dice_values:[]).map(v=>esc(String(v))).join(', ')+']</div>'+(r.details?'<div class="hint">'+esc(r.details)+'</div>':'')+'<div class="li-sub">'+esc(new Date(r.created_at||Date.now()).toLocaleString('pt-BR'))+'</div></div></div>').join('')+'</div>';
+  return '<div class="note-list">'+rows.map(r=>'<div class="list-item"><div class="li-body"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(r.player_nick||'Jogador')+'</b><span class="tag red">'+esc(String(r.result))+'</span></div><div class="li-sub">'+esc(r.dice_expression||'')+' · ['+(Array.isArray(r.dice_values)?r.dice_values:(Array.isArray(r.dice)?r.dice:[])).map(v=>esc(String(v))).join(', ')+']</div>'+(r.details?'<div class="hint">'+esc(r.details)+'</div>':'')+'<div class="li-sub">'+esc(new Date(r.created_at||Date.now()).toLocaleString('pt-BR'))+'</div></div></div>').join('')+'</div>';
 }
 async function refreshCampDiceHistory(campId){
   const box=$('#campDiceHistory'),k=getCamp(campId);if(!box||!k)return;
