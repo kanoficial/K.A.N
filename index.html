@@ -3064,6 +3064,7 @@ async function boardStartRealtime(){
   if(!k.remoteId){await kmsSyncCloud();if(!k.remoteId)throw new Error('A campanha ainda não foi sincronizada com a nuvem.');}
   if(BOARD_RT_CHANNEL){await kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}
   const campaignId=k.remoteId;
+  BOARD_RT_LAST_REMOTE=0;
   const {error:accessError}=await kmsCloud.rpc('get_campaign_members',{p_campaign_id:campaignId});
   if(accessError)throw new Error('Esta conta não está vinculada à campanha. Peça ao mestre um convite e entre usando esta conta.');
   const applyRemote=row=>{
