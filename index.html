@@ -231,8 +231,11 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .empty .btn{margin-top:14px}
 
 /* ---------- TABS ---------- */
-.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);margin-bottom:18px;scrollbar-width:thin;scrollbar-color:var(--red-dim) var(--bg2);padding-bottom:5px;scroll-behavior:smooth;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:block;height:7px}
+.tabs::-webkit-scrollbar-track{background:var(--bg2);border-radius:8px}
+.tabs::-webkit-scrollbar-thumb{background:var(--red-dim);border-radius:8px}
+.tabs::-webkit-scrollbar-thumb:hover{background:var(--red2)}
 .tabs button{padding:10px 15px;font-size:13px;font-weight:600;color:var(--txt3);border-bottom:2px solid transparent;white-space:nowrap;transition:.16s}
 .tabs button:hover{color:var(--txt2)}
 .tabs button.on{color:#fff;border-bottom-color:var(--red2)}
@@ -1973,6 +1976,7 @@ async function kmsAssignCampaignAgent(){
   if(status)status.textContent='Salvando…';
   const {error}=await kmsCloud.rpc('set_campaign_character',{p_campaign_id:k.remoteId,p_character_id:chosen||null});
   if(error){if(status)status.textContent=error.message||'Não foi possível vincular o agente.';return;}
+  if(character){character.campId=k.id;touchChar(character);save();}
   if(status)status.textContent=chosen?'Agente vinculado à campanha!':'Agente desvinculado da campanha.';
   await kmsRefreshCampaignMembers();
 }
@@ -2272,27 +2276,38 @@ function campRollNick(){
 }
 async function recordCampRoll(campId,roll){
   const k=getCamp(campId);if(!k)return;
-  const entry={id:uid(),player_nick:campRollNick(),expression:String(roll.expression||'Rolagem'),result:Number(roll.result)||0,dice:Array.isArray(roll.dice)?roll.dice:[],details:String(roll.details||''),created_at:new Date().toISOString()};
+  const entry={id:uid(),player_nick:campRollNick(),expression:String(roll.expression||'Rolagem'),result:Number(roll.result)||0,dice:Array.isArray(roll.dice)?roll.dice:[],details:String(roll.details||''),created_at:new Date().toISOString(),remoteSaved:false};
   if(!Array.isArray(k.historicoDados))k.historicoDados=[];
-  k.historicoDados.push(entry);k.historicoDados=k.historicoDados.slice(-200);touchCamp(k);
+  k.historicoDados.push(entry);k.historicoDados=k.historicoDados.slice(-200);
+  k.updated=Date.now();save();
   if(KMS_CURRENT_USER&&typeof KMS_CURRENT_USER==='object'&&KMS_CURRENT_USER.id&&k.remoteId){
     const {error}=await kmsCloud.from('campaign_dice_rolls').insert({campaign_id:k.remoteId,user_id:KMS_CURRENT_USER.id,player_nick:entry.player_nick,dice_expression:entry.expression,result:entry.result,dice_values:entry.dice,details:entry.details});
-    if(error)console.warn('Histórico de dados:',error.message);
+    if(error){
+      console.error('Histórico de dados:',error.message);
+      toast('A rolagem aconteceu, mas não foi enviada ao histórico compartilhado: '+error.message,true);
+    }else{
+      entry.remoteSaved=true;save();
+    }
   }
-  const box=$('#campDiceHistory');
-  if(box&&CUR.camp===campId)refreshCampDiceHistory(campId);
+  if(CUR.camp===campId&&CTAB==='dados')await refreshCampDiceHistory(campId);
 }
+
 function renderCampDiceRows(rows){
   if(!rows.length)return '<div class="empty">Nenhuma rolagem registrada nesta campanha ainda.</div>';
   return '<div class="note-list">'+rows.map(r=>'<div class="list-item"><div class="li-body"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(r.player_nick||'Jogador')+'</b><span class="tag red">'+esc(String(r.result))+'</span></div><div class="li-sub">'+esc(r.dice_expression||'')+' · ['+(Array.isArray(r.dice_values)?r.dice_values:[]).map(v=>esc(String(v))).join(', ')+']</div>'+(r.details?'<div class="hint">'+esc(r.details)+'</div>':'')+'<div class="li-sub">'+esc(new Date(r.created_at||Date.now()).toLocaleString('pt-BR'))+'</div></div></div>').join('')+'</div>';
 }
 async function refreshCampDiceHistory(campId){
   const box=$('#campDiceHistory'),k=getCamp(campId);if(!box||!k)return;
-  box.innerHTML=renderCampDiceRows((k.historicoDados||[]).slice().reverse());
+  const local=(k.historicoDados||[]).filter(r=>!r.remoteSaved).slice().reverse();
+  box.innerHTML=renderCampDiceRows(local);
   if(!KMS_CURRENT_USER||typeof KMS_CURRENT_USER!=='object'||!KMS_CURRENT_USER.id||!k.remoteId)return;
   const {data,error}=await kmsCloud.from('campaign_dice_rolls').select('id,player_nick,dice_expression,result,dice_values,details,created_at').eq('campaign_id',k.remoteId).order('created_at',{ascending:false}).limit(100);
-  if(error){console.warn('Não foi possível atualizar o histórico compartilhado:',error.message);return;}
-  if($('#campDiceHistory')&&CUR.camp===campId)$('#campDiceHistory').innerHTML=renderCampDiceRows(data||[]);
+  if(error){
+    console.warn('Não foi possível atualizar o histórico compartilhado:',error.message);
+    if($('#campDiceHistory')&&CUR.camp===campId)$('#campDiceHistory').innerHTML=renderCampDiceRows(local);
+    return;
+  }
+  if($('#campDiceHistory')&&CUR.camp===campId&&CTAB==='dados')$('#campDiceHistory').innerHTML=renderCampDiceRows([...(data||[]),...local]);
 }
 function campPaneDiceHistory(k){
   return '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Histórico de dados</h2><p class="hint">Rolagens desta campanha, com o nick de quem rolou e o resultado. Compartilhado com os participantes conectados.</p></div><button class="btn sm" onclick="refreshCampDiceHistory(\''+k.id+'\')">↻ Atualizar</button></div><div class="divider"></div><div id="campDiceHistory">'+renderCampDiceRows((k.historicoDados||[]).slice().reverse())+'</div></div>';
