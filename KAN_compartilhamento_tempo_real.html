@@ -393,7 +393,6 @@ footer b{color:var(--txt2)}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -479,11 +478,8 @@ footer b{color:var(--txt2)}
         <button type="button" onclick="boardRollDie(10)">D10</button><button type="button" onclick="boardRollDie(12)">D12</button><button type="button" onclick="boardRollDie(20)">D20</button><button type="button" onclick="boardRollDie(100)">D100</button>
       </div>
     </div>
-    <button class="btn sm" type="button" onclick="boardHostRoom()">Criar sala</button>
-    <button class="btn sm" type="button" onclick="boardJoinRoom()">Entrar sala</button>
-    <button class="btn sm" type="button" onclick="boardDisconnect()">Desconectar</button>
     <button class="btn sm danger" type="button" onclick="closeBoard()">Fechar</button>
-    <span class="board-status" id="boardStatus">Desconectado · mapa local</span>
+    <span class="board-status" id="boardStatus">Mesa compartilhada · sincronização online</span>
   </div>
   <div class="board-stage" id="boardStage">
     <aside class="board-players" id="boardPlayers" aria-live="polite"><div class="board-players-head"><span>JOGADORES NA MESA</span><span class="board-players-count" id="boardPlayersCount">0</span></div><div class="board-players-list" id="boardPlayersList"><div class="board-players-empty">Conectando jogadores…</div></div></aside>
@@ -2776,12 +2772,12 @@ function printCamp(id) {
 /* =========================================================
    MESA 2D COLABORATIVA (WebRTC via PeerJS)
    ========================================================= */
-let BOARD = { peer:null, conns:[], host:false, room:'', drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, expiryTimers:new Set() };
+let BOARD = { drawing:false, ruler:false, rulerStart:null, rulerMeasurement:null, activePath:null, dragging:null, draggingObject:null, selectedToken:null, expiryTimers:new Set() };
 function boardCamp(){return CUR.camp ? getCamp(CUR.camp) : null;}
 function openBoard(){const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); if(!Array.isArray(k.mesa2d.objetos))k.mesa2d.objetos=[]; if(!Array.isArray(k.mesa2d.dadosRolados))k.mesa2d.dadosRolados=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();boardStartRealtime().catch(e=>{console.warn('K.A.N realtime:',e);boardSetStatus('Sincronização online indisponível · '+(e.message||'verifique sua conexão'));});}
 
 function closeBoard(){if(BOARD.drawing)BOARD.drawing=false;if(BOARD_RT_CHANNEL){kmsCloud.removeChannel(BOARD_RT_CHANNEL);BOARD_RT_CHANNEL=null;}boardRenderPlayers();const overlay=$('#boardOverlay');if(overlay)overlay.classList.remove('on');document.body.style.overflow='';}
-function boardRender(){const k=boardCamp();if(!k)return;const b=k.mesa2d;$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="left:${t.x}% ;top:${t.y}%;width:${size}px;height:${size}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<span>${esc(t.icone||'●')}</span>`}<small>${esc(t.nome||'Token')}</small><div class="token-size-controls"><button type="button" data-size-change="-1" title="Diminuir token">−</button><button type="button" data-size-change="1" title="Aumentar token">+</button></div></div>`;}).join('');$('#boardObjects').innerHTML=(b.objetos||[]).map(o=>`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');const rolled=b.dadosRolados||[];const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');$('#boardDiceLayer').innerHTML=rolled.map(d=>`<div class="board-die" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`).join('')+totals;rolled.forEach(d=>{if(!d.createdAt)d.createdAt=Date.now();const key=d.batchId||d.id;if(!BOARD.expiryTimers.has(key)){BOARD.expiryTimers.add(key);const delay=Math.max(0,10000-(Date.now()-d.createdAt));setTimeout(()=>{const current=boardCamp();if(current){current.mesa2d.dadosRolados=(current.mesa2d.dadosRolados||[]).filter(x=>(x.batchId||x.id)!==key);boardSave();boardRender();}BOARD.expiryTimers.delete(key);},delay);}});$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const fog=$('#boardFog');if(fog){fog.style.display=b.fog?'block':'none';fog.style.background=BOARD.host?'rgba(0,0,0,.14)':'rgba(0,0,0,.88)';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=!BOARD.host;fogBtn.title=BOARD.host?'Ativar ou desativar a névoa':'Somente o mestre pode controlar a névoa';fogBtn.textContent='Névoa: '+(b.fog?'ligada':'desligada');fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardWireTokens();boardWireObjects();}
+function boardRender(){const k=boardCamp();if(!k)return;const b=k.mesa2d;$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="left:${t.x}% ;top:${t.y}%;width:${size}px;height:${size}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<span>${esc(t.icone||'●')}</span>`}<small>${esc(t.nome||'Token')}</small><div class="token-size-controls"><button type="button" data-size-change="-1" title="Diminuir token">−</button><button type="button" data-size-change="1" title="Aumentar token">+</button></div></div>`;}).join('');$('#boardObjects').innerHTML=(b.objetos||[]).map(o=>`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');const rolled=b.dadosRolados||[];const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');$('#boardDiceLayer').innerHTML=rolled.map(d=>`<div class="board-die" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`).join('')+totals;rolled.forEach(d=>{if(!d.createdAt)d.createdAt=Date.now();const key=d.batchId||d.id;if(!BOARD.expiryTimers.has(key)){BOARD.expiryTimers.add(key);const delay=Math.max(0,10000-(Date.now()-d.createdAt));setTimeout(()=>{const current=boardCamp();if(current){current.mesa2d.dadosRolados=(current.mesa2d.dadosRolados||[]).filter(x=>(x.batchId||x.id)!==key);boardSave();boardRender();}BOARD.expiryTimers.delete(key);},delay);}});$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const isMaster=!!(k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);const fog=$('#boardFog');if(fog){fog.style.display=b.fog?'block':'none';fog.style.background=isMaster?'rgba(0,0,0,.14)':'rgba(0,0,0,.88)';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=false;fogBtn.title='Todos podem ativar ou desativar a névoa';fogBtn.textContent='Névoa: '+(b.fog?'ligada':'desligada');fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardWireTokens();boardWireObjects();}
 let BOARD_RT_CHANNEL=null,BOARD_RT_TIMER=null,BOARD_RT_BUSY=false,BOARD_RT_LAST_REMOTE=0;
 function boardRenderPlayers(){
   const list=$('#boardPlayersList'),count=$('#boardPlayersCount');if(!list||!count)return;
@@ -2824,7 +2820,7 @@ async function boardPersistRealtime(){
     if(error)throw error;
   }catch(e){console.warn('Falha ao sincronizar mesa:',e);boardSetStatus('Erro ao sincronizar mesa · '+(e.message||'verifique acesso'));}finally{BOARD_RT_BUSY=false;}
 }
-function boardSave(){const k=boardCamp();if(!k)return;touchCamp(k);save();boardBroadcast();clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),180);}
+function boardSave(){const k=boardCamp();if(!k)return;touchCamp(k);save();clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),180);}
 
 function boardSetStatus(t){const e=$('#boardStatus');if(e)e.textContent=t;}
 function boardUploadMap(){$('#boardMapFile').click();}
@@ -2845,7 +2841,7 @@ function boardClearObjects(){const k=boardCamp();if(!k)return;if(!confirm('Remov
 function boardToggleRuler(){BOARD.ruler=!BOARD.ruler;BOARD.rulerStart=null;boardRender();toast(BOARD.ruler?'Régua ativada: clique no início e depois no fim.':'Régua desativada.');}
 function boardToggleGrid(){const k=boardCamp();if(!k)return;k.mesa2d.grid=!k.mesa2d.grid;boardSave();boardRender();}
 function boardToggleDraw(){BOARD.drawing=!BOARD.drawing;boardRender();}
-function boardToggleFog(){const k=boardCamp();if(!k||!BOARD.host){toast('Somente o mestre pode controlar a névoa.',true);return;}k.mesa2d.fog=!k.mesa2d.fog;boardSave();boardRender();}
+function boardToggleFog(){const k=boardCamp();if(!k)return;k.mesa2d.fog=!k.mesa2d.fog;boardSave();boardRender();toast(k.mesa2d.fog?'Névoa ativada para a mesa.':'Névoa desativada.');}
 function boardToggleDiceMenu(){const m=$('#boardDiceMenu');if(m)m.hidden=!m.hidden;}
 function boardRollDie(faces){
   const k=boardCamp();if(!k)return;
@@ -2868,74 +2864,13 @@ function boardWireTokens(){const stage=$('#boardWorld');if(!stage)return;stage.q
 function boardDrawStart(e){if(!BOARD.drawing||!$('#boardOverlay').classList.contains('on'))return;const svg=$('#boardDraw'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1100,y=(e.clientY-r.top)/r.height*720;BOARD.activePath={d:`M ${x.toFixed(1)} ${y.toFixed(1)}`};const k=boardCamp();k.mesa2d.desenhos.push(BOARD.activePath);boardRender();}
 function boardDrawMove(e){if(!BOARD.activePath)return;const svg=$('#boardDraw'),r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1100,y=(e.clientY-r.top)/r.height*720;BOARD.activePath.d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;$('#boardDraw').innerHTML=boardCamp().mesa2d.desenhos.map(d=>`<path d="${esc(d.d)}"/>`).join('');boardBroadcastLive();}
 function boardDrawEnd(){if(BOARD.activePath){BOARD.activePath=null;boardSave();}}
-function boardEnsurePeer(){return new Promise((resolve,reject)=>{if(typeof Peer==='undefined'){reject(new Error('Biblioteca de conexão não carregou. Verifique a internet e recarregue o site.'));return;}resolve();});}
-async function boardHostRoom(){
-  try{
-    await boardEnsurePeer();
-    if(BOARD.peer)boardDisconnect();
-    let room=(prompt('Crie um código para a sala (ex.: equipe-noite):','kamsamida-'+Math.random().toString(36).slice(2,7))||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
-    if(!room)return;
-    const peer=new Peer('kms-'+room);
-    BOARD.peer=peer;BOARD.host=true;BOARD.room=room;BOARD.conns=[];
-    peer.on('open',()=>{boardSetStatus('Mestre conectado · sala: '+room+' · aguardando jogadores');boardRender();toast('Sala criada: '+room+'. Compartilhe o código com os jogadores.');});
-    peer.on('connection',conn=>{
-      BOARD.conns.push(conn);
-      conn.on('open',()=>{const k=boardCamp();if(k)conn.send({type:'snapshot',state:k.mesa2d});boardSetStatus('Sala '+room+' · '+BOARD.conns.filter(c=>c.open).length+' jogador(es) conectado(s)');});
-      conn.on('data',msg=>{
-        if(!msg)return;
-        const k=boardCamp();if(!k)return;
-        if(msg.type==='hello'){conn.send({type:'snapshot',state:k.mesa2d});return;}
-        if(msg.type==='state'&&msg.state){
-          k.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},msg.state);
-          touchCamp(k);save();boardRender();
-          BOARD.conns.forEach(c=>{if(c.open)c.send({type:'snapshot',state:k.mesa2d});});
-        }
-      });
-      conn.on('close',()=>{BOARD.conns=BOARD.conns.filter(c=>c!==conn);boardSetStatus('Sala '+room+' · '+BOARD.conns.filter(c=>c.open).length+' jogador(es) conectado(s)');});
-      conn.on('error',()=>boardSetStatus('Falha na conexão de um jogador.'));
-    });
-    peer.on('error',e=>{boardSetStatus('Erro de conexão: '+e.type);toast('Não foi possível criar a sala: '+e.type,true);});
-    peer.on('disconnected',()=>boardSetStatus('Conexão com o servidor da sala interrompida.'));
-  }catch(e){toast(e.message||'Falha ao criar sala.',true);}
-}
-async function boardJoinRoom(){
-  try{
-    await boardEnsurePeer();
-    if(BOARD.peer)boardDisconnect();
-    const room=(prompt('Digite o código da sala enviado pelo mestre:','')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
-    if(!room)return;
-    const peer=new Peer();BOARD.peer=peer;BOARD.host=false;BOARD.room=room;BOARD.conns=[];
-    peer.on('open',()=>{
-      const conn=peer.connect('kms-'+room,{reliable:true});BOARD.conns=[conn];
-      conn.on('open',()=>{boardSetStatus('Conectado à sala '+room+' · sincronizando…');conn.send({type:'hello'});toast('Conectado à mesa!');});
-      conn.on('data',msg=>{
-        if(!msg||!['snapshot','state'].includes(msg.type)||!msg.state)return;
-        const k=boardCamp();if(!k)return;
-        k.mesa2d=Object.assign({tokens:[],objetos:[],desenhos:[],dadosRolados:[]},msg.state);
-        save();boardRender();boardSetStatus('Conectado à sala '+room+' · sincronizado');
-      });
-      conn.on('close',()=>boardSetStatus('Conexão encerrada'));
-      conn.on('error',()=>boardSetStatus('Falha na conexão com a sala'));
-    });
-    peer.on('error',e=>{boardSetStatus('Não foi possível conectar: '+e.type);toast('Falha ao entrar na sala: '+e.type,true);});
-    peer.on('disconnected',()=>boardSetStatus('Conexão com o servidor da sala interrompida.'));
-  }catch(e){toast(e.message||'Falha ao entrar na sala.',true);}
-}
 let BOARD_LAST_LIVE_BROADCAST=0;
 function boardBroadcastLive(){
   const now=Date.now();
   if(now-BOARD_LAST_LIVE_BROADCAST<120)return;
   BOARD_LAST_LIVE_BROADCAST=now;
-  boardBroadcast();
   clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),180);
 }
-function boardBroadcast(){
-  const k=boardCamp();if(!k||!BOARD.peer)return;
-  const state=JSON.parse(JSON.stringify(k.mesa2d||{}));
-  if(BOARD.host){BOARD.conns.forEach(c=>{if(c.open)c.send({type:'snapshot',state});});}
-  else BOARD.conns.forEach(c=>{if(c.open)c.send({type:'state',state});});
-}
-function boardDisconnect(){if(BOARD.peer){try{BOARD.conns.forEach(c=>c.close());BOARD.peer.destroy();}catch(e){}}BOARD.peer=null;BOARD.conns=[];BOARD.host=false;BOARD.room='';boardSetStatus('Desconectado · mapa local');boardRender();}
 $('#boardStage')?.addEventListener('pointerdown',e=>{if(!e.target.closest('.board-token')){BOARD.selectedToken=null;$('#boardTokens')?.querySelectorAll('.board-token').forEach(token=>token.classList.remove('selected'));}if(BOARD.drawing){boardDrawStart(e);return;}if(BOARD.ruler){const b=boardCamp()?.mesa2d||{},world=$('#boardWorld'),r=world.getBoundingClientRect(),w=Number(b.largura)||1100,h=Number(b.altura)||720;if(!r.width||!r.height)return;const x=Math.max(0,Math.min(w,(e.clientX-r.left)/r.width*w)),y=Math.max(0,Math.min(h,(e.clientY-r.top)/r.height*h));if(!BOARD.rulerStart){BOARD.rulerStart={x,y};BOARD.rulerMeasurement=null;boardRender();}else{const dx=x-BOARD.rulerStart.x,dy=y-BOARD.rulerStart.y,dist=Math.hypot(dx,dy),cell=Number(b.gridSize)||50,meters=(dist/cell)*(Number(b.metersPerCell)||1.5);BOARD.rulerMeasurement={x1:BOARD.rulerStart.x,y1:BOARD.rulerStart.y,x2:x,y2:y,label:meters.toLocaleString('pt-BR',{maximumFractionDigits:2})+' m'};BOARD.rulerStart=null;boardRender();toast('Distância: '+BOARD.rulerMeasurement.label);}return;}});
 $('#boardStage')?.addEventListener('pointermove',boardDrawMove);
 $('#boardStage')?.addEventListener('pointerup',boardDrawEnd);
