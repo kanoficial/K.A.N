@@ -452,7 +452,8 @@ footer b{color:var(--txt2)}
 .auth-field{display:block;margin:12px 0 5px;color:var(--txt2);font-size:13px}.auth-input{width:100%;padding:12px 13px;border:1px solid var(--line2);border-radius:9px;background:#09080b;color:var(--txt)}
 .auth-submit{width:100%;margin-top:18px;padding:12px;border-radius:9px;background:var(--red);color:#fff;font-weight:700}.auth-submit:disabled{opacity:.45;cursor:not-allowed}
 .auth-error{min-height:20px;margin-top:10px;color:#ff8290;font-size:13px;text-align:center}.auth-note{margin-top:16px;padding:10px;border:1px solid #55421f;border-radius:9px;background:#211a0d;color:#d7bd83;font-size:11px;line-height:1.45}
-#accountBadge{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:12px;margin-left:auto}#accountBadge button{padding:6px 9px;border:1px solid var(--line2);border-radius:7px;color:var(--txt)}
+#accountBadge{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:12px;margin-left:auto}#accountBadge button{padding:6px 9px;border:1px solid var(--line2);border-radius:7px;color:var(--txt)}#accountAvatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--line2);background:var(--panel2)}
+.profile-avatar-preview{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid var(--line2);background:var(--panel2);display:block;margin:0 auto 12px}.profile-upload{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.profile-upload input{max-width:100%;font-size:12px}.profile-help{font-size:11px;color:var(--txt3);text-align:center;margin-top:7px}
 @media(max-width:600px){.auth-card{padding:22px 18px}#accountBadge span{display:none}}
 
 </style>
@@ -482,7 +483,7 @@ footer b{color:var(--txt2)}
     </button>
     <button class="btn icon ghost" onclick="searchOpen()" aria-label="Busca global" title="Busca global">⌕</button>
     <span class="savestate saved" id="saveState" aria-live="polite">salvo</span>
-    <div id="accountBadge" hidden><span id="accountName"></span><button type="button" onclick="kmsLogout()">Sair</button></div>
+    <div id="accountBadge" hidden><img id="accountAvatar" alt="" hidden><span id="accountName"></span><button type="button" onclick="kmsOpenProfile()">Meu perfil</button><button type="button" onclick="kmsLogout()">Sair</button></div>
     <button class="burger" onclick="document.querySelector('nav.main').classList.toggle('open')" aria-label="Abrir menu" aria-expanded="false">☰</button>
     <nav class="main" id="nav">
       <button data-v="home" class="on" onclick="go('home')">Início</button>
@@ -3343,7 +3344,7 @@ async function kmsStartSession(user){
     }
     localStorage.setItem(KMS_SESSION_KEY,user.id);
   }catch(_){}
-  $('#authGate').hidden=true; $('#accountBadge').hidden=false; $('#accountName').textContent='Conta: '+label;
+  $('#authGate').hidden=true; $('#accountBadge').hidden=false; kmsSetHeaderProfile(user);
   DB={chars:[],camps:[],meta:{v:1,tools:{dice:[],init:[],initByCamp:{},notes:'',notesAt:0}}};
   if(!KMS_APP_STARTED) initApp(); else { load(); go('home'); }
   await kmsLoadCloud();
@@ -3364,6 +3365,67 @@ async function kmsRestoreSession(){
   if(error){ $('#authError').textContent='Não foi possível verificar sua sessão. '+error.message; return; }
   if(data.session?.user) await kmsStartSession(data.session.user);
 }
+
+let KMS_PROFILE_AVATAR_DRAFT = null;
+function kmsSetHeaderProfile(user){
+  const meta=user?.user_metadata||{};
+  const name=meta.display_name||user?.email?.split('@')[0]||'Jogador';
+  const label=$('#accountName'), avatar=$('#accountAvatar');
+  if(label) label.textContent=name;
+  if(avatar){const src=meta.avatar_url||'';avatar.hidden=!src;if(src)avatar.src=src;else avatar.removeAttribute('src');}
+}
+function kmsOpenProfile(){
+  if(!KMS_CURRENT_USER){toast('Entre na sua conta primeiro.',true);return;}
+  const meta=KMS_CURRENT_USER.user_metadata||{};
+  const name=meta.display_name||KMS_CURRENT_USER.email?.split('@')[0]||'Jogador';
+  const avatar=meta.avatar_url||'',bio=meta.bio||'';
+  KMS_PROFILE_AVATAR_DRAFT=avatar;
+  const html='<div class="modal-head"><div><div class="eyebrow">CONTA K.A.N</div><h2>Meu perfil</h2></div><button class="btn ghost sm" type="button" onclick="closeModal()">✕</button></div>'+
+  '<div class="panel"><img id="profileAvatarPreview" class="profile-avatar-preview" src="'+esc(avatar)+'" alt="Foto de perfil" '+(avatar?'':'hidden')+'>'+
+  '<div id="profileAvatarFallback" class="profile-avatar-preview" style="display:'+(avatar?'none':'flex')+';align-items:center;justify-content:center;font-size:30px;color:var(--txt3)">◉</div>'+
+  '<div class="profile-upload"><label class="btn sm" for="profileAvatarFile">Escolher foto</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="kmsProfileFileChanged(event)"></div>'+
+  '<p class="profile-help">Imagem quadrada recomendada. A foto será reduzida para caber no perfil.</p>'+
+  '<div class="field" style="margin-top:18px"><label for="profileDisplayName">Nome exibido</label><input id="profileDisplayName" maxlength="32" value="'+esc(name)+'" placeholder="Como você quer aparecer"></div>'+
+  '<div class="field" style="margin-top:12px"><label for="profileBio">Sobre mim</label><textarea id="profileBio" maxlength="160" placeholder="Uma pequena descrição (opcional)">'+esc(bio)+'</textarea></div>'+
+  '<p class="profile-help" style="text-align:left">Seu e-mail permanece privado e não aparece no perfil.</p>'+
+  '<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" type="button" onclick="kmsRemoveProfilePhoto()">Remover foto</button><button class="btn primary" id="profileSaveBtn" type="button" onclick="kmsSaveProfile()">Salvar perfil</button></div><div id="profileError" class="auth-error" role="status"></div></div>';
+  openModal(html,true);
+}
+function kmsProfileFileChanged(event){
+  const file=event.target.files?.[0];if(!file)return;
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){toast('Escolha uma imagem PNG, JPG, WEBP ou GIF.',true);event.target.value='';return;}
+  if(file.size>8*1024*1024){toast('A imagem precisa ter menos de 8 MB.',true);event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{const img=new Image();img.onload=()=>{
+    const scale=Math.min(1,256/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    let quality=.78,data=canvas.toDataURL('image/jpeg',quality);
+    while(data.length>95000&&quality>.35){quality-=.1;data=canvas.toDataURL('image/jpeg',quality);}
+    if(data.length>100000){toast('Essa imagem ficou grande demais. Tente outra foto.',true);return;}
+    KMS_PROFILE_AVATAR_DRAFT=data;$('#profileAvatarPreview').src=data;$('#profileAvatarPreview').hidden=false;$('#profileAvatarFallback').style.display='none';
+  };img.onerror=()=>toast('Não foi possível abrir essa imagem.',true);img.src=reader.result;};
+  reader.onerror=()=>toast('Não foi possível ler o arquivo.',true);reader.readAsDataURL(file);
+}
+function kmsRemoveProfilePhoto(){
+  KMS_PROFILE_AVATAR_DRAFT='';const preview=$('#profileAvatarPreview'),fallback=$('#profileAvatarFallback');
+  if(preview){preview.removeAttribute('src');preview.hidden=true;}if(fallback)fallback.style.display='flex';
+  const input=$('#profileAvatarFile');if(input)input.value='';
+}
+async function kmsSaveProfile(){
+  const name=String($('#profileDisplayName')?.value||'').trim().replace(/[<>]/g,'').slice(0,32);
+  const bio=String($('#profileBio')?.value||'').trim().slice(0,160),error=$('#profileError'),button=$('#profileSaveBtn');
+  if(name.length<3){error.textContent='O nome precisa ter pelo menos 3 caracteres.';return;}
+  button.disabled=true;button.textContent='Salvando…';error.textContent='';
+  try{
+    const {data,error:saveError}=await kmsCloud.auth.updateUser({data:{display_name:name,avatar_url:KMS_PROFILE_AVATAR_DRAFT||'',bio}});
+    if(saveError)throw saveError;
+    if(data?.user)KMS_CURRENT_USER=data.user;
+    kmsSetHeaderProfile(KMS_CURRENT_USER);closeModal();toast('Perfil atualizado com sucesso!');
+  }catch(e){error.textContent=e.message||'Não foi possível salvar seu perfil.';}
+  finally{if($('#profileSaveBtn')){button.disabled=false;button.textContent='Salvar perfil';}}
+}
+
 async function kmsLogout(){
   if(!confirm('Deseja sair da sua conta? Os dados sincronizados continuarão salvos na nuvem.'))return;
   try{save();}catch(_){}
