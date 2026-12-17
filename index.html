@@ -3733,9 +3733,9 @@ async function kmsStartSession(user){
 }
 let KMS_PASSWORD_RECOVERY_PENDING = false;
 function kmsIsPasswordRecoveryLink(){
-  const hash=new URLSearchParams(String(location.hash||'').replace(/^#/,''));
+  const hash=new URLSearchParams(String(location.hash||'').replace(/^#/,'')); 
   const query=new URLSearchParams(location.search||'');
-  return hash.get('type')==='recovery'||query.get('type')==='recovery';
+  return hash.get('type')==='recovery'||query.get('type')==='recovery'||query.has('code');
 }
 function kmsShowPasswordRecovery(){
   KMS_PASSWORD_RECOVERY_PENDING=true;
@@ -3762,13 +3762,16 @@ async function kmsRestoreSession(){
   if(!kmsAuthListenerSet){
     kmsAuthListenerSet=true;
     kmsCloud.auth.onAuthStateChange((event,session)=>{
-      if(event==='PASSWORD_RECOVERY'){kmsShowPasswordRecovery();return;}
+      if(event==='PASSWORD_RECOVERY'||(KMS_PASSWORD_RECOVERY_PENDING&&session?.user&&['SIGNED_IN','INITIAL_SESSION'].includes(event))){
+        kmsShowPasswordRecovery();return;
+      }
       if(event==='SIGNED_OUT'){
         KMS_CURRENT_USER=null; $('#accountBadge').hidden=true; $('#authGate').hidden=false;
       }
     });
   }
   if(kmsIsPasswordRecoveryLink()){
+    KMS_PASSWORD_RECOVERY_PENDING=true;
     $('#authGate').hidden=false;
     $('#authError').textContent='Validando o link de recuperação…';
     return;
