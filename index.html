@@ -690,6 +690,10 @@ footer b{color:var(--txt2)}
     <button class="btn sm danger" type="button" onclick="closeBoard()">Fechar</button>
     <span class="board-status" id="boardStatus">Mesa compartilhada · sincronização online</span>
       <button class="btn sm" id="boardPanBtn" type="button" onclick="boardTogglePan()" data-tooltip="Mover mesa" aria-label="Mover mesa">✥</button>
+      <button class="btn sm" type="button" onclick="boardToolbarZoom(-0.1)" data-tooltip="Diminuir zoom" aria-label="Diminuir zoom">－</button>
+      <button class="btn sm" type="button" onclick="boardToolbarZoom(0.1)" data-tooltip="Aumentar zoom" aria-label="Aumentar zoom">＋</button>
+      <button class="btn sm" type="button" onclick="boardToolbarZoomReset()" data-tooltip="Zoom 100%" aria-label="Zoom 100%">100%</button>
+      <button class="btn sm" type="button" onclick="boardToolbarFit()" data-tooltip="Enquadrar mapa na tela" aria-label="Enquadrar mapa na tela">⛶</button>
     <button class="btn sm" type="button" onclick="boardTogglePanel('options')" data-tooltip="Opções" aria-label="Opções">⚙️</button>
     <button class="btn sm" type="button" onclick="boardTogglePanel('resources')" data-tooltip="Biblioteca de recursos" aria-label="Biblioteca de recursos">📚</button>
     <button class="btn sm" type="button" onclick="boardTogglePanel('extensions')" data-tooltip="Extensões" aria-label="Extensões">🧩</button>
@@ -4458,6 +4462,22 @@ function boardZoom(delta){
   const b=boardData();if(!b)return;
   const next=Math.max(.15,Math.min(4.5,(Number(b.zoom)||1)+delta));
   b.zoom=next;boardCameraTransform();boardSave();
+}
+function boardToolbarZoom(delta){
+  const b=boardData();if(!b)return;
+  b.zoom=Math.max(.15,Math.min(4.5,(Number(b.zoom)||1)+delta));
+  boardCameraTransform();boardSave();
+}
+function boardToolbarZoomReset(){
+  const b=boardData();if(!b)return;
+  b.zoom=1;b.panX=0;b.panY=0;boardCameraTransform();boardSave();
+}
+function boardToolbarFit(){
+  const b=boardData(),stage=$('#boardStage'),world=$('#boardWorld');if(!b||!stage||!world)return;
+  const sw=stage.clientWidth,sh=stage.clientHeight,ww=world.offsetWidth,wh=world.offsetHeight;
+  if(!sw||!sh||!ww||!wh)return;
+  b.zoom=Math.max(.15,Math.min(4.5,Math.min((sw-48)/ww,(sh-48)/wh)));
+  b.panX=0;b.panY=0;boardCameraTransform();boardSave();
 }
 function boardTogglePan(){
   BOARD.panMode=!BOARD.panMode;
