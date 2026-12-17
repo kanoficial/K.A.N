@@ -3337,7 +3337,7 @@ let BOARD_LAST_LIVE_BROADCAST=0;
 function boardBroadcastLive(entity,id,x,y){
   if(entity&&id){
     const now=performance.now();
-    if(BOARD_RT_CHANNEL&&now-BOARD_LAST_LIVE_BROADCAST>=30){
+    if(BOARD_RT_CHANNEL&&now-BOARD_LAST_LIVE_BROADCAST>=60){
       BOARD_LAST_LIVE_BROADCAST=now;
       BOARD_RT_CHANNEL.send({type:'broadcast',event:'board_position',payload:{entity,id,x:Number(x),y:Number(y),mode:BOARD.mode}})
         .then(status=>{if(status&&status!=='ok')console.warn('Falha ao transmitir posição:',status);})
