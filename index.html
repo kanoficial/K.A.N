@@ -3731,19 +3731,51 @@ async function kmsStartSession(user){
   await kmsHandleInviteLink();
   go('home');
 }
+let KMS_PASSWORD_RECOVERY_PENDING = false;
+function kmsIsPasswordRecoveryLink(){
+  const hash=new URLSearchParams(String(location.hash||'').replace(/^#/,''));
+  const query=new URLSearchParams(location.search||'');
+  return hash.get('type')==='recovery'||query.get('type')==='recovery';
+}
+function kmsShowPasswordRecovery(){
+  KMS_PASSWORD_RECOVERY_PENDING=true;
+  $('#authGate').hidden=true;
+  openModal('<div class="modal-head"><div><div class="eyebrow">SEGURANÇA DA CONTA</div><h2>Redefinir senha</h2></div></div><div class="panel"><p class="hint">Crie uma nova senha para sua conta K.A.N.</p><div class="field"><label for="kmsNewPassword">Nova senha</label><input id="kmsNewPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Pelo menos 10 caracteres"></div><div class="field" style="margin-top:12px"><label for="kmsConfirmPassword">Confirmar nova senha</label><input id="kmsConfirmPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Digite novamente"></div><div id="kmsRecoveryError" class="auth-error" role="alert"></div><div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="kmsRecoverySave" type="button" onclick="kmsSaveRecoveredPassword()">Salvar nova senha</button></div></div>',true);
+}
+window.kmsSaveRecoveredPassword=async function(){
+  const password=$('#kmsNewPassword')?.value||'',confirm=$('#kmsConfirmPassword')?.value||'',error=$('#kmsRecoveryError'),button=$('#kmsRecoverySave');
+  if(password.length<10){error.textContent='A senha precisa ter pelo menos 10 caracteres.';return;}
+  if(password!==confirm){error.textContent='As senhas não são iguais.';return;}
+  button.disabled=true;button.textContent='Salvando…';error.textContent='';
+  try{
+    const {data,error:saveError}=await kmsCloud.auth.updateUser({password});
+    if(saveError)throw saveError;
+    KMS_PASSWORD_RECOVERY_PENDING=false;
+    closeModal();
+    if(data?.user)await kmsStartSession(data.user);
+    toast('Senha redefinida com sucesso!');
+  }catch(e){error.textContent=e.message||'Não foi possível atualizar a senha. Solicite um novo link.';}
+  finally{if($('#kmsRecoverySave')){button.disabled=false;button.textContent='Salvar nova senha';}}
+};
 async function kmsRestoreSession(){
   kmsSetAuthMode('login'); kmsUpdateSubmitState();
   if(!kmsAuthListenerSet){
     kmsAuthListenerSet=true;
     kmsCloud.auth.onAuthStateChange((event,session)=>{
+      if(event==='PASSWORD_RECOVERY'){kmsShowPasswordRecovery();return;}
       if(event==='SIGNED_OUT'){
         KMS_CURRENT_USER=null; $('#accountBadge').hidden=true; $('#authGate').hidden=false;
       }
     });
   }
+  if(kmsIsPasswordRecoveryLink()){
+    $('#authGate').hidden=false;
+    $('#authError').textContent='Validando o link de recuperação…';
+    return;
+  }
   const {data,error}=await kmsCloud.auth.getSession();
   if(error){ $('#authError').textContent='Não foi possível verificar sua sessão. '+error.message; return; }
-  if(data.session?.user) await kmsStartSession(data.session.user);
+  if(data.session?.user&&!KMS_PASSWORD_RECOVERY_PENDING) await kmsStartSession(data.session.user);
 }
 
 let KMS_PROFILE_AVATAR_DRAFT = null;
