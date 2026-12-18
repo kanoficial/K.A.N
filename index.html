@@ -4763,7 +4763,7 @@ function threatCard(t){
 }
 window.renderThreatCatalog=function(){
  var h=document.getElementById('v-threats');if(!h)return;
- h.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Ameaças por elemento</h2><p>As criaturas estão organizadas pelos elementos aos quais pertencem. Ameaças ligadas a mais de um elemento aparecem em cada categoria correspondente.</p><p class="hint">As imagens só são exibidas quando a correspondência com a criatura e a fonte podem ser confirmadas. Imagens ainda não verificadas não são substituídas por desenhos genéricos. Conteúdo de fã não oficial. <a href="https://ordemparanormal.com.br/licenca" target="_blank" rel="noopener">Licença da Comunidade</a>.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome" aria-label="Pesquisar ameaça"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div id="threatGroups"></div></section>';
+ h.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Ameaças por elemento</h2><p>Cada ameaça aparece somente em seu elemento principal, conforme sua classificação.</p><p class="hint">As imagens só são exibidas quando a correspondência com a criatura e a fonte podem ser confirmadas. Imagens ainda não verificadas não são substituídas por desenhos genéricos. Conteúdo de fã não oficial. <a href="https://ordemparanormal.com.br/licenca" target="_blank" rel="noopener">Licença da Comunidade</a>.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome" aria-label="Pesquisar ameaça"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div id="threatGroups"></div></section>';
  document.getElementById('threatSearch').addEventListener('input',window.filterThreatCatalog);window.filterThreatCatalog();
 };
 window.filterThreatCatalog=function(){
@@ -4784,7 +4784,7 @@ window.previewThreat=function(id){
 };
 var KAN_THREAT_SHEETS={
  1:{
-  elementos:["Sangue","Conhecimento","Medo"],atributos:{AGI:6,FOR:6,INT:6,PRE:6,VIG:6},
+  elementos:["Sangue"],atributos:{AGI:6,FOR:6,INT:6,PRE:6,VIG:6},
   defesa:66,pv:1666,pvMachucado:833,deslocamento:"18m / 12q",
   pericias:[["Percepção","6d20+25"],["Iniciativa","6d20+35"],["Fortitude","6d20+35"],["Reflexos","6d20+35"],["Vontade","6d20+35"]],
   sentidos:["Percepção às cegas"],imunidades:["Condições de atordoamento e paralisia","Dano e efeitos de Sangue"],
@@ -4817,7 +4817,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.2, pp. 185–186",confirmada:true
  },
  4:{
-  elementos:["Sangue","Morte"],atributos:{AGI:4,FOR:4,INT:2,PRE:3,VIG:4},defesa:40,pv:700,pvMachucado:350,deslocamento:"12m / 8q",
+  elementos:["Sangue"],atributos:{AGI:4,FOR:4,INT:2,PRE:3,VIG:4},defesa:40,pv:700,pvMachucado:350,deslocamento:"12m / 8q",
   pericias:[["Percepção","3d20+10"],["Iniciativa","4d20+15"],["Fortitude","4d20+25"],["Reflexos","4d20+25"],["Vontade","3d20+15"],["Atletismo","4d20+20"],["Enganação","3d20+15"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",20],["Impacto",20],["Perfuração",20],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 35 · 7d8 mental",
   habilidades:[["Carência","Seres envolvidos na gestação de outro ser recebem +2d20 em ataques contra o Carente, mas o Carente também recebe +2d20 em ataques contra eles."],["Regeneração de Sangue","Possui Cura Acelerada 20; a habilidade deixa de funcionar se ficar inconsciente ou sofrer dano de Energia."],["Forma Infantil","Pode voltar à forma de criança para atravessar espaços pequenos; não consegue abrir a primeira porta para entrar em um local."],["Rasteira de Tentáculo","Uma vez por rodada, quando fica adjacente a dois ou mais seres, pode atacar um deles; se acertar, derruba e empurra o alvo."],["Sugada Mortal","Um alvo atingido pelo Ferrão de Sangue fica debilitado e enjoado até o fim da cena; Fortitude DT 35 evita."],["Você é Minha Mamãe?","Abraça um ser adjacente, que fica paralisado; Reflexos DT 25 evita."]],
@@ -4825,7 +4825,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.2, pp. 187–188",confirmada:true
  },
  5:{
-  elementos:["Sangue","Morte"],atributos:{AGI:2,FOR:3,INT:1,PRE:2,VIG:2},defesa:20,pv:105,pvMachucado:52,deslocamento:"12m / 8q",
+  elementos:["Sangue"],atributos:{AGI:2,FOR:3,INT:1,PRE:2,VIG:2},defesa:20,pv:105,pvMachucado:52,deslocamento:"12m / 8q",
   pericias:[["Percepção","2d20+10"],["Iniciativa","2d20"],["Fortitude","2d20+10"],["Reflexos","2d20+5"],["Vontade","2d20"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Impacto",10],["Perfuração",10],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 20 · 3d6 mental",
   habilidades:[["Consumir","Precisa consumir sete corpos para desbloquear todas as habilidades; consome um corpo adjacente com uma ação padrão."],["Arremessar (Flor Rosa)","Arremessa um personagem em alcance curto; causa dano de impacto e pode derrubá-lo. A flor murcha com fertilizante."],["Chuva de Ácido (Flor Vermelha)","Afeta personagens em alcance curto; Fortitude DT 15 reduz o dano à metade. A flor murcha com agrotóxico."],["Espinhos (Flor Amarela)","Dispara espinhos contra até três alvos em alcance médio; Reflexos DT 15 reduz o dano à metade. A flor murcha ao sofrer dano de fogo suficiente."],["Grito Devastador (Flor Roxa)","Pode deixar personagens em alcance curto confusos; Vontade DT 15 evita. A flor murcha ao entrar em contato com bulbo de bravo purpulis."],["Miasma Fétido (Flor Azul)","Afeta personagens em alcance curto com enjoo; Fortitude DT 15 reduz a duração. A flor murcha ao sofrer dano de eletricidade ou Energia."],["Prisão de Tentáculos (Flor Verde)","Pode agarrar um personagem em alcance curto com tentáculos; eles possuem 20 PV. A flor murcha ao ser molhada em água corrente."],["Visão Macabra (Flor Laranja)","Afeta personagens em alcance médio com dano mental; Vontade DT 15 reduz à metade. A flor murcha ao sofrer dano de corte suficiente."]],
@@ -4833,7 +4833,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.2, pp. 189–191",confirmada:true
  },
  6:{
-  elementos:["Sangue","Conhecimento"],atributos:{AGI:2,FOR:4,INT:1,PRE:2,VIG:3},defesa:36,pv:360,pvMachucado:180,deslocamento:"12m / 8q",
+  elementos:["Sangue"],atributos:{AGI:2,FOR:4,INT:1,PRE:2,VIG:3},defesa:36,pv:360,pvMachucado:180,deslocamento:"12m / 8q",
   pericias:[["Percepção","2d20+10"],["Iniciativa","2d20+10"],["Fortitude","2d20+15"],["Reflexos","2d20+15"],["Vontade","2d20+10"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Impacto",10],["Perfuração",10],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 25 · 6d6 mental",
   habilidades:[["Acorrentar","Pode prender alvos à distância com suas correntes."],["Forma desencadeada","Um acerto crítico pode derrubar ou deslocar o alvo."],["Crescer","Seus golpes sucessivos aumentam sua força durante o turno."]],
@@ -4854,7 +4854,7 @@ var KAN_THREAT_SHEETS={
   acoes:[],fonte:"Livro de Regras v1.2, p. 194–197"
  },
  9:{
-  elementos:["Medo"],atributos:{AGI:4,FOR:3,INT:2,PRE:2,VIG:3},defesa:28,pv:240,pvMachucado:120,deslocamento:"9m / 6q (forma líquida: 36m / 24q)",
+  elementos:["Sangue"],atributos:{AGI:4,FOR:3,INT:2,PRE:2,VIG:3},defesa:28,pv:240,pvMachucado:120,deslocamento:"9m / 6q (forma líquida: 36m / 24q)",
   pericias:[["Percepção","2d20+5"],["Iniciativa","4d20+10"],["Fortitude","3d20+10"],["Reflexos","4d20+10"],["Vontade","2d20+5"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Energia",10],["Impacto",10],["Perfuração",10],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 25 · 4d8 mental",
   habilidades:[["Forma líquida","Pode se deslocar por encanamentos e espaços estreitos."],["Sugar sangue","Pode recuperar vitalidade ao consumir um corpo elegível."],["Enigma de Medo","A investigação do sistema hidráulico do local revela como limitar sua movimentação e forçar sua manifestação física."]],
@@ -4898,7 +4898,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 209 (FlipHTML5)",confirmada:true
  },
  15:{
-  elementos:["Morte","Conhecimento"],atributos:{AGI:4,FOR:4,INT:3,PRE:3,VIG:3},defesa:38,pv:400,pvMachucado:200,deslocamento:"12m / 8q",
+  elementos:["Morte"],atributos:{AGI:4,FOR:4,INT:3,PRE:3,VIG:3},defesa:38,pv:400,pvMachucado:200,deslocamento:"12m / 8q",
   pericias:[["Percepção","3d20+15"],["Iniciativa","4d20+15"],["Fortitude","3d20+15"],["Reflexos","4d20+15"],["Vontade","3d20+15"],["Atletismo","4d20+15"]],
   sentidos:["Percepção às cegas"],imunidades:["Dano balístico"],resistencias:[["Corte",10],["Impacto",10],["Perfuração",10],["Morte",20]],vulnerabilidades:["Energia"],presenca:"DT 30 · 6d6 mental",
   habilidades:[["Físico Paranormal","Pode saltar o dobro de seu deslocamento normal."],["Instinto Mortal","Quando está machucado, pode usar Hipnose mais facilmente e ampliar sua sequência de ataques."],["Comando","Impõe uma ordem simples a um alvo; Vontade DT 29 evita."],["Hipnose","Pode controlar mentalmente até três seres ao mesmo tempo; o alvo repete o teste de Vontade para se libertar."],["Reanimar Corpos","Uma vez por cena, anima corpos próximos usando a ficha do Esqueleto de Lodo."]],
@@ -4922,7 +4922,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 214 (FlipHTML5)",confirmada:true
  },
  18:{
-  elementos:["Morte","Energia"],atributos:{AGI:4,FOR:3,INT:1,PRE:2,VIG:3},defesa:29,pv:290,pvMachucado:145,deslocamento:"12m / 8q",
+  elementos:["Morte"],atributos:{AGI:4,FOR:3,INT:1,PRE:2,VIG:3},defesa:29,pv:290,pvMachucado:145,deslocamento:"12m / 8q",
   pericias:[["Percepção","2d20+10"],["Iniciativa","4d20+10"],["Fortitude","3d20+10"],["Reflexos","4d20+10"],["Vontade","2d20+5"]],
   sentidos:["Percepção às cegas"],imunidades:["Dano"],resistencias:[],vulnerabilidades:[],presenca:"DT 25 · 4d8 mental",
   habilidades:[["Multiplicação Melódica","Enquanto escuta a melodia que o originou, cria cópias que agem junto dele."],["Enigma de Medo","A melodia precisa tocar por quatro rodadas para remover sua imunidade a dano."],["Vomitar Lodo","As cópias podem lançar Lodo contra alvos próximos, causando dano de Morte e lentidão."]],
@@ -4954,7 +4954,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 221 (FlipHTML5)",confirmada:true
  },
  22:{
-  elementos:["Morte","Sangue"],atributos:{AGI:5,FOR:5,INT:3,PRE:4,VIG:5},defesa:50,pv:800,pvMachucado:400,deslocamento:"24m / 18q",
+  elementos:["Morte"],atributos:{AGI:5,FOR:5,INT:3,PRE:4,VIG:5},defesa:50,pv:800,pvMachucado:400,deslocamento:"24m / 18q",
   pericias:[["Percepção","6d20+25"],["Iniciativa","5d20+25"],["Fortitude","5d20+25"],["Reflexos","5d20+25"],["Vontade","4d20+15"],["Furtividade","5d20+23"],["Sobrevivência","5d20+20"]],
   sentidos:["Faro"],imunidades:[],resistencias:[["Corte",20],["Impacto",20],["Perfuração",20],["Morte",20]],vulnerabilidades:["Energia"],presenca:"DT 35 · 8d6 mental",
   habilidades:[["Caçador Veloz","Move-se em seu deslocamento normal sem penalidade em Furtividade."],["Regeneração Acelerada","Recupera 50 PV no início do turno; perde a habilidade ao resolver o Enigma de Medo."],["Senso de Direção Perfeito","Nunca se perde e recebe bônus em Percepção e Sobrevivência."],["Reverter","Seus golpes podem deixar o alvo enjoado."],["Rastrear e Abater","Causa dano adicional contra seres desprevenidos."]],
@@ -4970,7 +4970,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 226 (FlipHTML5)",confirmada:true
  },
  24:{
-  elementos:["Morte","Energia"],atributos:{AGI:4,FOR:2,INT:0,PRE:1,VIG:1},defesa:20,pv:65,pvMachucado:32,deslocamento:"12m / 8q",
+  elementos:["Morte"],atributos:{AGI:4,FOR:2,INT:0,PRE:1,VIG:1},defesa:20,pv:65,pvMachucado:32,deslocamento:"12m / 8q",
   pericias:[["Percepção","0"],["Iniciativa","4d20+5"],["Fortitude","0"],["Reflexos","4d20+10"],["Vontade","0"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Corte",5],["Impacto",5],["Perfuração",5],["Morte",10]],vulnerabilidades:["Energia"],presenca:"DT 15 · 3d6 mental",
   habilidades:[["Sucção","Ao acertar a mordida, prende o alvo e tenta retirar seu ar; dano recebido pode fazê-lo soltar."],["Enigma de Medo","Não há enigma específico indicado na ficha."]],
@@ -5010,7 +5010,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, pp. 238–239 (FlipHTML5)",confirmada:true
  },
  29:{
-  elementos:["Conhecimento","Energia"],atributos:{AGI:3,FOR:5,INT:5,PRE:5,VIG:3},defesa:50,pv:750,pvMachucado:375,deslocamento:"Voo 15m / 10q",
+  elementos:["Conhecimento"],atributos:{AGI:3,FOR:5,INT:5,PRE:5,VIG:3},defesa:50,pv:750,pvMachucado:375,deslocamento:"Voo 15m / 10q",
   pericias:[["Percepção","5d20+25"],["Iniciativa","3d20+20"],["Fortitude","3d20+15"],["Reflexos","3d20+20"],["Vontade","5d20+25"],["Ciência","5d20+20"],["Ocultismo","5d20+20"],["Furtividade","3d20+20"]],
   sentidos:["Percepção às cegas"],imunidades:["Dano"],resistencias:[],vulnerabilidades:["Sangue"],presenca:"DT 40 · 10d6 mental",
   habilidades:[["Comandar","Pode impor ordens mentais a alvos com Intelecto inferior."],["Apagar Memória","Altera ou apaga lembranças de uma vítima."],["Oblívio","Faz o alvo esquecer temporariamente sua presença."],["Incubar","Pode implantar uma manifestação no hospedeiro."],["Enigma de Medo","Investigar os sinais e decifrar suas intenções remove parte de sua imunidade."]],
@@ -5042,7 +5042,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 244 (FlipHTML5)",confirmada:true
  },
  33:{
-  elementos:["Conhecimento","Sangue","Morte"],atributos:{AGI:2,FOR:0,INT:4,PRE:4,VIG:1},defesa:15,pv:90,pvMachucado:45,deslocamento:"6m / 4q",
+  elementos:["Conhecimento"],atributos:{AGI:2,FOR:0,INT:4,PRE:4,VIG:1},defesa:15,pv:90,pvMachucado:45,deslocamento:"6m / 4q",
   pericias:[["Percepção","4d20"],["Iniciativa","2d20"],["Fortitude","0d20+10"],["Reflexos","2d20+10"],["Vontade","4d20+10"],["Furtividade","2d20+15"]],
   sentidos:["Percepção às cegas"],imunidades:["Dano, exceto dano causado pelo hospedeiro"],resistencias:[],vulnerabilidades:[],presenca:"DT 20 · 2d6 mental",
   habilidades:[["Devorar Culpa","Alimenta-se da culpa e dos traumas de um hospedeiro; pode criar um sonho compartilhado."],["Fixar","Aproxima-se de alguém dormindo para se prender ao hospedeiro."],["Ilusão","Constrói uma situação mental baseada em lembranças e sentimentos do alvo."],["Enigma de Medo","Cada manifestação pode exigir uma forma própria de resolver a ilusão."]],
@@ -5050,7 +5050,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 245 (FlipHTML5)",confirmada:true
  },
  34:{
-  elementos:["Conhecimento","Sangue"],atributos:{AGI:4,FOR:3,INT:3,PRE:3,VIG:3},defesa:41,pv:330,pvMachucado:165,deslocamento:"12m / 8q",
+  elementos:["Conhecimento"],atributos:{AGI:4,FOR:3,INT:3,PRE:3,VIG:3},defesa:41,pv:330,pvMachucado:165,deslocamento:"12m / 8q",
   pericias:[["Percepção","3d20+15"],["Iniciativa","4d20+15"],["Fortitude","3d20+15"],["Reflexos","4d20+15"],["Vontade","3d20+10"],["Furtividade","4d20+15"],["Ocultismo","3d20+15"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Corte",10],["Impacto",10],["Conhecimento",20]],vulnerabilidades:["Sangue"],presenca:"DT 25 · 6d6 mental",
   habilidades:[["Vulnerabilidade à Luz","Luz forte reduz sua Defesa e remove algumas habilidades de sombra."],["Desespero","O toque provoca desespero e efeitos mentais."],["Tentáculos das Sombras","Manipula sombras para alcançar alvos."],["Camuflagem","Esconde-se em áreas escuras e perde vantagem em ambientes muito iluminados."]],
@@ -5114,7 +5114,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 262 (FlipHTML5)",confirmada:true
  },
  42:{
-  elementos:["Energia","Sangue"],atributos:{AGI:3,FOR:3,INT:2,PRE:2,VIG:3},defesa:25,pv:160,pvMachucado:80,deslocamento:"9m / 6q",
+  elementos:["Energia"],atributos:{AGI:3,FOR:3,INT:2,PRE:2,VIG:3},defesa:25,pv:160,pvMachucado:80,deslocamento:"9m / 6q",
   pericias:[["Percepção","2d20+5"],["Iniciativa","3d20+10"],["Fortitude","3d20+10"],["Reflexos","3d20+5"],["Vontade","2d20"]],
   sentidos:["Visão no escuro"],imunidades:["Condições de paralisia"],resistencias:[["Balístico",10],["Corte",10],["Perfuração",10],["Energia",20]],vulnerabilidades:["Conhecimento"],presenca:"DT 15 · 2d6 mental",
   habilidades:[["Estados de Combate","Alterna entre quatro estados com funções diferentes."],["Regeneração Energética","Recupera 20 PV no início do turno enquanto mantiver estados disponíveis."],["Criar Barreira","Aumenta sua Defesa temporariamente."],["Reiniciar","Encerra uma condição que o afete."],["Desorientar","Seus pulsos energéticos podem deixar o alvo alquebrado ou atordoado."],["Enigma de Medo","Cada estado possui uma fraqueza própria; resolver todas desativa a criatura."]],
@@ -5122,7 +5122,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 264 (FlipHTML5)",confirmada:true
  },
  44:{
-  elementos:["Energia","Sangue"],atributos:{AGI:3,FOR:5,INT:1,PRE:1,VIG:5},defesa:25,pv:600,pvMachucado:300,deslocamento:"9m / 6q",
+  elementos:["Energia"],atributos:{AGI:3,FOR:5,INT:1,PRE:1,VIG:5},defesa:25,pv:600,pvMachucado:300,deslocamento:"9m / 6q",
   pericias:[["Percepção","0d20+10"],["Iniciativa","3d20+15"],["Fortitude","5d20+20"],["Reflexos","3d20+15"],["Vontade","0d20+15"]],
   sentidos:["Visão no escuro"],imunidades:[],resistencias:[["Balístico",20],["Corte",20],["Perfuração",20],["Energia",20]],vulnerabilidades:["Conhecimento"],presenca:"DT 35 · 8d6 mental",
   habilidades:[["Horda","Recebe metade do dano de efeitos que atingem apenas um ser e sofre o dobro de efeitos de área."],["Infecção","Seus golpes podem transmitir a manifestação viral."],["Consumação Insidiosa","Ao reduzir um alvo a 0 PV, recupera 50 PV."],["Atropelar","Percorre o dobro do deslocamento e afeta os seres no caminho."]],
@@ -5138,7 +5138,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 268 (FlipHTML5)",confirmada:true
  },
  46:{
-  elementos:["Energia","Conhecimento"],atributos:{AGI:3,FOR:2,INT:3,PRE:3,VIG:2},defesa:34,pv:220,pvMachucado:110,deslocamento:"Voo 18m / 12q",
+  elementos:["Energia"],atributos:{AGI:3,FOR:2,INT:3,PRE:3,VIG:2},defesa:34,pv:220,pvMachucado:110,deslocamento:"Voo 18m / 12q",
   pericias:[["Percepção","3d20+10"],["Iniciativa","3d20+10"],["Fortitude","2d20+5"],["Reflexos","3d20+10"],["Vontade","3d20+15"]],
   sentidos:["Visão no escuro"],imunidades:["Dano balístico","Dano de corte","Dano de perfuração"],resistencias:[["Impacto",10],["Energia",10]],vulnerabilidades:["Conhecimento"],presenca:"DT 25 · 4d8 mental",
   habilidades:[["Aura Desesperada","Seres próximos sofrem dano mental no começo do turno."],["Espírito Plasmático","É parcialmente intangível e atravessa obstáculos sólidos."],["Agarrão","Pode prender um alvo após acertá-lo."],["Grito de Desespero","Emite um grito que afeta mentalmente seres em alcance médio."]],
@@ -5146,7 +5146,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 270 (FlipHTML5)",confirmada:true
  },
  47:{
-  elementos:["Energia","Morte"],atributos:{AGI:4,FOR:2,INT:3,PRE:5,VIG:2},defesa:48,pv:560,pvMachucado:280,deslocamento:"12m / 8q",
+  elementos:["Energia"],atributos:{AGI:4,FOR:2,INT:3,PRE:5,VIG:2},defesa:48,pv:560,pvMachucado:280,deslocamento:"12m / 8q",
   pericias:[["Percepção","4d20+20"],["Iniciativa","5d20+25"],["Fortitude","2d20+15"],["Reflexos","4d20+20"],["Vontade","5d20+25"],["Furtividade","4d20+20"]],
   sentidos:["Visão no escuro"],imunidades:["Condições de paralisia"],resistencias:[["Balístico",20],["Corte",20],["Perfuração",20],["Energia",20]],vulnerabilidades:["Conhecimento"],presenca:"DT 40 · 10d6 mental",
   habilidades:[["Viajar pela Tela","Desmaterializa-se e reaparece em outra tela ou visor próximo."],["Tela Zumbificadora","Projeta imagens que causam dano mental e confusão."],["Prender na Tela","Aprisiona temporariamente um ser em sua tela."],["Enigma de Medo","Destruir a fita que originou a manifestação encerra a criatura."]],
@@ -5162,7 +5162,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, p. 273 (FlipHTML5)",confirmada:true
  },
  49:{
-  elementos:["Energia","Conhecimento"],atributos:{AGI:4,FOR:2,INT:3,PRE:4,VIG:2},defesa:34,pv:360,pvMachucado:180,deslocamento:"9m / 6q; escalada 9m / 6q",
+  elementos:["Energia"],atributos:{AGI:4,FOR:2,INT:3,PRE:4,VIG:2},defesa:34,pv:360,pvMachucado:180,deslocamento:"9m / 6q; escalada 9m / 6q",
   pericias:[["Percepção","4d20+15"],["Iniciativa","4d20+15"],["Fortitude","2d20+10"],["Reflexos","4d20+15"],["Vontade","4d20+15"],["Furtividade","+15 adicional"]],
   sentidos:["Visão no escuro"],imunidades:[],resistencias:[["Balístico",10],["Corte",10],["Perfuração",10],["Energia",20]],vulnerabilidades:["Conhecimento"],presenca:"DT 20 · 6d6 mental",
   habilidades:[["Invisibilidade Permanente","Recebe camuflagem total e bônus de Furtividade; alvos que não o veem ficam desprevenidos."],["Agarrão","Pode agarrar um alvo após acertá-lo."],["Devorar Memória","Afeta a mente de um alvo agarrado e pode fazê-lo esquecer uma pessoa."]],
@@ -5170,7 +5170,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, pp. 274–275 (FlipHTML5)",confirmada:true
  },
  50:{
-  elementos:["Energia","Conhecimento","Sangue","Morte","Medo"],atributos:{AGI:3,FOR:5,INT:3,PRE:4,VIG:4},defesa:45,pv:850,pvMachucado:425,deslocamento:"6m / 4q",
+  elementos:["Medo"],atributos:{AGI:3,FOR:5,INT:3,PRE:4,VIG:4},defesa:45,pv:850,pvMachucado:425,deslocamento:"6m / 4q",
   pericias:[["Percepção","3d20"],["Iniciativa","4d20+15"],["Fortitude","4d20+20"],["Reflexos","3d20+15"],["Vontade","4d20+25"]],
   sentidos:["Percepção às cegas"],imunidades:["Dano até resolver seu Enigma de Medo"],resistencias:[],vulnerabilidades:[],presenca:"DT 40 · 9d6 mental",
   habilidades:[["Criatura de Medo","É imune a dano até que a origem de sua manifestação seja descoberta."],["Enigma de Medo","Precisa ser confrontada com a causa de sua morte; ao resolver, perde a imunidade."],["Agarrar e Estrangular","Pode prender até dois alvos."],["Grito Rasgado","Emite um grito que afeta seres em alcance médio."],["Metamorfose","Pode assumir formas ligadas a elementos diferentes conforme as condições da cena."]],
