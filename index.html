@@ -849,6 +849,8 @@ let DB = { chars: [], camps: [], meta: { v: 1, tools: { dice: [], init: [], init
 let CUR = { char: null, camp: null, tab: 'ident' };
 let CTAB = 'info';
 let CHQ = '';
+let CHCLASS = '';
+let CHCAMP = '';
 let saveTimer = null;
 const TIMER = { sec: 0, run: false, iv: null };
 const LS_OK = (function () { try { localStorage.setItem('__k_test', '1'); localStorage.removeItem('__k_test'); return true; } catch (e) { return false; } })();
@@ -1300,9 +1302,32 @@ function renderChars() {
     <div><div class="eyebrow">Registro</div><h1>Agentes</h1><div class="sub">${DB.chars.length} ficha${DB.chars.length === 1 ? '' : 's'} neste navegador</div></div>
     <div class="actions"><button class="btn primary" onclick="createChar()">＋ Novo agente</button></div>
   </div>
-  <div class="field" style="max-width:320px;margin-bottom:16px">
-    <label for="chQ">Buscar por nome, jogador ou classe</label>
-    <input id="chQ" placeholder="Ex.: Helena" value="${esc(CHQ)}" oninput="CHQ=this.value;renderCharsGrid()">
+  <div class="panel" style="margin-bottom:16px">
+    <div class="grid g3" style="align-items:end">
+      <div class="field">
+        <label for="chQ">Buscar agente</label>
+        <input id="chQ" placeholder="Nome, jogador ou trilha…" value="${esc(CHQ)}" oninput="CHQ=this.value;renderCharsGrid()">
+      </div>
+      <div class="field">
+        <label for="chClass">Filtrar por classe</label>
+        <select id="chClass" onchange="CHCLASS=this.value;renderCharsGrid()">
+          <option value="">Todas as classes</option>
+          ${CLASSES.map(v => `<option value="${esc(v)}"${CHCLASS === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label for="chCamp">Filtrar por campanha</label>
+        <select id="chCamp" onchange="CHCAMP=this.value;renderCharsGrid()">
+          <option value="">Todas as campanhas</option>
+          <option value="__none"${CHCAMP === '__none' ? ' selected' : ''}>Sem campanha</option>
+          ${DB.camps.map(k => `<option value="${esc(k.id)}"${CHCAMP === k.id ? ' selected' : ''}>${esc(k.name)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap">
+      <span class="hint" id="charsResultCount">Mostrando agentes</span>
+      <button class="btn sm ghost" type="button" onclick="CHQ='';CHCLASS='';CHCAMP='';renderChars()">Limpar filtros</button>
+    </div>
   </div>
   <div id="charsGrid"></div>`;
   renderCharsGrid();
@@ -1312,12 +1337,17 @@ function renderCharsGrid() {
   if (!box) return;
   const q = CHQ.toLowerCase().trim();
   const list = DB.chars.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(function (c) {
-    if (!q) return true;
-    return (c.name || '').toLowerCase().indexOf(q) >= 0 || (c.player || '').toLowerCase().indexOf(q) >= 0 ||
-      (c.classe || '').toLowerCase().indexOf(q) >= 0 || (c.trilha || '').toLowerCase().indexOf(q) >= 0;
+    const matchesText = !q || (c.name || '').toLowerCase().includes(q) ||
+      (c.player || '').toLowerCase().includes(q) || (c.classe || '').toLowerCase().includes(q) ||
+      (c.trilha || '').toLowerCase().includes(q);
+    const matchesClass = !CHCLASS || c.classe === CHCLASS;
+    const matchesCamp = !CHCAMP || (CHCAMP === '__none' ? !c.campId : c.campId === CHCAMP);
+    return matchesText && matchesClass && matchesCamp;
   });
+  const count = $('#charsResultCount');
+  if (count) count.textContent = `Mostrando ${list.length} de ${DB.chars.length} agente${DB.chars.length === 1 ? '' : 's'}`;
   if (!list.length) {
-    box.innerHTML = `<div class="empty"><b>${q ? 'Nada encontrado' : 'Nenhum agente registrado'}</b>${q ? 'Tente outro nome.' : 'Crie sua primeira ficha para começar a investigar.'}<div><button class="btn primary" onclick="${q ? "CHQ='';renderChars()" : 'createChar()'}">${q ? 'Limpar busca' : '＋ Novo agente'}</button></div></div>`;
+    box.innerHTML = `<div class="empty"><b>${q || CHCLASS || CHCAMP ? 'Nenhum agente encontrado' : 'Nenhum agente registrado'}</b>${q || CHCLASS || CHCAMP ? 'Tente alterar ou limpar os filtros.' : 'Crie sua primeira ficha para começar a investigar.'}<div><button class="btn primary" onclick="${q || CHCLASS || CHCAMP ? "CHQ='';CHCLASS='';CHCAMP='';renderChars()" : 'createChar()'}">${q || CHCLASS || CHCAMP ? 'Limpar filtros' : '＋ Novo agente'}</button></div></div>`;
     return;
   }
   box.innerHTML = `<div class="card-list">${list.map(function (c) {
