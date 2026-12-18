@@ -4752,6 +4752,7 @@ function threatArt(t,detail){
 }
 function safe(v){return esc(String(v));}
 function threatElements(t){
+ if(t.id===43)return ['Energia'];
  var sheet=KAN_THREAT_SHEETS[t.id];
  if(sheet&&Array.isArray(sheet.elementos)&&sheet.elementos.length)return sheet.elementos;
  if(t.tipo!=='Criatura')return ['Mundanas'];
@@ -4808,7 +4809,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.2, pp. 182–183",confirmada:true
  },
  3:{
-  elementos:["Sangue","Medo"],atributos:{AGI:4,FOR:5,INT:3,PRE:4,VIG:5},defesa:58,pv:1200,pvMachucado:600,deslocamento:"15m / 10q",
+  elementos:["Sangue"],atributos:{AGI:4,FOR:5,INT:3,PRE:4,VIG:5},defesa:58,pv:1200,pvMachucado:600,deslocamento:"15m / 10q",
   pericias:[["Percepção","4d20+20"],["Iniciativa","4d20+20"],["Fortitude","5d20+30"],["Reflexos","4d20+25"],["Vontade","4d20+20"],["Atletismo","5d20+20"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Dano",50]],vulnerabilidades:["Morte"],presenca:"DT 45 · 9d8 mental",
   habilidades:[["Agarrão","Ao acertar Tentáculos Espinhentos, pode agarrar o alvo; mantém até quatro personagens agarrados."],["Instinto Aniquilador","Quando um personagem em alcance curto se movimenta mais de 3m, a Aniquilação pode atacar com Tentáculos Espinhentos."],["Apertar e Destruir","No início do turno, aperta os personagens agarrados, causando 40 pontos de dano de Sangue."],["Bater as Asas","Afeta personagens em alcance longo com dano mental, empurrão e atordoamento; Fortitude DT 40 reduz o dano e evita os efeitos."],["Estrangulamento Final","Desloca-se até 15m e pode agarrar e asfixiar personagens adjacentes durante o movimento."],["Tempestade de Espinhos","Uma vez por cena, afeta personagens em alcance médio; ao usar, perde Disparo de Espinhos até o fim da cena."],["Enigma de Medo","É desconhecido. Quando resolvido, remove a resistência a dano e Tempestade de Espinhos."]],
@@ -4824,7 +4825,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.2, pp. 187–188",confirmada:true
  },
  5:{
-  elementos:["Sangue","Morte","Medo"],atributos:{AGI:2,FOR:3,INT:1,PRE:2,VIG:2},defesa:20,pv:105,pvMachucado:52,deslocamento:"12m / 8q",
+  elementos:["Morte","Medo"],atributos:{AGI:2,FOR:3,INT:1,PRE:2,VIG:2},defesa:20,pv:105,pvMachucado:52,deslocamento:"12m / 8q",
   pericias:[["Percepção","2d20+10"],["Iniciativa","2d20"],["Fortitude","2d20+10"],["Reflexos","2d20+5"],["Vontade","2d20"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Impacto",10],["Perfuração",10],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 20 · 3d6 mental",
   habilidades:[["Consumir","Precisa consumir sete corpos para desbloquear todas as habilidades; consome um corpo adjacente com uma ação padrão."],["Arremessar (Flor Rosa)","Arremessa um personagem em alcance curto; causa dano de impacto e pode derrubá-lo. A flor murcha com fertilizante."],["Chuva de Ácido (Flor Vermelha)","Afeta personagens em alcance curto; Fortitude DT 15 reduz o dano à metade. A flor murcha com agrotóxico."],["Espinhos (Flor Amarela)","Dispara espinhos contra até três alvos em alcance médio; Reflexos DT 15 reduz o dano à metade. A flor murcha ao sofrer dano de fogo suficiente."],["Grito Devastador (Flor Roxa)","Pode deixar personagens em alcance curto confusos; Vontade DT 15 evita. A flor murcha ao entrar em contato com bulbo de bravo purpulis."],["Miasma Fétido (Flor Azul)","Afeta personagens em alcance curto com enjoo; Fortitude DT 15 reduz a duração. A flor murcha ao sofrer dano de eletricidade ou Energia."],["Prisão de Tentáculos (Flor Verde)","Pode agarrar um personagem em alcance curto com tentáculos; eles possuem 20 PV. A flor murcha ao ser molhada em água corrente."],["Visão Macabra (Flor Laranja)","Afeta personagens em alcance médio com dano mental; Vontade DT 15 reduz à metade. A flor murcha ao sofrer dano de corte suficiente."]],
@@ -4853,7 +4854,7 @@ var KAN_THREAT_SHEETS={
   acoes:[],fonte:"Livro de Regras v1.2, p. 194–197"
  },
  9:{
-  elementos:["Sangue","Energia"],atributos:{AGI:4,FOR:3,INT:2,PRE:2,VIG:3},defesa:28,pv:240,pvMachucado:120,deslocamento:"9m / 6q (forma líquida: 36m / 24q)",
+  elementos:["Medo"],atributos:{AGI:4,FOR:3,INT:2,PRE:2,VIG:3},defesa:28,pv:240,pvMachucado:120,deslocamento:"9m / 6q (forma líquida: 36m / 24q)",
   pericias:[["Percepção","2d20+5"],["Iniciativa","4d20+10"],["Fortitude","3d20+10"],["Reflexos","4d20+10"],["Vontade","2d20+5"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Energia",10],["Impacto",10],["Perfuração",10],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 25 · 4d8 mental",
   habilidades:[["Forma líquida","Pode se deslocar por encanamentos e espaços estreitos."],["Sugar sangue","Pode recuperar vitalidade ao consumir um corpo elegível."],["Enigma de Medo","A investigação do sistema hidráulico do local revela como limitar sua movimentação e forçar sua manifestação física."]],
@@ -5169,7 +5170,7 @@ var KAN_THREAT_SHEETS={
   fonte:"Livro de Regras v1.3, pp. 274–275 (FlipHTML5)",confirmada:true
  },
  50:{
-  elementos:["Energia","Conhecimento","Sangue","Morte"],atributos:{AGI:3,FOR:5,INT:3,PRE:4,VIG:4},defesa:45,pv:850,pvMachucado:425,deslocamento:"6m / 4q",
+  elementos:["Energia","Conhecimento","Sangue","Morte","Medo"],atributos:{AGI:3,FOR:5,INT:3,PRE:4,VIG:4},defesa:45,pv:850,pvMachucado:425,deslocamento:"6m / 4q",
   pericias:[["Percepção","3d20"],["Iniciativa","4d20+15"],["Fortitude","4d20+20"],["Reflexos","3d20+15"],["Vontade","4d20+25"]],
   sentidos:["Percepção às cegas"],imunidades:["Dano até resolver seu Enigma de Medo"],resistencias:[],vulnerabilidades:[],presenca:"DT 40 · 9d6 mental",
   habilidades:[["Criatura de Medo","É imune a dano até que a origem de sua manifestação seja descoberta."],["Enigma de Medo","Precisa ser confrontada com a causa de sua morte; ao resolver, perde a imunidade."],["Agarrar e Estrangular","Pode prender até dois alvos."],["Grito Rasgado","Emite um grito que afeta seres em alcance médio."],["Metamorfose","Pode assumir formas ligadas a elementos diferentes conforme as condições da cena."]],
