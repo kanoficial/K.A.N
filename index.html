@@ -1493,22 +1493,37 @@ function paneFor(k, c) {
   return paneIdent(c);
 }
 
-/* ---------- DESCRIÇÕES DAS CLASSES ---------- */
-function classDescription(classe) {
-  const descriptions = {
-    Mundano: 'Uma pessoa comum diante do paranormal. É uma escolha para personagens que não seguem uma especialização de combate, investigação ou ocultismo, permitindo desenvolver um conceito mais livre.',
-    Combatente: 'Especialista em confronto e proteção do grupo. É a classe voltada para quem encara ameaças de frente, domina técnicas de combate e aguenta situações perigosas.',
-    Especialista: 'Investigador versátil, preparado para resolver problemas com conhecimento, percepção, estratégia e perícias. Brilha ao encontrar pistas, superar obstáculos e apoiar a equipe.',
-    Ocultista: 'Estudioso do Outro Lado, capaz de compreender e utilizar rituais. Lida diretamente com o paranormal e usa esse conhecimento para alterar o rumo das situações.'
-  };
-  return descriptions[classe] || 'Escolha uma classe para ver sua descrição.';
+/* ---------- GUIA DAS CLASSES ---------- */
+const CLASS_GUIDES = {
+  Combatente: { intro:'Classe voltada ao confronto direto, à proteção dos aliados e ao domínio de técnicas de batalha.', stats:['20 + Vigor','4 + Vigor','2 + Presença','2 + Presença','12','3'], skills:'Luta ou Pontaria; Fortitude ou Reflexos; e mais 1 + Intelecto perícias à escolha.', prof:'Armas simples, táticas e proteções leves.',
+    progression:[['5%','Ataque especial (2 PE, +5)'],['10%','Habilidade de trilha'],['15%','Poder de combatente'],['20%','Aumento de atributo'],['25%','Ataque especial (3 PE, +10)'],['30%','Poder de combatente'],['35%','Grau de treinamento'],['40%','Habilidade de trilha'],['45%','Poder de combatente'],['50%','Aumento de atributo e versatilidade'],['55%','Ataque especial (4 PE, +15)'],['60%','Poder de combatente'],['65%','Habilidade de trilha'],['70%','Grau de treinamento'],['75%','Poder de combatente'],['80%','Aumento de atributo'],['85%','Ataque especial (5 PE, +20)'],['90%','Poder de combatente'],['95%','Aumento de atributo'],['99%','Habilidade de trilha']],
+    abilities:[['Ataque Especial','Ao atacar, pode gastar PE para receber bônus de +5 no teste de ataque ou no dano. O custo aumenta para ampliar o bônus.'],['Habilidade de Trilha','Escolha uma trilha em NEX 10%; recebe novos poderes em 40%, 65% e 99%.'],['Poder de Combatente','Recebe poderes da classe a partir de NEX 15%, conforme a progressão.']],
+    powers:'Armamento Pesado|Artista Marcial|Ataque de Oportunidade|Combater com Duas Armas|Combate Defensivo|Golpe Demolidor|Golpe Pesado|Incansável|Presteza Atlética|Proteção Pesada|Reflexos Defensivos|Saque Rápido|Segurar o Gatilho|Sentido Tático|Tanque de Guerra|Tiro Certeiro|Tiro de Cobertura|Transcender|Treinamento em Perícia',
+    tracks:[['Aniquilador','Especialização no uso eficiente de armas.','A Favorita|Técnica Secreta|Técnica Sublime|Máquina de Matar'],['Comandante de Campo','Coordena os aliados e aproveita oportunidades durante confrontos.','Inspirar Confiança|Estrategista|Brecha na Guarda|Oficial Comandante'],['Guerreiro','Aprimora o corpo e as técnicas de combate físico.','Técnica Letal|Revidar|Força Opressora|Potência Máxima'],['Operações Especiais','Preparo, precisão e posicionamento tático.','Iniciativa Aprimorada|Ataque Extra|Surto de Adrenalina|Sempre Alerta'],['Tropa de Choque','Resistência e proteção dos companheiros.','Casca Grossa|Cai Dentro|Duro de Matar|Inquebrável']]
+  },
+  Especialista: { intro:'Classe que usa conhecimento, raciocínio, técnica e improviso para investigar mistérios e resolver problemas.', stats:['16 + Vigor','3 + Vigor','3 + Presença','3 + Presença','16','4'], skills:'Escolha 7 + Intelecto perícias para ser treinado.', prof:'Armas simples e proteções leves.',
+    progression:[['5%','Eclético; Perito (2 PE, +1d6)'],['10%','Habilidade de trilha'],['15%','Poder de especialista'],['20%','Aumento de atributo'],['25%','Perito (3 PE, +1d8)'],['30%','Poder de especialista'],['35%','Grau de treinamento'],['40%','Engenhosidade (veterano); habilidade de trilha'],['45%','Poder de especialista'],['50%','Aumento de atributo e versatilidade'],['55%','Perito (4 PE, +1d10)'],['60%','Poder de especialista'],['65%','Habilidade de trilha'],['70%','Grau de treinamento'],['75%','Engenhosidade (expert); poder de especialista'],['80%','Aumento de atributo'],['85%','Perito (5 PE, +1d12)'],['90%','Poder de especialista'],['95%','Aumento de atributo'],['99%','Habilidade de trilha']],
+    abilities:[['Eclético','Pode gastar 2 PE em um teste para receber os benefícios de treinamento naquela perícia.'],['Perito','Escolha duas perícias treinadas, exceto Luta e Pontaria. Pode gastar PE para adicionar um dado ao teste; o dado melhora com o NEX.'],['Habilidade de Trilha','Escolha uma trilha em NEX 10%; recebe novos poderes em 40%, 65% e 99%.'],['Poder de Especialista','Recebe poderes da classe a partir de NEX 15%, conforme a progressão.']],
+    powers:'Artista Marcial|Balística Avançada|Conhecimento Aplicado|Engenhosidade|Hacker|Mãos Rápidas|Mochila de Utilidades|Movimento Tático|Na Trilha Certa|Nerd|Ninja Urbano|Pensamento Ágil|Perito em Explosivos|Primeira Impressão|Transcender|Treinamento em Perícia',
+    tracks:[['Atirador de Elite','Precisão e neutralização de ameaças à distância.','Mira de Elite|Disparo Letal|Disparo Impactante|Atirar para Matar'],['Infiltrador','Infiltração, agilidade e superação discreta de obstáculos.','Ataque Furtivo|Gatuno|Assassinar|Sombra Fugaz'],['Médico de Campo','Atendimento médico em situações de emergência. Requer treinamento em Medicina e kit de medicina.','Paramédico|Equipe de Trauma|Resgate|Reanimação'],['Negociador','Comunicação e influência para resolver situações difíceis.','Eloquência|Discurso Motivador|Eu Conheço um Cara|Truque de Mestre'],['Técnico','Manutenção, reparos e improvisação de soluções técnicas.','Inventário Otimizado|Remendão|Improvisar|Preparado para Tudo']]
+  },
+  Ocultista: { intro:'Classe dedicada ao estudo do Outro Lado e ao uso de rituais para investigar e enfrentar o paranormal.', stats:['12 + Vigor','2 + Vigor','4 + Presença','4 + Presença','20','5'], skills:'Ocultismo e Vontade, mais 3 + Intelecto perícias à escolha.', prof:'Armas simples.',
+    progression:[['5%','Escolhido pelo Outro Lado (1º círculo)'],['10%','Habilidade de trilha'],['15%','Poder de ocultista'],['20%','Aumento de atributo'],['25%','Escolhido pelo Outro Lado (2º círculo)'],['30%','Poder de ocultista'],['35%','Grau de treinamento'],['40%','Habilidade de trilha'],['45%','Poder de ocultista'],['50%','Aumento de atributo e versatilidade'],['55%','Escolhido pelo Outro Lado (3º círculo)'],['60%','Poder de ocultista'],['65%','Habilidade de trilha'],['70%','Grau de treinamento'],['75%','Poder de ocultista'],['80%','Aumento de atributo'],['85%','Escolhido pelo Outro Lado (4º círculo)'],['90%','Poder de ocultista'],['95%','Aumento de atributo'],['99%','Habilidade de trilha']],
+    abilities:[['Escolhido pelo Outro Lado','Permite conjurar rituais. O círculo máximo aumenta nos NEX 25%, 55% e 85%; começa com três rituais de 1º círculo e aprende um ritual adicional ao avançar de NEX.'],['Habilidade de Trilha','Escolha uma trilha em NEX 10%; recebe novos poderes em 40%, 65% e 99%.'],['Poder de Ocultista','Recebe poderes da classe a partir de NEX 15%, conforme a progressão.']],
+    powers:'Camuflar Ocultismo|Criar Selo|Envolto em Mistério|Especialista em Elemento|Ferramentas Paranormais|Fluxo de Poder|Guiado pelo Paranormal|Identificação Paranormal|Improvisar Componentes|Intuição Paranormal|Mestre em Elemento|Ritual Potente|Ritual Predileto|Tatuagem Ritualística|Transcender|Treinamento em Perícia',
+    tracks:[['Conduíte','Aprimora alcance, velocidade e controle da conjuração.','Ampliar Ritual|Acelerar Ritual|Anular Ritual|Canalizar o Medo'],['Flagelador','Transforma dor e sofrimento em recursos para suas capacidades paranormais.','Poder do Flagelo|Abraçar a Dor|Absorver Agonia|Medo Tangível'],['Graduado','Estudo aprofundado e maior domínio de rituais.','Saber Ampliado|Grimório Ritualístico|Rituais Eficientes|Conhecendo o Medo'],['Intuitivo','Fortalece a mente e a vontade contra influências paranormais.','Mente Sã|Presença Poderosa|Inabalável|Presença do Medo'],['Lâmina Paranormal','Une conjuração e técnicas de combate com armas.','Lâmina Maldita|Gladiador Paranormal|Conjuração Marcial|Lâmina do Medo']]
+  }
+};
+function classDescription(classe) { const g=CLASS_GUIDES[classe]; return g ? g.intro : 'Escolha uma classe para consultar suas informações.'; }
+function classGuideHtml(classe) {
+  const g=CLASS_GUIDES[classe]; if(!g) return '';
+  const escText=v=>esc(String(v));
+  const statNames=['PV inicial','PV por NEX','PE inicial','PE por NEX','Sanidade inicial','Sanidade por NEX'];
+  return '<section class="panel class-guide" style="margin-top:14px"><h3>Características de '+escText(classe)+'</h3><p class="hint">'+escText(g.intro)+'</p><div class="grid g3">'+g.stats.map((v,i)=>'<div class="mini-stat"><span class="hint">'+statNames[i]+'</span><strong>'+escText(v)+'</strong></div>').join('')+'</div><h4>Perícias treinadas</h4><p>'+escText(g.skills)+'</p><h4>Proficiências</h4><p>'+escText(g.prof)+'</p><h3>Progressão por NEX</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>NEX</th><th>Habilidades</th></tr></thead><tbody>'+g.progression.map(v=>'<tr><td><strong>'+escText(v[0])+'</strong></td><td>'+escText(v[1])+'</td></tr>').join('')+'</tbody></table></div><h3>Habilidades de '+escText(classe)+'</h3>'+g.abilities.map(v=>'<p class="class-entry"><strong>'+escText(v[0])+'.</strong> '+escText(v[1])+'</p>').join('')+'<h3>Poderes de '+escText(classe)+'</h3><div class="class-tags">'+g.powers.split('|').map(v=>'<span>'+escText(v)+'</span>').join('')+'</div><h3>Trilhas de '+escText(classe)+'</h3>'+g.tracks.map(v=>'<article class="class-track"><h4>'+escText(v[0])+'</h4><p>'+escText(v[1])+'</p><ol>'+v[2].split('|').map((p,i)=>'<li><strong>NEX '+[10,40,65,99][i]+'% — '+escText(p)+'</strong></li>').join('')+'</ol></article>').join('')+'</section>';
 }
-function updateClassDescription(classe) {
-  const el = $('#classDescription');
-  if (el) el.textContent = classDescription(classe);
-}
+function updateClassDescription(classe) { const el=$('#classDescription'); if(el) el.innerHTML=classGuideHtml(classe); }
 
-/* ---------- IDENTIFICAÇÃO ---------- */
+/* ---------- IDENTIFICAÇÃO ---------- *//* ---------- IDENTIFICAÇÃO ---------- */
 function paneIdent(c) {
   const camp = c.campId ? getCamp(c.campId) : null;
   return `
@@ -1521,7 +1536,7 @@ function paneIdent(c) {
         <input id="fPlayer" data-f="player" value="${esc(c.player)}" placeholder="Quem interpreta"></div>
       <div class="field"><label for="fClasse">Classe</label>
         <select id="fClasse" data-f="classe" onchange="updateClassDescription(this.value)">${CLASSES.map(v => `<option value="${v}"${c.classe === v ? ' selected' : ''}>${v}</option>`).join('')}</select>
-        <p class="hint" id="classDescription" style="margin:7px 0 0;line-height:1.5">${classDescription(c.classe)}</p></div>
+        <div id="classDescription">${classGuideHtml(c.classe)}</div></div>
       <div class="field"><label for="fOrigem">Origem</label>
         <select id="fOrigem" data-f="origem">${ORIGENS.map(v => `<option value="${v}"${c.origem === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="field"><label for="fTrilha">Trilha</label>
