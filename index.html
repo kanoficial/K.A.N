@@ -552,6 +552,17 @@ footer b{color:var(--txt2)}
 .threats-intro{margin:34px 0 18px}
 .threats-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
 .threats-tools input{flex:1;min-width:220px}
+.threat-element-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 8px}
+.threat-element-tab{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);border-radius:9px;padding:10px 16px;font:700 12px inherit;letter-spacing:.06em;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.threat-element-tab:hover{border-color:var(--element-color,#b3121f);transform:translateY(-1px)}
+.threat-element-tab.active{background:color-mix(in srgb,var(--element-color,#b3121f) 18%,var(--panel2));border-color:var(--element-color,#b3121f);box-shadow:0 0 0 1px color-mix(in srgb,var(--element-color,#b3121f) 25%,transparent);color:#fff}
+.threat-element-tab[data-element="Sangue"]{--element-color:#e53945}
+.threat-element-tab[data-element="Morte"]{--element-color:#a5a9b0}
+.threat-element-tab[data-element="Conhecimento"]{--element-color:#e6bd45}
+.threat-element-tab[data-element="Energia"]{--element-color:#b66cff}
+.threat-element-tab[data-element="Medo"]{--element-color:#f2f0f4}
+.threat-element-tab[data-element="Mundanas"]{--element-color:#9b9298}
+@media(max-width:520px){.threat-element-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.threat-element-tab{padding:11px 8px}}
 .threats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.threat-element-group{margin-top:22px}.threat-element-group:first-child{margin-top:8px}.threat-element-heading{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--element-color,#c8c0c5);border-bottom:1px solid var(--element-color,#777);border-left:4px solid var(--element-color,#777);padding:0 0 9px 10px;margin:0 0 13px;text-shadow:0 0 14px color-mix(in srgb,var(--element-color,#777) 28%,transparent)}.threat-element-heading[data-element="Sangue"]{--element-color:#e53945}.threat-element-heading[data-element="Morte"]{--element-color:#a5a9b0}.threat-element-heading[data-element="Conhecimento"]{--element-color:#e6bd45}.threat-element-heading[data-element="Energia"]{--element-color:#b66cff}.threat-element-heading[data-element="Medo"]{--element-color:#f2f0f4}.threat-element-heading[data-element="Mundanas"],.threat-element-heading[data-element="A classificar"]{--element-color:#9b9298}.threat-element-group .threats-grid{margin-bottom:8px}.threat-meta .threat-element-chip{font-weight:700;border-color:var(--element-color);color:var(--element-color);background:color-mix(in srgb,var(--element-color) 12%,transparent)}.threat-element-chip[data-element="Sangue"]{--element-color:#e53945}.threat-element-chip[data-element="Morte"]{--element-color:#a5a9b0}.threat-element-chip[data-element="Conhecimento"]{--element-color:#e6bd45}.threat-element-chip[data-element="Energia"]{--element-color:#b66cff}.threat-element-chip[data-element="Medo"]{--element-color:#f2f0f4}.threat-element-chip[data-element="Mundanas"],.threat-element-chip[data-element="A classificar"]{--element-color:#9b9298}
 .threat-card{padding:0;overflow:hidden;cursor:pointer;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:inherit;transition:transform .16s,border-color .16s}
 .threat-card:hover{transform:translateY(-3px);border-color:var(--red)}
@@ -4761,21 +4772,21 @@ function threatElements(t){
 function threatCard(t){
  return '<button class="threat-card" type="button" data-id="'+t.id+'">'+threatArt(t,false)+'<span class="threat-card-name">'+safe(t.nome)+'</span></button>';
 }
+var selectedThreatElement='';
 window.renderThreatCatalog=function(){
  var h=document.getElementById('v-threats');if(!h)return;
- h.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Ameaças por elemento</h2><p>Cada ameaça aparece somente em seu elemento principal, conforme sua classificação.</p><p class="hint">As imagens só são exibidas quando a correspondência com a criatura e a fonte podem ser confirmadas. Imagens ainda não verificadas não são substituídas por desenhos genéricos. Conteúdo de fã não oficial. <a href="https://ordemparanormal.com.br/licenca" target="_blank" rel="noopener">Licença da Comunidade</a>.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome" aria-label="Pesquisar ameaça"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div id="threatGroups"></div></section>';
- document.getElementById('threatSearch').addEventListener('input',window.filterThreatCatalog);window.filterThreatCatalog();
+ h.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Ameaças por elemento</h2><p>Escolha um elemento para ver somente as ameaças dessa categoria.</p><p class="hint">As imagens só são exibidas quando a correspondência com a criatura e a fonte podem ser confirmadas. Imagens ainda não verificadas não são substituídas por desenhos genéricos. Conteúdo de fã não oficial. <a href="https://ordemparanormal.com.br/licenca" target="_blank" rel="noopener">Licença da Comunidade</a>.</p></section><section class="panel"><nav class="threat-element-tabs" aria-label="Filtrar ameaças por elemento"><button type="button" class="threat-element-tab" data-element="Medo" aria-pressed="false">Medo</button><button type="button" class="threat-element-tab" data-element="Conhecimento" aria-pressed="false">Conhecimento</button><button type="button" class="threat-element-tab" data-element="Sangue" aria-pressed="false">Sangue</button><button type="button" class="threat-element-tab" data-element="Morte" aria-pressed="false">Morte</button><button type="button" class="threat-element-tab" data-element="Energia" aria-pressed="false">Energia</button><button type="button" class="threat-element-tab" data-element="Mundanas" aria-pressed="false">Mundano</button></nav><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome" aria-label="Pesquisar ameaça"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div id="threatGroups"><div class="empty">Selecione um elemento para listar as ameaças.</div></div></section>';
+ h.querySelectorAll('.threat-element-tab').forEach(function(b){b.addEventListener('click',function(){selectedThreatElement=b.dataset.element;window.filterThreatCatalog();});});
+ document.getElementById('threatSearch').addEventListener('input',window.filterThreatCatalog);
+ selectedThreatElement='';
 };
 window.filterThreatCatalog=function(){
  var root=document.getElementById('threatGroups');if(!root)return;
  var q=(document.getElementById('threatSearch').value||'').trim().toLocaleLowerCase('pt-BR');
- var all=KAN_THREATS.filter(function(t){return t.nome.toLocaleLowerCase('pt-BR').includes(q);});
- var order=['Sangue','Morte','Conhecimento','Energia','Medo','Mundanas','A classificar'];
- root.innerHTML=order.map(function(element){
-  var items=all.filter(function(t){return threatElements(t).includes(element);});
-  if(!items.length)return '';
-  return '<section class="threat-element-group"><h3 class="threat-element-heading" data-element="'+safe(element)+'">'+safe(element)+'</h3><div class="threats-grid">'+items.map(threatCard).join('')+'</div></section>';
- }).join('')||'<div class="empty">Nenhuma ameaça encontrada.</div>';
+ document.querySelectorAll('.threat-element-tab').forEach(function(b){var active=b.dataset.element===selectedThreatElement;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});
+ if(!selectedThreatElement){root.innerHTML='<div class="empty">Selecione um elemento para listar as ameaças.</div>';return;}
+ var items=KAN_THREATS.filter(function(t){return threatElements(t).includes(selectedThreatElement)&&t.nome.toLocaleLowerCase('pt-BR').includes(q);});
+ root.innerHTML=items.length?'<section class="threat-element-group"><h3 class="threat-element-heading" data-element="'+safe(selectedThreatElement)+'">'+(selectedThreatElement==='Mundanas'?'Mundano':safe(selectedThreatElement))+'</h3><div class="threats-grid">'+items.map(threatCard).join('')+'</div></section>':'<div class="empty">Nenhuma ameaça encontrada nessa categoria.</div>';
  root.querySelectorAll('[data-id]').forEach(function(b){b.addEventListener('click',function(){window.previewThreat(Number(b.dataset.id));});});
 };
 window.previewThreat=function(id){
