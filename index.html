@@ -577,9 +577,28 @@ const KAN_THREATS = [
 ['Enxame de abelhas',10,'Animal (enxame)','Médio'],['Enxame de ratos',10,'Animal (enxame)','Médio'],
 ['Jacaré',40,'Animal','Grande'],['Javaporco',20,'Animal','Médio'],['Onça-pintada',40,'Animal','Médio'],['Succuri',40,'Animal','Grande']
 ].map(function(x,i){return {id:i+1,nome:x[0],vd:x[1],tipo:x[2],tamanho:x[3],imagem:x[4]||''};});
+function threatIllustration(t){
+ var seed=t.id||1, palettes=['#a82b43','#7d496d','#9b6a38','#4f8190','#826a9d','#a14e35','#557d5a','#9a344c'];
+ var accent=palettes[(seed*7)%palettes.length], shape=seed%4, kind=String(t.tipo||'').toLowerCase();
+ var figure=kind.indexOf('pessoa')>=0
+  ? '<path d="M112 186 Q116 135 145 126 L145 108 Q126 96 130 70 Q134 42 160 42 Q186 42 190 70 Q194 96 175 108 L175 126 Q204 135 208 186Z"/>'
+  : kind.indexOf('animal')>=0
+  ? '<path d="M58 150 Q72 112 119 112 L145 88 L173 112 Q221 103 254 143 L239 158 L222 151 L215 190 L196 190 L190 154 L117 154 L108 190 L89 190 L91 153 L68 166Z"/><path d="M239 142 Q270 119 277 91" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>'
+  : shape===0
+  ? '<path d="M91 184 Q73 147 98 118 L111 82 L139 93 L160 54 L181 93 L209 82 L222 118 Q247 147 229 184Z"/>'
+  : shape===1
+  ? '<path d="M82 185 Q64 139 105 113 L112 76 L142 89 L160 48 L178 89 L208 76 L215 113 Q256 139 238 185Z"/>'
+  : shape===2
+  ? '<path d="M92 186 Q79 146 104 121 Q92 90 126 84 L140 54 L160 80 L180 54 L194 84 Q228 90 216 121 Q241 146 228 186Z"/>'
+  : '<path d="M86 185 Q73 146 106 120 L99 89 L135 99 L160 52 L185 99 L221 89 L214 120 Q247 146 234 185Z"/>';
+ var horns=kind.indexOf('pessoa')>=0?'':'<path d="M128 79 L108 38 L145 67 M192 79 L212 38 L175 67" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
+ var tentacles=kind.indexOf('animal')>=0||kind.indexOf('pessoa')>=0?'':'<path d="M105 157 Q62 172 78 198 M215 157 Q258 172 242 198 M139 177 Q121 204 130 211 M181 177 Q199 204 190 211" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>';
+ var eyes=kind.indexOf('pessoa')>=0?'<path d="M143 78 L153 81 M167 81 L177 78" stroke="'+accent+'" stroke-width="5" stroke-linecap="round"/>':'<ellipse cx="143" cy="105" rx="7" ry="11" fill="'+accent+'"/><ellipse cx="177" cy="105" rx="7" ry="11" fill="'+accent+'"/>';
+ return '<svg viewBox="0 0 320 220" role="img" aria-label="Ilustração original de '+esc(t.nome)+'" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg'+seed+'" cx="50%" cy="35%" r="75%"><stop stop-color="'+accent+'" stop-opacity=".48"/><stop offset="1" stop-color="#100d12"/></radialGradient><filter id="glow'+seed+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="320" height="220" rx="12" fill="url(#bg'+seed+')"/><circle cx="160" cy="111" r="82" fill="'+accent+'" opacity=".16" filter="url(#glow'+seed+')"/><g fill="#09090c" stroke="#d7c7cd" stroke-opacity=".26" stroke-width="2">'+figure+horns+tentacles+'</g><g>'+eyes+'</g><path d="M28 196 H292" stroke="'+accent+'" stroke-opacity=".65"/><text x="160" y="211" text-anchor="middle" fill="#e6dce0" font-size="8" letter-spacing="2" opacity=".75">K.A.N · ARQUIVO DE AMEAÇAS</text></svg>';
+}
 function renderThreatCatalog(){
  var host=$('#v-threats');if(!host)return;
- host.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Bestiário</h2><p>Consulte as ameaças catalogadas para suas investigações.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome…" oninput="filterThreatCatalog()"><span class="hint">'+KAN_THREATS.length+' ameaças catalogadas</span></div><div class="threats-grid" id="threatGrid"></div></section>';
+ host.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Bestiário</h2><p>68 registros disponíveis · criaturas, pessoas e animais.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome…" oninput="filterThreatCatalog()"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div class="threats-grid" id="threatGrid"></div></section>';
  filterThreatCatalog();
 }
 function filterThreatCatalog(){
@@ -587,14 +606,13 @@ function filterThreatCatalog(){
  var q=String($('#threatSearch')?$('#threatSearch').value:'').trim().toLocaleLowerCase('pt-BR');
  var rows=KAN_THREATS.filter(function(t){return t.nome.toLocaleLowerCase('pt-BR').includes(q);});
  grid.innerHTML=rows.length?rows.map(function(t){
-  var art=t.imagem?'<img src="'+esc(t.imagem)+'" alt="" onerror="this.remove();this.parentElement.textContent=\'✦\'">':'✦';
-  return '<button class="threat-card" type="button" onclick="previewThreat('+t.id+')" aria-label="Ver '+esc(t.nome)+'"><span class="threat-card-art">'+art+'</span><span class="threat-card-name">'+esc(t.nome)+'</span></button>';
+  return '<button class="threat-card" type="button" onclick="previewThreat('+t.id+')" aria-label="Ver '+esc(t.nome)+'"><span class="threat-card-art">'+threatIllustration(t)+'</span><span class="threat-card-name">'+esc(t.nome)+'<small style="display:block;color:var(--txt2);font-weight:500;margin-top:5px">VD '+t.vd+' · '+esc(t.tipo)+'</small></span></button>';
  }).join(''):'<div class="empty">Nenhuma ameaça encontrada.</div>';
 }
 function getThreat(id){return KAN_THREATS.find(function(t){return t.id===Number(id);});}
 function previewThreat(id){
  var t=getThreat(id);if(!t)return;
- var art=t.imagem?'<img class="threat-detail-art" src="'+esc(t.imagem)+'" alt="'+esc(t.nome)+'" onerror="this.style.display=\'none\'">':'<div class="threat-card-art" style="height:210px;border-radius:10px">✦</div>';
+ var art='<div class="threat-card-art" style="height:210px;border-radius:10px">'+threatIllustration(t)+'</div>';
  openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div>'+art+'<h2 style="margin:14px 0 18px">'+esc(t.nome)+'</h2><button class="btn primary block" type="button" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 }
 function openThreatSheet(id){
@@ -1212,7 +1230,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeKanPrev
 /* ---------- HOME ---------- */
 function renderHome() {
   const n = DB.chars.length, m = DB.camps.length;
-  const criaturas = DB.camps.reduce(function (s, c) { return s + (c.bestiario || []).length; }, 0);
+  const criaturas = KAN_THREATS.length;
   const recent = DB.chars.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 3);
   $('#v-home').innerHTML = `
   <div class="hero kan-landing-hero">
@@ -1246,6 +1264,12 @@ function renderHome() {
     <div class="stat"><b>${m}</b><span>Campanhas</span></div>
     <div class="stat"><b>${criaturas}</b><span>Criaturas</span></div>
   </div>
+  <section class="kan-intro" style="margin-top:28px">
+    <div class="eyebrow">BESTIÁRIO K.A.N</div>
+    <h2>68 ameaças catalogadas</h2>
+    <p>Consulte o catálogo de criaturas, pessoas e animais. Cada registro mostra sua ilustração, nome e VD; abra para acessar a ficha.</p>
+    <button class="btn primary" onclick="go('threats')">Abrir catálogo de ameaças ↗</button>
+  </section>
 
   <section class="kan-intro">
     <div class="eyebrow">RECURSOS DO SISTEMA</div>
