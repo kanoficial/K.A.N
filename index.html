@@ -4786,31 +4786,35 @@ var KAN_THREAT_SHEETS={
  },
  2:{
   elementos:["Sangue"],atributos:{AGI:1,FOR:3,INT:0,PRE:1,VIG:3},defesa:19,pv:70,pvMachucado:35,deslocamento:"9m / 6q",
-  pericias:[["Percepção","1d20+5"],["Iniciativa","3d20+10"],["Fortitude","1d20"],["Reflexos","1d20"],["Vontade","1d20"]],
+  pericias:[["Percepção","1d20+5"],["Iniciativa","1d20"],["Fortitude","3d20+10"],["Reflexos","1d20"],["Vontade","1d20"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",5],["Impacto",5],["Perfuração",5],["Sangue",10]],vulnerabilidades:["Morte"],presenca:"DT 15 · 3d6 mental",
-  habilidades:[["Agarre","Pode manter até duas pessoas agarradas."],["Abocanhar","Pode prender alvos agarrados em sua estrutura central; aliados podem tentar libertá-los."]],
-  acoes:[],fonte:"Livro de Regras v1.2, p. 182–183",confirmada:true
+  habilidades:[["Agarrão","Ao acertar Pancada, pode tentar agarrar o alvo; mantém até dois personagens agarrados."],["Abocanhar","Pode levar até dois alvos agarrados para sua boca central. O alvo sofre dano enquanto permanecer abocanhado; aliados adjacentes podem tentar libertá-lo."]],
+  acoes:[["Pancada","Corpo a corpo x2 · teste 3d20+10 · dano 2d6+6 impacto"]],
+  fonte:"Livro de Regras v1.2, pp. 182–183",confirmada:true
  },
  3:{
-  elementos:["Sangue"],atributos:{AGI:4,FOR:5,INT:3,PRE:4,VIG:5},defesa:58,pv:1200,pvMachucado:600,deslocamento:"15m / 10q",
+  elementos:["Sangue","Medo"],atributos:{AGI:4,FOR:5,INT:3,PRE:4,VIG:5},defesa:58,pv:1200,pvMachucado:600,deslocamento:"15m / 10q",
   pericias:[["Percepção","4d20+20"],["Iniciativa","4d20+20"],["Fortitude","5d20+30"],["Reflexos","4d20+25"],["Vontade","4d20+20"],["Atletismo","5d20+20"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Dano",50]],vulnerabilidades:["Morte"],presenca:"DT 45 · 9d8 mental",
-  habilidades:[["Instinto aniquilador","Reage ao movimento próximo de personagens."],["Apertar e destruir","Pressiona alvos que estejam presos por seus apêndices."],["Bater as asas","Produz uma onda sonora que afeta quem estiver em alcance longo."],["Enigma de Medo","Resolver o enigma remove sua resistência a dano e uma de suas habilidades especiais."]],
-  acoes:[],fonte:"Livro de Regras v1.2, p. 185–186"
+  habilidades:[["Agarrão","Ao acertar Tentáculos Espinhentos, pode agarrar o alvo; mantém até quatro personagens agarrados."],["Instinto Aniquilador","Quando um personagem em alcance curto se movimenta mais de 3m, a Aniquilação pode atacar com Tentáculos Espinhentos."],["Apertar e Destruir","No início do turno, aperta os personagens agarrados, causando 40 pontos de dano de Sangue."],["Bater as Asas","Afeta personagens em alcance longo com dano mental, empurrão e atordoamento; Fortitude DT 40 reduz o dano e evita os efeitos."],["Estrangulamento Final","Desloca-se até 15m e pode agarrar e asfixiar personagens adjacentes durante o movimento."],["Tempestade de Espinhos","Uma vez por cena, afeta personagens em alcance médio; ao usar, perde Disparo de Espinhos até o fim da cena."],["Enigma de Medo","É desconhecido. Quando resolvido, remove a resistência a dano e Tempestade de Espinhos."]],
+  acoes:[["Garras","Corpo a corpo x2 · teste 5d20+40 · dano 4d10+30 Sangue"],["Tentáculos Espinhentos","Corpo a corpo x2 · teste 5d20+40 · dano 2d12+30 Sangue"],["Disparo de Espinhos","Distância x3 · alcance médio · teste 4d20+40 · dano 2d10+20 Sangue"]],
+  fonte:"Livro de Regras v1.2, pp. 185–186",confirmada:true
  },
  4:{
   elementos:["Sangue","Morte"],atributos:{AGI:4,FOR:4,INT:2,PRE:3,VIG:4},defesa:40,pv:700,pvMachucado:350,deslocamento:"12m / 8q",
   pericias:[["Percepção","3d20+10"],["Iniciativa","4d20+15"],["Fortitude","4d20+25"],["Reflexos","4d20+25"],["Vontade","3d20+15"],["Atletismo","4d20+20"],["Enganação","3d20+15"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",20],["Impacto",20],["Perfuração",20],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 35 · 7d8 mental",
-  habilidades:[["Regeneração de Sangue","Possui cura acelerada 20; a recuperação é interrompida se ficar inconsciente ou sofrer dano de Energia."],["Forma infantil","Pode assumir uma forma menor e atravessar espaços reduzidos."],["Carência","Certos vínculos familiares influenciam os testes feitos contra a criatura."],["Sugada mortal","Seu ferrão pode causar condições debilitantes."],["Você é minha mamãe?","Pode imobilizar um alvo adjacente com um abraço."]],
-  acoes:[],fonte:"Livro de Regras v1.2, p. 188–189"
+  habilidades:[["Carência","Seres envolvidos na gestação de outro ser recebem +2d20 em ataques contra o Carente, mas o Carente também recebe +2d20 em ataques contra eles."],["Regeneração de Sangue","Possui Cura Acelerada 20; a habilidade deixa de funcionar se ficar inconsciente ou sofrer dano de Energia."],["Forma Infantil","Pode voltar à forma de criança para atravessar espaços pequenos; não consegue abrir a primeira porta para entrar em um local."],["Rasteira de Tentáculo","Uma vez por rodada, quando fica adjacente a dois ou mais seres, pode atacar um deles; se acertar, derruba e empurra o alvo."],["Sugada Mortal","Um alvo atingido pelo Ferrão de Sangue fica debilitado e enjoado até o fim da cena; Fortitude DT 35 evita."],["Você é Minha Mamãe?","Abraça um ser adjacente, que fica paralisado; Reflexos DT 25 evita."]],
+  acoes:[["Garras de Sangue","Corpo a corpo x2 · teste 4d20+35 · dano 2d8+20 Sangue"],["Ferrão de Sangue","Corpo a corpo · teste 4d20+35 · dano 2d12+20 Sangue"],["Tentáculo","Corpo a corpo · teste 4d20+35 · dano 2d8+20 Sangue"]],
+  fonte:"Livro de Regras v1.2, pp. 187–188",confirmada:true
  },
  5:{
-  elementos:["Sangue","Morte"],atributos:{AGI:2,FOR:3,INT:1,PRE:2,VIG:2},defesa:20,pv:105,pvMachucado:52,deslocamento:"12m / 8q",
+  elementos:["Sangue","Morte","Medo"],atributos:{AGI:2,FOR:3,INT:1,PRE:2,VIG:2},defesa:20,pv:105,pvMachucado:52,deslocamento:"12m / 8q",
   pericias:[["Percepção","2d20+10"],["Iniciativa","2d20"],["Fortitude","2d20+10"],["Reflexos","2d20+5"],["Vontade","2d20"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Impacto",10],["Perfuração",10],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 20 · 3d6 mental",
-  habilidades:[["Consumir","Ao consumir corpos, desbloqueia habilidades ligadas às flores de seus tentáculos."],["Enigma de Medo","Cada flor possui uma fraqueza específica; descobrir e explorar essas fraquezas é essencial para enfrentá-la."],["Prisão de tentáculos","Pode prender um alvo usando seus tentáculos."]],
-  acoes:[],fonte:"Livro de Regras v1.2, p. 190–191"
+  habilidades:[["Consumir","Precisa consumir sete corpos para desbloquear todas as habilidades; consome um corpo adjacente com uma ação padrão."],["Arremessar (Flor Rosa)","Arremessa um personagem em alcance curto; causa dano de impacto e pode derrubá-lo. A flor murcha com fertilizante."],["Chuva de Ácido (Flor Vermelha)","Afeta personagens em alcance curto; Fortitude DT 15 reduz o dano à metade. A flor murcha com agrotóxico."],["Espinhos (Flor Amarela)","Dispara espinhos contra até três alvos em alcance médio; Reflexos DT 15 reduz o dano à metade. A flor murcha ao sofrer dano de fogo suficiente."],["Grito Devastador (Flor Roxa)","Pode deixar personagens em alcance curto confusos; Vontade DT 15 evita. A flor murcha ao entrar em contato com bulbo de bravo purpulis."],["Miasma Fétido (Flor Azul)","Afeta personagens em alcance curto com enjoo; Fortitude DT 15 reduz a duração. A flor murcha ao sofrer dano de eletricidade ou Energia."],["Prisão de Tentáculos (Flor Verde)","Pode agarrar um personagem em alcance curto com tentáculos; eles possuem 20 PV. A flor murcha ao ser molhada em água corrente."],["Visão Macabra (Flor Laranja)","Afeta personagens em alcance médio com dano mental; Vontade DT 15 reduz à metade. A flor murcha ao sofrer dano de corte suficiente."]],
+  acoes:[["Tentáculo","Corpo a corpo x2 · teste 3d20+10 · dano 2d6+5 impacto"]],
+  fonte:"Livro de Regras v1.2, pp. 189–191",confirmada:true
  },
  6:{
   elementos:["Sangue","Conhecimento"],atributos:{AGI:2,FOR:4,INT:1,PRE:2,VIG:3},defesa:36,pv:360,pvMachucado:180,deslocamento:"12m / 8q",
