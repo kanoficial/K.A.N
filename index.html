@@ -559,6 +559,7 @@ footer b{color:var(--txt2)}
 .threat-card-art{height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#4b2028,#171316 68%);color:#d8bfc2;font-size:42px}
 .threat-card-art img{width:100%;height:100%;object-fit:cover;display:block}.threat-photo{position:relative}.threat-photo img{width:100%;height:100%;object-fit:cover;display:block}.threat-detail-art img{width:100%;height:100%;object-fit:contain;display:block}.threat-image-source{position:absolute;right:7px;bottom:7px;padding:4px 7px;border-radius:5px;background:#09090ccc;color:#fff;font-size:10px;text-decoration:none}.image-unavailable:before{content:'IMAGEM REAL AINDA NÃO CONFIRMADA';font-size:10px;letter-spacing:1px;color:#d7c7cd;text-align:center;padding:12px}
 .threat-card-name{display:block;padding:11px 12px;font-weight:700;line-height:1.25;min-height:46px}
+.threat-element-tag{display:inline-flex;margin:0 12px 12px;padding:3px 8px;border:1px solid var(--line2);border-radius:20px;color:var(--txt2);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 .threat-detail-art{width:100%;height:280px;max-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:#171316}.threat-card-art svg,.threat-detail-art svg{display:block;width:100%;height:100%}
 .threat-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
 .threat-meta span{font-size:12px;color:var(--txt2);border:1px solid var(--line);border-radius:20px;padding:4px 9px}
@@ -4749,6 +4750,8 @@ function threatArt(t,detail){
  var cls=detail?'threat-detail-art':'threat-card-art';
  return '<div class="'+cls+' threat-photo"><img src="'+img(t)+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add(\'image-unavailable\');this.remove()"></div>';
 }
+function threatElement(t){if(t.id<=12)return 'Sangue';if(t.id<=24)return 'Morte';if(t.id<=36)return 'Conhecimento';if(t.id<=49)return 'Energia';return 'Mundana';}
+function threatElementTag(t){return '<span class="threat-element-tag">'+safe(threatElement(t))+'</span>';}
 function safe(v){return esc(String(v));}
 window.renderThreatCatalog=function(){
  var h=document.getElementById('v-threats');if(!h)return;
@@ -4759,12 +4762,12 @@ window.filterThreatCatalog=function(){
  var g=document.getElementById('threatGrid');if(!g)return;
  var q=(document.getElementById('threatSearch').value||'').trim().toLocaleLowerCase('pt-BR');
  var a=KAN_THREATS.filter(function(t){return t.nome.toLocaleLowerCase('pt-BR').includes(q);});
- g.innerHTML=a.length?a.map(function(t){return '<button class="threat-card" type="button" data-id="'+t.id+'">'+threatArt(t,false)+'<span class="threat-card-name">'+safe(t.nome)+'</span></button>';}).join(''):'<div class="empty">Nenhuma ameaça encontrada.</div>';
+ g.innerHTML=a.length?a.map(function(t){return '<button class="threat-card" type="button" data-id="'+t.id+'">'+threatArt(t,false)+'<span class="threat-card-name">'+safe(t.nome)+'</span>'+threatElementTag(t)+'</button>';}).join(''):'<div class="empty">Nenhuma ameaça encontrada.</div>';
  g.querySelectorAll('[data-id]').forEach(function(b){b.addEventListener('click',function(){window.previewThreat(Number(b.dataset.id));});});
 };
 window.previewThreat=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span></div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
+ openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span><span>Elemento: '+safe(threatElement(t))+'</span></div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 };
 var KAN_THREAT_SHEETS={
  1:{
