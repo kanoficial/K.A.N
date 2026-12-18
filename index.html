@@ -539,7 +539,7 @@ footer b{color:var(--txt2)}
 .board-die b{font-size:27px;line-height:1}.board-die small{font-size:10px;letter-spacing:.12em;color:#ffe5c3}.board-dice-total{position:absolute;transform:translate(-50%,-50%);padding:6px 11px;border:2px solid #ffe28a;border-radius:999px;background:#24131ff2;color:#ffe28a;font-size:16px;font-weight:900;text-shadow:0 1px 2px #000;box-shadow:0 4px 12px #0009;white-space:nowrap;z-index:2}
 @keyframes boardDieDrop{0%{opacity:0;transform:translate3d(-50%,-190%,0) rotate(-300deg) scale(.72)}48%{opacity:1;transform:translate3d(-50%,-42%,0) rotate(175deg) scale(1.06)}72%{transform:translate3d(-50%,-56%,0) rotate(285deg) scale(.97)}100%{opacity:1;transform:translate3d(-50%,-50%,0) rotate(360deg) scale(1)}}
 .board-dice-wrap{position:relative;display:inline-flex}
-.board-dice-menu{position:absolute;top:calc(100% + 7px);left:0;z-index:900;background:#211b24;border:1px solid #5a4655;border-radius:10px;padding:9px;display:grid;grid-template-columns:repeat(4,minmax(42px,1fr));gap:6px;box-shadow:0 12px 30px #000b;width:min(230px,calc(100vw - 20px));min-width:0;box-sizing:border-box}.board-dice-menu.align-right{left:auto;right:0}.board-dice-menu button{min-width:0}
+.board-dice-menu{position:fixed;top:auto;left:0;z-index:2147483647!important;background:#211b24;border:1px solid #5a4655;border-radius:10px;padding:9px;display:grid;grid-template-columns:repeat(4,minmax(42px,1fr));gap:6px;box-shadow:0 12px 30px #000b;width:min(230px,calc(100vw - 20px));min-width:0;box-sizing:border-box}.board-dice-menu.align-right{left:auto;right:0}.board-dice-menu button{min-width:0}
 .board-dice-menu[hidden]{display:none}
 .board-dice-menu button{padding:9px 7px;border:1px solid #594452;border-radius:7px;background:#342530;color:#fff;font-weight:800;cursor:pointer}
 .board-dice-menu button:hover{background:#76263a}.board-ruler{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}.board-ruler line{stroke:#ffe28a;stroke-width:3;stroke-dasharray:9 6}.board-help{padding:8px 14px;background:#141217;color:#aaa;font-size:12px;border-top:1px solid #302a32}
@@ -3660,7 +3660,29 @@ document.addEventListener('contextmenu',e=>{const el=e.target.closest?.('.board-
 
 function boardToggleDraw(){BOARD.drawing=!BOARD.drawing;boardRender();}
 
-function boardToggleDiceMenu(){const m=$('#boardDiceMenu');if(!m)return;m.hidden=!m.hidden;if(!m.hidden){const wrap=m.closest('.board-dice-wrap');if(wrap){const rect=wrap.getBoundingClientRect();m.classList.toggle('align-right',rect.left+230>window.innerWidth-12);}}}
+function boardToggleDiceMenu(){
+  const m=$('#boardDiceMenu'),btn=$('#boardDiceBtn'),overlay=$('#boardOverlay');
+  if(!m||!btn||!overlay)return;
+  const placeholderId='boardDiceMenuPlaceholder';
+  let placeholder=document.getElementById(placeholderId);
+  if(!m.hidden){
+    m.hidden=true;
+    if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(m,placeholder);placeholder.remove();}
+    m.style.position='';m.style.left='';m.style.top='';m.style.right='';m.style.width='';
+    return;
+  }
+  if(m.parentElement===overlay&&placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(m,placeholder);placeholder.remove();}
+  const wrap=m.closest('.board-dice-wrap');
+  if(!wrap)return;
+  placeholder=document.createElement('span');placeholder.id=placeholderId;placeholder.hidden=true;
+  wrap.insertBefore(placeholder,m);
+  const rect=btn.getBoundingClientRect(),menuWidth=Math.min(230,window.innerWidth-20);
+  const left=Math.max(10,Math.min(rect.left,window.innerWidth-menuWidth-10));
+  m.hidden=false;
+  m.style.position='fixed';m.style.left=left+'px';m.style.top=Math.min(window.innerHeight-150,rect.bottom+7)+'px';
+  m.style.right='auto';m.style.width=menuWidth+'px';
+  overlay.appendChild(m);
+}
 async function boardRollDie(faces){
   const k=boardCamp();if(!k)return;
   if(![4,5,6,8,10,12,20,100].includes(Number(faces)))return;
