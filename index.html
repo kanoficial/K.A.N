@@ -4747,7 +4747,7 @@ function threatIllustration(t){
 const KAN_THREAT_IMAGES={1:{src:"https://crisordemparanormal.com/img/creatures/o-diabo-profile.webp",source:"C.R.I.S.",url:"https://crisordemparanormal.com/"},6:{src:"https://crisordemparanormal.com/img/creatures/enpap-x-profile.webp",source:"C.R.I.S. (endereço a confirmar)",url:"https://crisordemparanormal.com/"}};
 function threatArt(t,detail){
  var cls=detail?'threat-detail-art':'threat-card-art',img=KAN_THREAT_IMAGES[t.id];
- if(img)return '<div class="'+cls+' threat-photo"><img src="'+img.src+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add(\'image-unavailable\');this.remove()">'+(t.id===1?'':'<a class="threat-image-source" href="'+img.url+'" target="_blank" rel="noopener">Imagem: '+safe(img.source)+'</a>')+'</div>';
+ if(img)return '<div class="'+cls+' threat-photo"><img src="'+img.src+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add(\'image-unavailable\');this.remove()"></div>';
  return '<div class="'+cls+' threat-photo image-unavailable" role="img" aria-label="Imagem real ainda não confirmada para '+safe(t.nome)+'"><span>IMAGEM REAL AINDA NÃO CONFIRMADA</span></div>';
 }
 function safe(v){return esc(String(v));}
