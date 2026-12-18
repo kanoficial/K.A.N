@@ -489,6 +489,9 @@ footer b{color:var(--txt2)}
 
 /* Dicas sempre acima dos ícones e de todos os elementos da mesa */
 .board-top{position:relative;z-index:1200;overflow:visible}
+/* A camada da mesa fica acima da barra de ferramentas para que as rolagens nunca sejam cobertas. */
+.board-stage{position:relative;z-index:1202}
+.board-dice-layer{z-index:2147483647!important}
 .board-overlay button[data-tooltip]{z-index:1201}
 .board-overlay button[data-tooltip]::after{z-index:99999}
 .board-stage{z-index:0}
