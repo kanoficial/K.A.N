@@ -814,11 +814,12 @@ const ORIGEM_PERICIAS = {
   'Jornalista':['Atualidades','Investigação'], 'Lutador':['Luta','Reflexos'],
   'Magnata':['Diplomacia','Pilotagem'], 'Mercenário':['Iniciativa','Intimidação'],
   'Militar':['Pontaria','Tática'], 'Operário':['Fortitude','Profissão'],
-  'Policial':['Percepção','Pontaria'], 'Professor':['Ciências','Atualidades'],
+  'Policial':['Percepção','Pontaria'], 'Professor':['Ciências','Intuição'],
   'Religioso':['Religião','Vontade'], 'Servidor Público':['Intuição','Vontade'],
   'Teórico da Conspiração':['Investigação','Ocultismo'], 'T.I.':['Investigação','Tecnologia'],
   'Trabalhador Rural':['Adestramento','Sobrevivência'], 'Trambiqueiro':['Crime','Enganação'],
-  'Universitário':['Atualidades','Investigação'], 'Vítima':['Reflexos','Vontade']
+  'Universitário':['Atualidades','Investigação'], 'Vítima':['Reflexos','Vontade'],
+  'Gaudério Abutre':['Luta','Pilotagem'], 'Revoltado':['Furtividade','Vontade']
 };
 function origemTreina(c, key) { return (ORIGEM_PERICIAS[c && c.origem] || []).includes(key); }
 const ATTRS = [['for', 'Força', 'FOR'], ['agi', 'Agilidade', 'AGI'], ['int', 'Intelecto', 'INT'], ['pre', 'Presença', 'PRE'], ['vig', 'Vigor', 'VIG']];
