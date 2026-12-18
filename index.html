@@ -3842,7 +3842,7 @@ const KMS_SUPABASE_URL = 'https://rvgpzlyvwlmqnpvmsonu.supabase.co';
 const KMS_SUPABASE_KEY = 'sb_publishable_sqY6CC5IgVuvVXqRFs3zow_RR9Kpj2Y';
 const kmsCloud = window.supabase.createClient(KMS_SUPABASE_URL, KMS_SUPABASE_KEY);
 let kmsCloudTimer = null;
-let kmsCloudBusy = false;
+let kmsCloudSyncQueue = Promise.resolve();
 let kmsCloudReady = false;
 let kmsAuthListenerSet = false;
 
@@ -4159,19 +4159,21 @@ function kmsQueueCloudSync(){
   clearTimeout(kmsCloudTimer);
   kmsCloudTimer=setTimeout(()=>kmsSyncCloud().catch(e=>{console.error(e);const s=$('#saveState');if(s){s.textContent='erro na nuvem';s.className='savestate dirty';}}),900);
 }
-async function kmsSyncCloud(){
-  if(!KMS_CURRENT_USER||kmsCloudBusy)return;
-  kmsCloudBusy=true;
-  try{
-    const userId=KMS_CURRENT_USER.id;
+function kmsSyncCloud(){
+  if(!KMS_CURRENT_USER)return Promise.resolve();
+  const userId=KMS_CURRENT_USER.id;
+  const syncRun=async()=>{
+    if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
     const deletedChars=kmsDeletedIds('char'),deletedCamps=kmsDeletedIds('camp');
     for(const c of DB.chars){
+      if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
       if((c.remoteId&&deletedChars.has(String(c.remoteId)))||deletedChars.has('local:'+String(c.id)))continue;
       if(!c.remoteId)c.remoteId=kmsUuid();
       const {error}=await kmsCloud.from('characters').upsert({id:c.remoteId,user_id:userId,name:c.name,data:c,updated_at:new Date().toISOString()},{onConflict:'id'});
       if(error)throw error;
     }
     for(const k of DB.camps){
+      if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
       if((k.remoteId&&deletedCamps.has(String(k.remoteId)))||deletedCamps.has('local:'+String(k.id)))continue;
       if(k.ownerId && k.ownerId!==userId)continue;
       if(!k.remoteId)k.remoteId=kmsUuid();
@@ -4181,18 +4183,25 @@ async function kmsSyncCloud(){
       if(error)throw error;
       k.ownerId=userId;
     }
+    if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
     try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(_){}
     kmsCloudReady=true;
     const s=$('#saveState');if(s){s.textContent='sincronizado';s.className='savestate saved';}
-  }finally{kmsCloudBusy=false;}
+  };
+  const task=kmsCloudSyncQueue.catch(()=>{}).then(syncRun);
+  kmsCloudSyncQueue=task.catch(()=>{});
+  return task;
 }
 async function kmsLoadCloud(){
   if(!KMS_CURRENT_USER)return;
   const userId=KMS_CURRENT_USER.id;
+  await kmsCloudSyncQueue.catch(()=>{});
+  if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
   const [cr,kr]=await Promise.all([
     kmsCloud.from('characters').select('id,name,data,updated_at').eq('user_id',userId),
     kmsCloud.from('campaigns').select('id,owner_id,title,data,updated_at')
   ]);
+  if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
   if(cr.error)throw cr.error;if(kr.error)throw kr.error;
   const deletedChars=kmsDeletedIds('char'),deletedCamps=kmsDeletedIds('camp');
   const remoteCharIds=new Set((cr.data||[]).map(row=>String(row.id)));
