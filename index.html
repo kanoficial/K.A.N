@@ -4747,7 +4747,7 @@ function threatIllustration(t){
 function img(t){return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';}
 function threatArt(t,detail){
  var cls=detail?'threat-detail-art':'threat-card-art';
- return '<div class="'+cls+' threat-photo"><img src="'+img(t)+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add('image-unavailable');this.remove()"></div>';
+ return '<div class="'+cls+' threat-photo"><img src="'+img(t)+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add(\'image-unavailable\');this.remove()"></div>';
 }
 function safe(v){return esc(String(v));}
 window.renderThreatCatalog=function(){
