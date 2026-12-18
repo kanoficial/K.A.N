@@ -1493,6 +1493,21 @@ function paneFor(k, c) {
   return paneIdent(c);
 }
 
+/* ---------- DESCRIÇÕES DAS CLASSES ---------- */
+function classDescription(classe) {
+  const descriptions = {
+    Mundano: 'Uma pessoa comum diante do paranormal. É uma escolha para personagens que não seguem uma especialização de combate, investigação ou ocultismo, permitindo desenvolver um conceito mais livre.',
+    Combatente: 'Especialista em confronto e proteção do grupo. É a classe voltada para quem encara ameaças de frente, domina técnicas de combate e aguenta situações perigosas.',
+    Especialista: 'Investigador versátil, preparado para resolver problemas com conhecimento, percepção, estratégia e perícias. Brilha ao encontrar pistas, superar obstáculos e apoiar a equipe.',
+    Ocultista: 'Estudioso do Outro Lado, capaz de compreender e utilizar rituais. Lida diretamente com o paranormal e usa esse conhecimento para alterar o rumo das situações.'
+  };
+  return descriptions[classe] || 'Escolha uma classe para ver sua descrição.';
+}
+function updateClassDescription(classe) {
+  const el = $('#classDescription');
+  if (el) el.textContent = classDescription(classe);
+}
+
 /* ---------- IDENTIFICAÇÃO ---------- */
 function paneIdent(c) {
   const camp = c.campId ? getCamp(c.campId) : null;
@@ -1505,7 +1520,8 @@ function paneIdent(c) {
       <div class="field"><label for="fPlayer">Jogador</label>
         <input id="fPlayer" data-f="player" value="${esc(c.player)}" placeholder="Quem interpreta"></div>
       <div class="field"><label for="fClasse">Classe</label>
-        <select id="fClasse" data-f="classe">${CLASSES.map(v => `<option value="${v}"${c.classe === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+        <select id="fClasse" data-f="classe" onchange="updateClassDescription(this.value)">${CLASSES.map(v => `<option value="${v}"${c.classe === v ? ' selected' : ''}>${v}</option>`).join('')}</select>
+        <p class="hint" id="classDescription" style="margin:7px 0 0;line-height:1.5">${classDescription(c.classe)}</p></div>
       <div class="field"><label for="fOrigem">Origem</label>
         <select id="fOrigem" data-f="origem">${ORIGENS.map(v => `<option value="${v}"${c.origem === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="field"><label for="fTrilha">Trilha</label>
