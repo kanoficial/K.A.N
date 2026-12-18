@@ -488,11 +488,11 @@ footer b{color:var(--txt2)}
 @media(max-width:650px){.board-top{max-height:none;overflow:visible}.board-top strong{width:100%;margin:0}.board-extra-panel{bottom:58px}.board-extra-tools{bottom:8px}.board-status{max-width:100%}}
 
 /* Dicas sempre acima dos ícones e de todos os elementos da mesa */
-.board-top{position:relative;z-index:1200;overflow:visible}
-/* A camada da mesa fica acima da barra de ferramentas para que as rolagens nunca sejam cobertas. */
-.board-stage{position:relative;z-index:1202}
-.board-dice-layer{z-index:2147483647!important}
-.board-overlay button[data-tooltip]{z-index:1201}
+.board-top{position:relative;z-index:1;overflow:visible}
+/* Rolagens ficam acima dos controles de mover e ajustar o zoom do mapa. */
+.board-stage{position:relative;z-index:999999!important}
+.board-dice-layer{position:absolute;z-index:2147483647!important}
+.board-overlay button[data-tooltip]{z-index:2}
 .board-overlay button[data-tooltip]::after{z-index:99999}
 .board-stage{z-index:1202}
 
