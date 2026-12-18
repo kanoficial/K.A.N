@@ -4779,7 +4779,7 @@ window.filterThreatCatalog=function(){
 };
 window.previewThreat=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
+ openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'/div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 };
 var KAN_THREAT_SHEETS={
  1:{
