@@ -3418,6 +3418,7 @@ function boardExportPDF(){const k=boardCamp(),b=boardData(k);if(!k||!b)return;co
 .board-overlay .board-dice-wrap{position:relative;z-index:10000}
 .board-overlay .board-dice-menu{z-index:10001}
 .board-overlay .board-dice-layer{z-index:20!important}
+.board-overlay .board-dice-menu{position:fixed!important;z-index:2147483647!important;}
 </style><h1>'+esc(k.name)+' — Mapa virtual</h1><div class="map">'+(b.mapa?'<img class="bg" src="'+esc(b.mapa)+'">':'')+tokens+'</div><p>Exportado pelo K.A.N · Mesa Virtual</p><button onclick="window.print()">Imprimir / Salvar em PDF</button><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></html>');w.document.close();}
 
 function openBoard(sceneId=null){BOARD.mode='virtual';BOARD.activeSceneId=sceneId||null;BOARD.keepRequestedScene=!!sceneId;const heading=$('#boardHeading');if(heading)heading.textContent='K.A.N · MESA VIRTUAL';BOARD.selectedToken=null;BOARD.ruler=false;BOARD.rulerStart=null;BOARD.rulerMeasurement=null;const k=boardCamp(),overlay=$('#boardOverlay');if(!k){toast('Abra uma campanha antes de abrir o mapa virtual.',true);return;}if(!overlay){toast('A janela do mapa não foi carregada. Atualize a página.',true);return;}if(!sceneId)k.mesa2d=Object.assign({mapa:'',tokens:[],objetos:[],desenhos:[],dadosRolados:[],grid:true,gridSize:50,metersPerCell:1.5,mapFit:'contain',zoom:1,fog:false,largura:1100,altura:720},k.mesa2d||{}); const activeData=boardData(k);if(!activeData){toast('Mapa não encontrado.',true);return;}if(!sceneId&&!activeData.objetos)activeData.objetos=[];overlay.classList.add('on');document.body.style.overflow='hidden';boardRender();boardStartRealtime().catch(e=>{console.warn('K.A.N realtime:',e);boardSetStatus('Sincronização online indisponível · '+(e.message||'verifique sua conexão'));});}
@@ -3666,7 +3667,27 @@ document.addEventListener('contextmenu',e=>{const el=e.target.closest?.('.board-
 
 function boardToggleDraw(){BOARD.drawing=!BOARD.drawing;boardRender();}
 
-function boardToggleDiceMenu(){const m=$('#boardDiceMenu');if(!m)return;m.hidden=!m.hidden;if(!m.hidden){const wrap=m.closest('.board-dice-wrap');if(wrap){const rect=wrap.getBoundingClientRect();m.classList.toggle('align-right',rect.left+230>window.innerWidth-12);}}}
+function boardToggleDiceMenu(){
+  const m=$('#boardDiceMenu');if(!m)return;
+  const wrap=m.closest('.board-dice-wrap'),overlay=$('#boardOverlay');
+  if(m.hidden){
+    const anchor=$('#boardDiceBtn')||wrap;
+    if(!anchor||!overlay)return;
+    const rect=anchor.getBoundingClientRect(),width=Math.min(230,window.innerWidth-20);
+    const left=Math.max(10,Math.min(rect.left,window.innerWidth-width-10));
+    m.hidden=false;
+    m.style.position='fixed';
+    m.style.top=Math.min(rect.bottom+7,window.innerHeight-170)+'px';
+    m.style.left=left+'px';
+    m.style.right='auto';
+    m.style.zIndex='2147483647';
+    overlay.appendChild(m);
+  }else{
+    m.hidden=true;
+    if(wrap)wrap.appendChild(m);
+    m.removeAttribute('style');
+  }
+}
 async function boardRollDie(faces){
   const k=boardCamp();if(!k)return;
   if(![4,5,6,8,10,12,20,100].includes(Number(faces)))return;
