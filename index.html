@@ -114,6 +114,24 @@ main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:26px 20px 80px}
 .panel h2::before{content:'';width:3px;height:15px;background:var(--red2);border-radius:2px;box-shadow:0 0 8px var(--red2)}
 .panel h3{font-size:13px;font-weight:700;color:var(--txt2);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 10px}
 .panel h3:first-child{margin-top:0}
+.class-guide{margin-top:18px!important;padding:22px}
+.class-guide h3{margin:30px 0 13px;padding-top:16px;border-top:1px solid var(--line);line-height:1.5}
+.class-guide h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.class-guide>p.hint{line-height:1.7;margin:0 0 20px}
+.class-guide .grid{margin:18px 0 26px;gap:12px}
+.class-guide .mini-stat{padding:13px 14px;min-height:68px}
+.class-guide h4{margin:22px 0 8px;font-size:12px;color:var(--txt);letter-spacing:.04em}
+.class-guide h4+p{margin:0 0 18px;line-height:1.7;color:var(--txt2)}
+.class-guide .table-wrap{margin:14px 0 26px}
+.class-guide .class-entry{margin:0 0 12px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);line-height:1.7;color:var(--txt2)}
+.class-guide .class-entry strong{display:block;color:var(--txt);margin-bottom:4px}
+.class-guide .class-tags{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 8px}
+.class-guide .class-tags span{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035);line-height:1.35}
+.class-guide .class-track{margin:14px 0;padding:16px 18px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025)}
+.class-guide .class-track h4{margin:0 0 8px;color:var(--red2);font-size:13px}
+.class-guide .class-track p{margin:0 0 12px;line-height:1.65;color:var(--txt2)}
+.class-guide .class-track ol{margin:0;padding-left:22px;display:grid;gap:9px;line-height:1.5}
+@media(max-width:600px){.class-guide{padding:15px}.class-guide .class-track{padding:13px}.class-guide .class-tags{gap:7px}.class-guide .class-tags span{font-size:12px}}
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(2,1fr)}
 .g3{grid-template-columns:repeat(3,1fr)}
