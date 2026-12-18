@@ -562,6 +562,19 @@ footer b{color:var(--txt2)}
 .threat-detail-art{width:100%;max-height:300px;object-fit:contain;border-radius:10px;background:#171316}
 .threat-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
 .threat-meta span{font-size:12px;color:var(--txt2);border:1px solid var(--line);border-radius:20px;padding:4px 9px}
+.threat-section-title{font-size:12px;letter-spacing:2px;font-weight:800;color:var(--red);margin:22px 0 10px}
+.threat-attributes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+.threat-attribute{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center}
+.threat-attribute b,.threat-attribute strong{display:block}.threat-attribute b{font-size:11px;color:var(--txt2)}.threat-attribute strong{font-size:24px;margin-top:3px}
+.threat-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.threat-status-grid>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.threat-status-grid small,.threat-status-grid strong,.threat-status-grid span{display:block}.threat-status-grid small{font-size:10px;color:var(--txt2);letter-spacing:1px}.threat-status-grid strong{font-size:20px;margin-top:4px}.threat-status-grid span{font-size:12px;color:var(--txt2)}
+.threat-data-row,.threat-action{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.threat-data-row:last-child,.threat-action:last-child{border-bottom:0}
+.threat-data-row span,.threat-action span{color:var(--txt2);text-align:right}
+.threat-ability{padding:12px 0;border-bottom:1px solid var(--line)}.threat-ability:last-child{border-bottom:0}.threat-ability p{margin:6px 0 0;color:var(--txt2);line-height:1.5}
+@media(max-width:520px){.threat-attributes{gap:5px}.threat-attribute{padding:10px 3px}.threat-attribute strong{font-size:20px}.threat-status-grid{grid-template-columns:1fr 1fr}}
+
 @media(max-width:520px){.threats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.threat-card-art{height:130px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
@@ -4730,9 +4743,38 @@ window.previewThreat=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
  openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div><img class="threat-detail-art" src="'+img(t)+'" alt="'+safe(t.nome)+'" onerror="this.style.display=\'none\'"><h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span></div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 };
+var KAN_THREAT_SHEETS={
+ 1:{
+  elementos:["Sangue","Conhecimento","Medo"],atributos:{AGI:6,FOR:6,INT:6,PRE:6,VIG:6},
+  defesa:66,pv:1666,pvMachucado:833,deslocamento:"18m / 12q",
+  pericias:[["Percepção","6d20+25"],["Iniciativa","6d20+35"],["Fortitude","6d20+35"],["Reflexos","6d20+35"],["Vontade","6d20+35"]],
+  sentidos:["Percepção às cegas"],imunidades:["Condições de atordoamento e paralisia","Dano e efeitos de Sangue"],
+  resistencias:[["Balístico",20],["Impacto",20],["Perfuração",20]],vulnerabilidades:["Morte"],
+  presenca:"DT 45 · 10d8 mental",
+  habilidades:[
+   ["Ardiloso","O Diabo gosta de fazer pactos e ocasionalmente aparece para pessoas normais. Pode escolher não ativar sua Presença Perturbadora quando encontra um personagem."],
+   ["Decepar Máscara","A intensidade dos sentimentos do Diabo é a única coisa capaz de romper a calmaria do Equilíbrio e resolver o Enigma de Medo da Máscara do Desespero."],
+   ["Potência de Sangue","O Diabo recupera 50 PV no início de cada um de seus turnos. Seu modificador para testes de perícia baseados em Força, Vigor ou Presença é +35; para os demais atributos, +25."],
+   ["Explodir em Sangue","Habilidade especial que permite ao Diabo controlar o sangue de seres com os quais tenha contato direto."],
+   ["Sangrar","Ao acertar com seu chifre, pode deixá-lo preso no alvo; o chifre cresce novamente no início de seu turno."],
+   ["Transportar pelo Sangue","Pode se deslocar através do Sangue exposto ou próximo de alguém machucado ou morrendo."]
+  ],
+  acoes:[["Arma Sangrenta","Corpo a corpo x2"],["Chifre do Diabo","Corpo a corpo"],["Arma Sangrenta","Distância x2 · alcance médio"]]
+ }
+};
+function threatRows(items){return items.map(function(x){return '<div class="threat-data-row"><span>'+safe(x[0])+'</span><b>'+safe(x[1])+'</b></div>';}).join('');}
+function threatList(items){return items.map(function(x){return '<li>'+safe(x)+'</li>';}).join('');}
 window.openThreatSheet=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">FICHA DA AMEAÇA</span><button class="btn sm ghost" onclick="previewThreat('+t.id+')">Voltar</button></div><h2 style="margin:14px 0 6px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span></div><section class="panel"><h3>Dados da ficha</h3><p class="hint" style="margin-top:8px">Atributos, Defesa, PV, deslocamento, perícias, sentidos, habilidades, resistências e vulnerabilidades serão adicionados após conferência da fonte oficial. Nenhum valor foi inventado.</p></section>',true);
+ var d=KAN_THREAT_SHEETS[t.id];
+ var head='<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">FICHA DA AMEAÇA</span><button class="btn sm ghost" onclick="previewThreat('+t.id+')">Voltar</button></div><h2 style="margin:14px 0 6px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span></div>';
+ if(!d){openModal(head+'<section class="panel"><h3>Ficha em preparação</h3><p class="hint" style="margin-top:8px">Esta ameaça já está catalogada. Os atributos, perícias, sentidos, imunidades, resistências, vulnerabilidades e habilidades serão exibidos aqui assim que forem conferidos em uma fonte confiável.</p></section>',true);return;}
+ var attrs=Object.keys(d.atributos).map(function(k){return '<div class="threat-attribute"><b>'+k+'</b><strong>'+d.atributos[k]+'</strong></div>';}).join('');
+ var skills=threatRows(d.pericias),res=threatRows(d.resistencias);
+ var abilities=d.habilidades.map(function(x){return '<article class="threat-ability"><b>'+safe(x[0])+'</b><p>'+safe(x[1])+'</p></article>';}).join('');
+ var actions=d.acoes.map(function(x){return '<div class="threat-action"><b>'+safe(x[0])+'</b><span>'+safe(x[1])+'</span></div>';}).join('');
+ var html=head+'<div class="threat-section-title">STATUS</div><section class="threat-attributes">'+attrs+'</section><section class="threat-status-grid"><div><small>DEFESA</small><strong>'+d.defesa+'</strong></div><div><small>PONTOS DE VIDA</small><strong>'+d.pv+'</strong><span>'+d.pvMachucado+' machucado</span></div><div><small>DESLOCAMENTO</small><strong>'+safe(d.deslocamento)+'</strong></div><div><small>PRESENÇA PERTURBADORA</small><strong>'+safe(d.presenca)+'</strong></div></section><div class="threat-section-title">COMBATE</div><section class="panel"><h3>Perícias</h3>'+skills+'</section><section class="panel"><h3>Ações</h3>'+actions+'</section><div class="threat-section-title">DESCRIÇÃO E CARACTERÍSTICAS</div><section class="panel"><h3>Elementos</h3><div class="threat-meta">'+d.elementos.map(function(x){return '<span>'+safe(x)+'</span>';}).join('')+'</div><h3>Sentidos</h3><ul>'+threatList(d.sentidos)+'</ul><h3>Imunidades</h3><ul>'+threatList(d.imunidades)+'</ul><h3>Resistências</h3>'+res+'<h3>Vulnerabilidades</h3><ul>'+threatList(d.vulnerabilidades)+'</ul></section><div class="threat-section-title">HABILIDADES</div><section class="panel">'+abilities+'</section><p class="hint">Dados do Diabo conferidos com a referência de regras consultada. As demais fichas serão preenchidas individualmente após conferência.</p>';
+ openModal(html,true);
 };
 })();
 </script>
