@@ -548,81 +548,9 @@ footer b{color:var(--txt2)}
   --red:#b3121f;--red2:#e01b2c;--red-dim:#5a0d16;
   --txt:#e8e2e6;--txt2:#a89aa2;--txt3:#6d6168;--blood:#8b0f1a;
 }
-.threats-intro{margin:34px 0 18px}.threats-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}.threats-tools input{flex:1;min-width:220px}.threats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.threat-card{padding:0;overflow:hidden;cursor:pointer;text-align:left;background:var(--panel,#171717);border:1px solid var(--line,#383838);border-radius:12px;color:inherit;transition:transform .16s,border-color .16s}.threat-card:hover{transform:translateY(-3px);border-color:var(--red,#a61f35)}.threat-card:focus-visible{outline:2px solid var(--red,#a61f35);outline-offset:3px}.threat-card-art{height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#4b2028,#171316 68%);color:#d8bfc2;font-size:42px}.threat-card-art img{width:100%;height:100%;object-fit:cover;display:block}.threat-card-name{display:block;padding:11px 12px;font-weight:700;line-height:1.25;min-height:46px}.threat-detail-art{width:100%;max-height:300px;object-fit:contain;border-radius:10px;background:#171316}.threat-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin:14px 0}.threat-stat{padding:10px;border:1px solid var(--line,#383838);border-radius:9px;background:#111}.threat-stat small{display:block;color:var(--muted,#aaa);font-size:11px;text-transform:uppercase}.threat-stat b{display:block;margin-top:4px;font-size:16px}.threat-sheet-section{margin-top:18px}.threat-sheet-section h3{margin-bottom:9px}@media(max-width:520px){.threats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.threat-card-art{height:130px}}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1">
-const KAN_THREATS = [
-['O Diabo',400,'Relíquia','Médio','https://crisordemparanormal.com/img/creatures/o-diabo-profile.webp'],
-['Aberração de Carne',40,'Criatura','Grande'],['Aniquilação',380,'Criatura','Colossal'],['Carente',300,'Criatura','Grande'],
-['Dama de Sangue',60,'Criatura','Enorme'],['Enpap-X',180,'Criatura','Grande'],['Kerberos',340,'Criatura','Enorme'],
-['Minotauro',280,'Criatura','Grande'],['Mulher Afogada',140,'Criatura','Grande'],['Titã de Sangue',220,'Criatura','Colossal'],
-['Zumbi de Sangue',20,'Criatura','Médio'],['Zumbi de Sangue Bestial',100,'Criatura','Grande'],
-['O Deus da Morte',400,'Relíquia','Grande'],['Aracnasita',80,'Criatura','Grande'],['Carniçal Preto da Morte',200,'Criatura','Médio'],
-['Ceifador Espiral',380,'Criatura','Grande'],['Enraizado',120,'Criatura','Médio'],['Escutado',160,'Criatura','Médio'],
-['Esqueleto de Lodo',20,'Criatura','Médio'],['Marionete',280,'Criatura','Médio'],['Múmia Xipófaga',240,'Criatura','Médio'],
-['Nidere',320,'Criatura','Grande'],['Sempiternal',360,'Criatura','Médio'],['Succ',40,'Criatura','Médio'],
-['Máscara do Desespero',400,'Relíquia','Minúsculo'],['Anjo',380,'Criatura','Enorme'],['Bicho-Papão',300,'Criatura','Grande'],
-['Espreitador',220,'Criatura','Médio'],['Estrangeiro',340,'Criatura','Grande'],['Existido',20,'Criatura','Médio'],
-['Lembrado',100,'Criatura','Médio'],['Ocioso',260,'Criatura','Grande'],['Parasita de Culpa',60,'Criatura','Médio'],
-['Rastejador Sombrio',180,'Criatura','Médio'],['Silhueta',360,'Criatura','Médio'],['Vulto',40,'Criatura','Médio'],
-['Anfitrião',413,'Relíquia','Médio'],['Anárquico',20,'Criatura','Médio'],['Anárquico Descontrolado',120,'Criatura','Médio'],
-['Anomalia',380,'Criatura','Médio'],['Anomiático',240,'Criatura','Médio'],['Ciborgue',80,'Criatura','Grande'],
-['Empecilho',20,'Criatura','Enorme'],['Infecticídio',280,'Criatura','Enorme'],['Perturbado de Energia',40,'Criatura','Médio'],
-['Sukkalgir',160,'Criatura','Médio'],['Telopsia',340,'Criatura','Médio'],['Tempestuoso',360,'Criatura','Médio'],
-['Viajante',200,'Criatura','Médio'],['Degolificada',320,'Criatura','Médio'],
-['Bandido',10,'Pessoa','Médio'],['Capanga',20,'Pessoa','Médio'],['Soldado de Aluguel',40,'Pessoa','Médio'],
-['Assassino',80,'Pessoa','Médio'],['Comandante Mercenário',120,'Pessoa','Médio'],['Iniciado',20,'Pessoa','Médio'],
-['Investido',40,'Pessoa','Médio'],['Líder do culto',140,'Pessoa','Médio'],['Policial',20,'Pessoa','Médio'],
-['Policial de Elite',60,'Pessoa','Médio'],['Chefe de polícia',100,'Pessoa','Médio'],['Cão de guarda',10,'Animal','Médio'],
-['Enxame de abelhas',10,'Animal (enxame)','Médio'],['Enxame de ratos',10,'Animal (enxame)','Médio'],
-['Jacaré',40,'Animal','Grande'],['Javaporco',20,'Animal','Médio'],['Onça-pintada',40,'Animal','Médio'],['Succuri',40,'Animal','Grande']
-].map(function(x,i){return {id:i+1,nome:x[0],vd:x[1],tipo:x[2],tamanho:x[3],imagem:x[4]||''};});
-function threatIllustration(t){
- var seed=t.id||1, palettes=['#a82b43','#7d496d','#9b6a38','#4f8190','#826a9d','#a14e35','#557d5a','#9a344c'];
- var accent=palettes[(seed*7)%palettes.length], shape=seed%4, kind=String(t.tipo||'').toLowerCase();
- var figure=kind.indexOf('pessoa')>=0
-  ? '<path d="M112 186 Q116 135 145 126 L145 108 Q126 96 130 70 Q134 42 160 42 Q186 42 190 70 Q194 96 175 108 L175 126 Q204 135 208 186Z"/>'
-  : kind.indexOf('animal')>=0
-  ? '<path d="M58 150 Q72 112 119 112 L145 88 L173 112 Q221 103 254 143 L239 158 L222 151 L215 190 L196 190 L190 154 L117 154 L108 190 L89 190 L91 153 L68 166Z"/><path d="M239 142 Q270 119 277 91" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>'
-  : shape===0
-  ? '<path d="M91 184 Q73 147 98 118 L111 82 L139 93 L160 54 L181 93 L209 82 L222 118 Q247 147 229 184Z"/>'
-  : shape===1
-  ? '<path d="M82 185 Q64 139 105 113 L112 76 L142 89 L160 48 L178 89 L208 76 L215 113 Q256 139 238 185Z"/>'
-  : shape===2
-  ? '<path d="M92 186 Q79 146 104 121 Q92 90 126 84 L140 54 L160 80 L180 54 L194 84 Q228 90 216 121 Q241 146 228 186Z"/>'
-  : '<path d="M86 185 Q73 146 106 120 L99 89 L135 99 L160 52 L185 99 L221 89 L214 120 Q247 146 234 185Z"/>';
- var horns=kind.indexOf('pessoa')>=0?'':'<path d="M128 79 L108 38 L145 67 M192 79 L212 38 L175 67" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
- var tentacles=kind.indexOf('animal')>=0||kind.indexOf('pessoa')>=0?'':'<path d="M105 157 Q62 172 78 198 M215 157 Q258 172 242 198 M139 177 Q121 204 130 211 M181 177 Q199 204 190 211" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>';
- var eyes=kind.indexOf('pessoa')>=0?'<path d="M143 78 L153 81 M167 81 L177 78" stroke="'+accent+'" stroke-width="5" stroke-linecap="round"/>':'<ellipse cx="143" cy="105" rx="7" ry="11" fill="'+accent+'"/><ellipse cx="177" cy="105" rx="7" ry="11" fill="'+accent+'"/>';
- return '<svg viewBox="0 0 320 220" role="img" aria-label="Ilustração original de '+esc(t.nome)+'" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg'+seed+'" cx="50%" cy="35%" r="75%"><stop stop-color="'+accent+'" stop-opacity=".48"/><stop offset="1" stop-color="#100d12"/></radialGradient><filter id="glow'+seed+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="320" height="220" rx="12" fill="url(#bg'+seed+')"/><circle cx="160" cy="111" r="82" fill="'+accent+'" opacity=".16" filter="url(#glow'+seed+')"/><g fill="#09090c" stroke="#d7c7cd" stroke-opacity=".26" stroke-width="2">'+figure+horns+tentacles+'</g><g>'+eyes+'</g><path d="M28 196 H292" stroke="'+accent+'" stroke-opacity=".65"/><text x="160" y="211" text-anchor="middle" fill="#e6dce0" font-size="8" letter-spacing="2" opacity=".75">K.A.N · ARQUIVO DE AMEAÇAS</text></svg>';
-}
-function renderThreatCatalog(){
- var host=$('#v-threats');if(!host)return;
- host.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Bestiário</h2><p>68 registros disponíveis · criaturas, pessoas e animais.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome…" oninput="filterThreatCatalog()"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div class="threats-grid" id="threatGrid"></div></section>';
- filterThreatCatalog();
-}
-function filterThreatCatalog(){
- var grid=$('#threatGrid');if(!grid)return;
- var q=String($('#threatSearch')?$('#threatSearch').value:'').trim().toLocaleLowerCase('pt-BR');
- var rows=KAN_THREATS.filter(function(t){return t.nome.toLocaleLowerCase('pt-BR').includes(q);});
- grid.innerHTML=rows.length?rows.map(function(t){
-  return '<button class="threat-card" type="button" onclick="previewThreat('+t.id+')" aria-label="Ver '+esc(t.nome)+'"><span class="threat-card-art">'+threatIllustration(t)+'</span><span class="threat-card-name">'+esc(t.nome)+'<small style="display:block;color:var(--txt2);font-weight:500;margin-top:5px">VD '+t.vd+' · '+esc(t.tipo)+'</small></span></button>';
- }).join(''):'<div class="empty">Nenhuma ameaça encontrada.</div>';
-}
-function getThreat(id){return KAN_THREATS.find(function(t){return t.id===Number(id);});}
-function previewThreat(id){
- var t=getThreat(id);if(!t)return;
- var art='<div class="threat-card-art" style="height:210px;border-radius:10px">'+threatIllustration(t)+'</div>';
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div>'+art+'<h2 style="margin:14px 0 18px">'+esc(t.nome)+'</h2><button class="btn primary block" type="button" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
-}
-function openThreatSheet(id){
- var t=getThreat(id);if(!t)return;
- var diabo=t.nome==='O Diabo';
- var details=diabo?'<section class="threat-sheet-section"><h3>Atributos</h3><div class="threat-stat-grid">'+[['AGI',6],['FOR',6],['INT',6],['PRE',6],['VIG',6]].map(function(x){return '<div class="threat-stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join('')+'</div></section><section class="threat-sheet-section"><h3>Testes e sentidos</h3><p><b>Percepção:</b> às cegas · 6d20+25</p><p><b>Iniciativa:</b> 6d20+35</p><p><b>Fortitude, Reflexos e Vontade:</b> 6d20+35 cada</p></section><section class="threat-sheet-section"><h3>Resistências e vulnerabilidades</h3><p><b>Imunidades:</b> dano de Sangue; condições de atordoamento e paralisia.</p><p><b>Resistências:</b> balístico 20, impacto 20 e perfuração 20.</p><p><b>Vulnerabilidade:</b> Morte.</p><p><b>Elementos secundários:</b> Conhecimento e Medo.</p></section>':'<div class="empty" style="margin-top:16px">Os atributos, testes, resistências e demais informações desta ficha ainda estão sendo cadastrados e conferidos com a edição correta do livro.</div>';
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">FICHA DA AMEAÇA</span><button class="btn sm ghost" onclick="previewThreat('+t.id+')">Voltar</button></div><h2 style="margin:12px 0 4px">'+esc(t.nome)+'</h2><div class="hint">'+esc(t.tipo)+' · '+esc(t.tamanho)+'</div><div class="threat-stat-grid"><div class="threat-stat"><small>Valor de desafio</small><b>VD '+t.vd+'</b></div>'+(diabo?'<div class="threat-stat"><small>Defesa</small><b>66</b></div><div class="threat-stat"><small>Pontos de vida</small><b>1.666</b></div><div class="threat-stat"><small>Deslocamento</small><b>18m / 12q</b></div>':'')+'</div>'+details+'<p class="hint" style="margin-top:18px">Os dados serão preenchidos gradualmente e conferidos antes de serem marcados como oficiais.</p>',true);
-}
 
-</script>
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 
 <meta name="description" content="K.A.N é uma mesa virtual independente para Ordem Paranormal: organize campanhas, fichas de agentes, anotações e sessões com seus jogadores.">
 <meta name="keywords" content="K.A.N, KAN, mesa virtual de Ordem Paranormal, Ordem Paranormal RPG, mesa online, ficha de agente, campanhas de RPG">
@@ -683,7 +611,6 @@ function openThreatSheet(id){
       <button data-v="home" class="on" onclick="go('home')">Início</button>
       <button data-v="chars" onclick="go('chars')">Agentes</button>
       <button data-v="homebrew" onclick="go('homebrew')">Homebrew Público</button>
-      <button data-v="threats" onclick="go('threats')">Ameaças</button>
       <button data-v="camps" onclick="go('camps')">Campanhas</button>
       <button data-v="tools" onclick="go('tools')">Ferramentas</button>
       <button data-v="data" onclick="go('data')">Dados</button>
@@ -725,7 +652,6 @@ function openThreatSheet(id){
     <div id="homebrewPublicGrid" class="kan-public-grid"><div class="empty">Carregando criações da comunidade…</div></div>
   </section>
     </section>
-    <section class="view" id="v-threats"></section>
     <section class="view" id="v-sheet"></section>
     <section class="view" id="v-camps"></section>
     <section class="view" id="v-camp"></section>
@@ -1214,7 +1140,6 @@ function go(view) {
   if (view === 'home') renderHome();
   else if (view === 'chars') renderChars();
   else if (view === 'homebrew') homebrewPublicLoad();
-  else if (view === 'threats') renderThreatCatalog();
   else if (view === 'sheet') renderSheet();
   else if (view === 'camps') renderCamps();
   else if (view === 'camp') renderCamp();
@@ -1230,7 +1155,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeKanPrev
 /* ---------- HOME ---------- */
 function renderHome() {
   const n = DB.chars.length, m = DB.camps.length;
-  const criaturas = KAN_THREATS.length;
+  const criaturas = DB.camps.reduce(function (s, c) { return s + (c.bestiario || []).length; }, 0);
   const recent = DB.chars.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 3);
   $('#v-home').innerHTML = `
   <div class="hero kan-landing-hero">
@@ -1264,13 +1189,6 @@ function renderHome() {
     <div class="stat"><b>${m}</b><span>Campanhas</span></div>
     <div class="stat"><b>${criaturas}</b><span>Criaturas</span></div>
   </div>
-  <section class="kan-intro" style="margin-top:28px">
-    <div class="eyebrow">BESTIÁRIO K.A.N</div>
-    <h2>68 ameaças catalogadas</h2>
-    <p>Consulte o catálogo de criaturas, pessoas e animais. Cada registro mostra sua ilustração, nome e VD; abra para acessar a ficha.</p>
-    <button class="btn primary" onclick="go('threats')">Abrir catálogo de ameaças ↗</button>
-  </section>
-
   <section class="kan-intro">
     <div class="eyebrow">RECURSOS DO SISTEMA</div>
     <h2>Uma plataforma. Toda a sua mesa.</h2>
