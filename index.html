@@ -3915,28 +3915,39 @@ async function kmsSubmitAuth(event){
   const email=kmsEmail(), password=$('#kmsPassword').value, error=$('#authError'), submit=$('#authSubmit');
   error.textContent='';
   if(KMS_AUTH_MODE==='register'&&password.length<10){error.textContent='A senha precisa ter pelo menos 10 caracteres.';return;}
+  if(!email||!password){error.textContent='Preencha seu e-mail e sua senha.';return;}
   submit.disabled=true; submit.textContent='Conectando…';
+  let authTimeoutId=null;
+  const waitForAuth=(request)=>Promise.race([
+    request,
+    new Promise((_,reject)=>{authTimeoutId=window.setTimeout(()=>reject(new Error('A conexão demorou mais que 25 segundos. Verifique sua internet e tente novamente.')),25000);})
+  ]);
   try{
     let result;
     if(KMS_AUTH_MODE==='register'){
       const display_name=kmsDisplayName();
       const signupOptions={data:{display_name}};
       if(/^https?:$/.test(location.protocol)) signupOptions.emailRedirectTo=location.origin+location.pathname;
-      result=await kmsCloud.auth.signUp({email,password,options:signupOptions});
+      result=await waitForAuth(kmsCloud.auth.signUp({email,password,options:signupOptions}));
       if(result.error) throw result.error;
       if(!result.data.session){
         error.textContent='Conta criada. Se o login não abrir automaticamente, entre com o mesmo e-mail e senha.';
         return;
       }
     }else{
-      result=await kmsCloud.auth.signInWithPassword({email,password});
+      result=await waitForAuth(kmsCloud.auth.signInWithPassword({email,password}));
       if(result.error) throw result.error;
     }
     if(result.data?.user) await kmsStartSession(result.data.user);
   }catch(e){ error.textContent=e.message||'Não foi possível acessar sua conta.'; }
-  finally{ submit.textContent=KMS_AUTH_MODE==='login'?'Entrar':'Criar minha conta'; kmsUpdateSubmitState(); }
+  finally{
+    if(authTimeoutId!==null)window.clearTimeout(authTimeoutId);
+    submit.textContent=KMS_AUTH_MODE==='login'?'Entrar':'Criar minha conta';
+    kmsUpdateSubmitState();
+  }
 }
 async function kmsStartSession(user){
+  if(KMS_CURRENT_USER?.id===user.id&&KMS_APP_STARTED&&!$('#authGate').hidden)return;
   KMS_CURRENT_USER=user;
   KEY='kamsamida_user_'+user.id+'_v1';
   try{
@@ -3997,6 +4008,11 @@ async function kmsRestoreSession(){
     kmsCloud.auth.onAuthStateChange((event,session)=>{
       if(event==='PASSWORD_RECOVERY'||(KMS_PASSWORD_RECOVERY_PENDING&&session?.user&&['SIGNED_IN','INITIAL_SESSION'].includes(event))){
         kmsShowPasswordRecovery();return;
+      }
+      if(event==='SIGNED_IN'&&session?.user&&!KMS_PASSWORD_RECOVERY_PENDING){
+        queueMicrotask(()=>{
+          if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==session.user.id) void kmsStartSession(session.user);
+        });
       }
       if(event==='SIGNED_OUT'){
         KMS_CURRENT_USER=null; $('#accountBadge').hidden=true; $('#authGate').hidden=false;
