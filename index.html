@@ -549,6 +549,20 @@ footer b{color:var(--txt2)}
   --txt:#e8e2e6;--txt2:#a89aa2;--txt3:#6d6168;--blood:#8b0f1a;
 }
 
+.threats-intro{margin:34px 0 18px}
+.threats-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.threats-tools input{flex:1;min-width:220px}
+.threats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.threat-card{padding:0;overflow:hidden;cursor:pointer;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:inherit;transition:transform .16s,border-color .16s}
+.threat-card:hover{transform:translateY(-3px);border-color:var(--red)}
+.threat-card:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.threat-card-art{height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#4b2028,#171316 68%);color:#d8bfc2;font-size:42px}
+.threat-card-art img{width:100%;height:100%;object-fit:cover;display:block}
+.threat-card-name{display:block;padding:11px 12px;font-weight:700;line-height:1.25;min-height:46px}
+.threat-detail-art{width:100%;max-height:300px;object-fit:contain;border-radius:10px;background:#171316}
+.threat-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.threat-meta span{font-size:12px;color:var(--txt2);border:1px solid var(--line);border-radius:20px;padding:4px 9px}
+@media(max-width:520px){.threats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.threat-card-art{height:130px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 
@@ -611,6 +625,7 @@ footer b{color:var(--txt2)}
       <button data-v="home" class="on" onclick="go('home')">Início</button>
       <button data-v="chars" onclick="go('chars')">Agentes</button>
       <button data-v="homebrew" onclick="go('homebrew')">Homebrew Público</button>
+      <button data-v="threats" onclick="go('threats')">Ameaças</button>
       <button data-v="camps" onclick="go('camps')">Campanhas</button>
       <button data-v="tools" onclick="go('tools')">Ferramentas</button>
       <button data-v="data" onclick="go('data')">Dados</button>
@@ -652,6 +667,7 @@ footer b{color:var(--txt2)}
     <div id="homebrewPublicGrid" class="kan-public-grid"><div class="empty">Carregando criações da comunidade…</div></div>
   </section>
     </section>
+    <section class="view" id="v-threats"></section>
     <section class="view" id="v-sheet"></section>
     <section class="view" id="v-camps"></section>
     <section class="view" id="v-camp"></section>
@@ -1140,6 +1156,7 @@ function go(view) {
   if (view === 'home') renderHome();
   else if (view === 'chars') renderChars();
   else if (view === 'homebrew') homebrewPublicLoad();
+  else if (view === 'threats') renderThreatCatalog();
   else if (view === 'sheet') renderSheet();
   else if (view === 'camps') renderCamps();
   else if (view === 'camp') renderCamp();
@@ -4691,5 +4708,33 @@ else kmsRestoreSession();
 </script>
 
 <!-- KAN-PAGES-REDEPLOY-2026-12-18 -->
+<script>
+(function(){
+'use strict';
+const KAN_THREATS=[["O Diabo",400,"Relíquia","Médio","o-diabo"],["Aberração de Carne",40,"Criatura","Grande","aberracao-de-carne"],["Aniquilação",380,"Criatura","Colossal","aniquilacao"],["Carente",300,"Criatura","Grande","carente"],["Dama de Sangue",60,"Criatura","Enorme","dama-de-sangue"],["Enpap-X",180,"Criatura","Grande","enpap-x"],["Kerberos",340,"Criatura","Enorme","kerberos"],["Minotauro",280,"Criatura","Grande","minotauro"],["Mulher Afogada",140,"Criatura","Grande","mulher-afogada"],["Titã de Sangue",220,"Criatura","Colossal","tita-de-sangue"],["Zumbi de Sangue",20,"Criatura","Médio","zumbi-de-sangue"],["Zumbi de Sangue Bestial",100,"Criatura","Grande","zumbi-de-sangue-bestial"],["O Deus da Morte",400,"Relíquia","Grande","o-deus-da-morte"],["Aracnasita",80,"Criatura","Grande","aracnasita"],["Carniçal Preto da Morte",200,"Criatura","Médio","carnical-preto-da-morte"],["Ceifador Espiral",380,"Criatura","Grande","ceifador-espiral"],["Enraizado",120,"Criatura","Médio","enraizado"],["Escutado",160,"Criatura","Médio","escutado"],["Esqueleto de Lodo",20,"Criatura","Médio","esqueleto-de-lodo"],["Marionete",280,"Criatura","Médio","marionete"],["Múmia Xipófaga",240,"Criatura","Médio","mumia-xipofaga"],["Nidere",320,"Criatura","Grande","nidere"],["Sempiternal",360,"Criatura","Médio","sempiternal"],["Succ",40,"Criatura","Médio","succ"],["Máscara do Desespero",400,"Relíquia","Minúsculo","mascara-do-desespero"],["Anjo",380,"Criatura","Enorme","anjo"],["Bicho-Papão",300,"Criatura","Grande","bicho-papao"],["Espreitador",220,"Criatura","Médio","espreitador"],["Estrangeiro",340,"Criatura","Grande","estrangeiro"],["Existido",20,"Criatura","Médio","existido"],["Lembrado",100,"Criatura","Médio","lembrado"],["Ocioso",260,"Criatura","Grande","ocioso"],["Parasita de Culpa",60,"Criatura","Médio","parasita-de-culpa"],["Rastejador Sombrio",180,"Criatura","Médio","rastejador-sombrio"],["Silhueta",360,"Criatura","Médio","silhueta"],["Vulto",40,"Criatura","Médio","vulto"],["Anfitrião",413,"Relíquia","Médio","anfitriao"],["Anárquico",20,"Criatura","Médio","anarquico"],["Anárquico Descontrolado",120,"Criatura","Médio","anarquico-descontrolado"],["Anomalia",380,"Criatura","Médio","anomalia"],["Anomiático",240,"Criatura","Médio","anomiatico"],["Ciborgue",80,"Criatura","Grande","ciborgue"],["Empecilho",20,"Criatura","Enorme","empecilho"],["Infecticídio",280,"Criatura","Enorme","infecticidio"],["Perturbado de Energia",40,"Criatura","Médio","perturbado-de-energia"],["Sukkalgir",160,"Criatura","Médio","sukkalgir"],["Telopsia",340,"Criatura","Médio","telopsia"],["Tempestuoso",360,"Criatura","Médio","tempestuoso"],["Viajante",200,"Criatura","Médio","viajante"],["Degolificada",320,"Criatura","Médio","degolificada"],["Bandido",10,"Pessoa","Médio","bandido"],["Capanga",20,"Pessoa","Médio","capanga"],["Soldado de Aluguel",40,"Pessoa","Médio","soldado-de-aluguel"],["Assassino",80,"Pessoa","Médio","assassino"],["Comandante Mercenário",120,"Pessoa","Médio","comandante-mercenario"],["Iniciado",20,"Pessoa","Médio","iniciado"],["Investido",40,"Pessoa","Médio","investido"],["Líder do culto",140,"Pessoa","Médio","lider-do-culto"],["Policial",20,"Pessoa","Médio","policial"],["Policial de Elite",60,"Pessoa","Médio","policial-de-elite"],["Chefe de polícia",100,"Pessoa","Médio","chefe-de-policia"],["Cão de guarda",10,"Animal","Médio","cao-de-guarda"],["Enxame de abelhas",10,"Animal (enxame)","Médio","enxame-de-abelhas"],["Enxame de ratos",10,"Animal (enxame)","Médio","enxame-de-ratos"],["Jacaré",40,"Animal","Grande","jacare"],["Javaporco",20,"Animal","Médio","javaporco"],["Onça-pintada",40,"Animal","Médio","onca-pintada"],["Sucuri",40,"Animal","Grande","sucuri"]].map(function(x,i){return {id:i+1,nome:x[0],vd:x[1],tipo:x[2],tamanho:x[3],slug:x[4]};});
+function img(t){return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';}
+function safe(v){return esc(String(v));}
+window.renderThreatCatalog=function(){
+ var h=document.getElementById('v-threats');if(!h)return;
+ h.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Bestiário</h2><p>Consulte as ameaças para suas investigações.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome" aria-label="Pesquisar ameaça"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div class="threats-grid" id="threatGrid"></div></section>';
+ document.getElementById('threatSearch').addEventListener('input',window.filterThreatCatalog);window.filterThreatCatalog();
+};
+window.filterThreatCatalog=function(){
+ var g=document.getElementById('threatGrid');if(!g)return;
+ var q=(document.getElementById('threatSearch').value||'').trim().toLocaleLowerCase('pt-BR');
+ var a=KAN_THREATS.filter(function(t){return t.nome.toLocaleLowerCase('pt-BR').includes(q);});
+ g.innerHTML=a.length?a.map(function(t){return '<button class="threat-card" type="button" data-id="'+t.id+'"><span class="threat-card-art"><img loading="lazy" src="'+img(t)+'" alt="'+safe(t.nome)+'" onerror="this.style.display=\'none\';this.parentElement.textContent=\'✦\'"></span><span class="threat-card-name">'+safe(t.nome)+'</span></button>';}).join(''):'<div class="empty">Nenhuma ameaça encontrada.</div>';
+ g.querySelectorAll('[data-id]').forEach(function(b){b.addEventListener('click',function(){window.previewThreat(Number(b.dataset.id));});});
+};
+window.previewThreat=function(id){
+ var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
+ openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div><img class="threat-detail-art" src="'+img(t)+'" alt="'+safe(t.nome)+'" onerror="this.style.display=\'none\'"><h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span></div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
+};
+window.openThreatSheet=function(id){
+ var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
+ openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">FICHA DA AMEAÇA</span><button class="btn sm ghost" onclick="previewThreat('+t.id+')">Voltar</button></div><h2 style="margin:14px 0 6px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span></div><section class="panel"><h3>Dados da ficha</h3><p class="hint" style="margin-top:8px">Atributos, Defesa, PV, deslocamento, perícias, sentidos, habilidades, resistências e vulnerabilidades serão adicionados após conferência da fonte oficial. Nenhum valor foi inventado.</p></section>',true);
+};
+})();
+</script>
 </body>
 </html>
