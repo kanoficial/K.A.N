@@ -4747,7 +4747,7 @@ function threatArt(t,detail){
 function safe(v){return esc(String(v));}
 window.renderThreatCatalog=function(){
  var h=document.getElementById('v-threats');if(!h)return;
- h.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Bestiário</h2><p>Consulte as ameaças para suas investigações.</p><p class="hint">Ilustrações vetoriais autorais e estilizadas; não são artes oficiais. Conteúdo de fã não oficial. <a href="https://ordemparanormal.com.br/licenca" target="_blank" rel="noopener">Licença da Comunidade</a>.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome" aria-label="Pesquisar ameaça"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div class="threats-grid" id="threatGrid"></div></section>';
+ h.innerHTML='<section class="kan-intro threats-intro"><div class="eyebrow">ARQUIVO DE AMEAÇAS</div><h2>Bestiário</h2><p>Consulte as ameaças para suas investigações.</p><p class="hint">Ilustrações provisórias autorais e estilizadas; não são artes oficiais nem representam fielmente cada criatura. Conteúdo de fã não oficial. <a href="https://ordemparanormal.com.br/licenca" target="_blank" rel="noopener">Licença da Comunidade</a>.</p></section><section class="panel"><div class="threats-tools"><input id="threatSearch" type="search" placeholder="Pesquisar ameaça pelo nome" aria-label="Pesquisar ameaça"><span class="hint">'+KAN_THREATS.length+' registros</span></div><div class="threats-grid" id="threatGrid"></div></section>';
  document.getElementById('threatSearch').addEventListener('input',window.filterThreatCatalog);window.filterThreatCatalog();
 };
 window.filterThreatCatalog=function(){
@@ -4784,7 +4784,7 @@ var KAN_THREAT_SHEETS={
   pericias:[["Percepção","1d20+5"],["Iniciativa","3d20+10"],["Fortitude","1d20"],["Reflexos","1d20"],["Vontade","1d20"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",5],["Impacto",5],["Perfuração",5],["Sangue",10]],vulnerabilidades:["Morte"],presenca:"DT 15 · 3d6 mental",
   habilidades:[["Agarre","Pode manter até duas pessoas agarradas."],["Abocanhar","Pode prender alvos agarrados em sua estrutura central; aliados podem tentar libertá-los."]],
-  acoes:[],fonte:"Livro de Regras v1.2, p. 182–183"
+  acoes:[],fonte:"Livro de Regras v1.2, p. 182–183",confirmada:true
  },
  3:{
   elementos:["Sangue"],atributos:{AGI:4,FOR:5,INT:3,PRE:4,VIG:5},defesa:58,pv:1200,pvMachucado:600,deslocamento:"15m / 10q",
@@ -4812,7 +4812,7 @@ var KAN_THREAT_SHEETS={
   pericias:[["Percepção","2d20+10"],["Iniciativa","2d20+10"],["Fortitude","2d20+15"],["Reflexos","2d20+15"],["Vontade","2d20+10"]],
   sentidos:["Percepção às cegas"],imunidades:[],resistencias:[["Balístico",10],["Impacto",10],["Perfuração",10],["Sangue",20]],vulnerabilidades:["Morte"],presenca:"DT 25 · 6d6 mental",
   habilidades:[["Acorrentar","Pode prender alvos à distância com suas correntes."],["Forma desencadeada","Um acerto crítico pode derrubar ou deslocar o alvo."],["Crescer","Seus golpes sucessivos aumentam sua força durante o turno."]],
-  acoes:[],fonte:"Livro de Regras v1.2, p. 192–193"
+  acoes:[],fonte:"Livro de Regras v1.2, p. 193",confirmada:true
  },
  7:{
   elementos:["Sangue"],atributos:{AGI:4,FOR:5,INT:0,PRE:3,VIG:5},defesa:46,pv:1150,pvMachucado:575,deslocamento:"18m / 12q",
@@ -4868,7 +4868,7 @@ window.openThreatSheet=function(id){
  var skills=threatRows(d.pericias),res=threatRows(d.resistencias);
  var abilities=d.habilidades.map(function(x){return '<article class="threat-ability"><b>'+safe(x[0])+'</b><p>'+safe(x[1])+'</p></article>';}).join('');
  var actions=d.acoes.map(function(x){return '<div class="threat-action"><b>'+safe(x[0])+'</b><span>'+safe(x[1])+'</span></div>';}).join('');
- var html=head+'<div class="threat-section-title">STATUS</div><section class="threat-attributes">'+attrs+'</section><section class="threat-status-grid"><div><small>DEFESA</small><strong>'+d.defesa+'</strong></div><div><small>PONTOS DE VIDA</small><strong>'+d.pv+'</strong><span>'+d.pvMachucado+' machucado</span></div><div><small>DESLOCAMENTO</small><strong>'+safe(d.deslocamento)+'</strong></div><div><small>PRESENÇA PERTURBADORA</small><strong>'+safe(d.presenca)+'</strong></div></section><div class="threat-section-title">COMBATE</div><section class="panel"><h3>Perícias</h3>'+skills+'</section>'+(actions?'<section class="panel"><h3>Ações</h3>'+actions+'</section>':'')+'<div class="threat-section-title">DESCRIÇÃO E CARACTERÍSTICAS</div><section class="panel"><h3>Elementos</h3><div class="threat-meta">'+d.elementos.map(function(x){return '<span>'+safe(x)+'</span>';}).join('')+'</div><h3>Sentidos</h3><ul>'+threatList(d.sentidos)+'</ul><h3>Imunidades</h3><ul>'+threatList(d.imunidades)+'</ul><h3>Resistências</h3>'+res+'<h3>Vulnerabilidades</h3><ul>'+threatList(d.vulnerabilidades)+'</ul></section><div class="threat-section-title">HABILIDADES</div><section class="panel">'+abilities+'</section><p class="hint">Fonte conferida: '+safe(d.fonte||'Livro de Regras v1.2')+'. Resumos escritos com palavras próprias; dados de suplementos ainda serão conferidos separadamente.</p>';
+ var html=head+'<div class="threat-section-title">STATUS</div><section class="threat-attributes">'+attrs+'</section><section class="threat-status-grid"><div><small>DEFESA</small><strong>'+d.defesa+'</strong></div><div><small>PONTOS DE VIDA</small><strong>'+d.pv+'</strong><span>'+d.pvMachucado+' machucado</span></div><div><small>DESLOCAMENTO</small><strong>'+safe(d.deslocamento)+'</strong></div><div><small>PRESENÇA PERTURBADORA</small><strong>'+safe(d.presenca)+'</strong></div></section><div class="threat-section-title">COMBATE</div><section class="panel"><h3>Perícias</h3>'+skills+'</section>'+(actions?'<section class="panel"><h3>Ações</h3>'+actions+'</section>':'')+'<div class="threat-section-title">DESCRIÇÃO E CARACTERÍSTICAS</div><section class="panel"><h3>Elementos</h3><div class="threat-meta">'+d.elementos.map(function(x){return '<span>'+safe(x)+'</span>';}).join('')+'</div><h3>Sentidos</h3><ul>'+threatList(d.sentidos)+'</ul><h3>Imunidades</h3><ul>'+threatList(d.imunidades)+'</ul><h3>Resistências</h3>'+res+'<h3>Vulnerabilidades</h3><ul>'+threatList(d.vulnerabilidades)+'</ul></section><div class="threat-section-title">HABILIDADES</div><section class="panel">'+abilities+'</section><p class="hint">'+(d.confirmada?'Fonte conferida: '+safe(d.fonte)+'.':'Ficha em revisão: os dados exibidos ainda não foram validados integralmente e não devem ser tratados como oficiais.')+' Resumos escritos com palavras próprias.</p>';
  openModal(html,true);
 };
 })();
