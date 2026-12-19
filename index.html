@@ -681,7 +681,7 @@ footer b{color:var(--txt2)}
     <button class="btn icon ghost" onclick="searchOpen()" aria-label="Busca global" title="Busca global">⌕</button>
     <span class="savestate saved" id="saveState" aria-live="polite">salvo</span>
     <div id="accountBadge" hidden><img id="accountAvatar" alt="" hidden><span id="accountName"></span><button type="button" onclick="kmsOpenProfile()">Meu perfil</button><button type="button" onclick="kmsLogout()">Sair</button></div>
-    <button class="burger" onclick="document.querySelector('nav.main').classList.toggle('open')" aria-label="Abrir menu" aria-expanded="false">Menu</button>
+    <button class="burger" type="button" onclick="const nav=document.getElementById('nav');const opened=nav.classList.toggle('open');this.setAttribute('aria-expanded',String(opened))" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false">Menu</button>
     <nav class="main" id="nav">
       <button data-v="home" class="on" onclick="go('home')">Início</button>
       <button data-v="chars" onclick="go('chars')">Agentes</button>
@@ -1189,7 +1189,9 @@ function toast(msg, err) {
 function go(view) {
   const nav = $('#nav');
   if (nav) nav.classList.remove('open');
-  $$('.view').forEach(function (v) { v.classList.remove('on'); });
+  const burger = $('.burger');
+  if (burger) burger.setAttribute('aria-expanded', 'false');
+  $('.view').forEach(function (v) { v.classList.remove('on'); });
   const el = $('#v-' + view);
   if (el) el.classList.add('on');
   $$('#nav button').forEach(function (b) {
