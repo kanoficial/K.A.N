@@ -4031,7 +4031,6 @@ async function kmsUploadSharedImageData(dataUrl,folder){
       apikey:KMS_SUPABASE_KEY,
       Authorization:'Bearer '+accessToken,
       'Content-Type':'image/jpeg',
-      'Cache-Control':'max-age=31536000',
       'x-upsert':'false'
     },
     body:blob
