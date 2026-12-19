@@ -5274,7 +5274,21 @@ window.openThreatSheet=function(id){
         const saved=localStorage.getItem(keyFor(id));
         if(!saved)continue;
         if(/^https?:\/\//i.test(saved)){images[id]=saved;continue;}
-        const blob=await (await fetch(saved)).blob();
+        let blob;
+        if(saved.startsWith('data:')){
+          const comma=saved.indexOf(',');
+          if(comma<0)throw new Error('Imagem '+id+' está armazenada em formato inválido.');
+          const header=saved.slice(0,comma);
+          const mime=(header.match(/^data:([^;]+)/i)||[])[1]||'image/jpeg';
+          const binary=atob(saved.slice(comma+1));
+          const bytes=new Uint8Array(binary.length);
+          for(let n=0;n<binary.length;n++)bytes[n]=binary.charCodeAt(n);
+          blob=new Blob([bytes],{type:mime});
+        }else if(saved.startsWith('blob:')){
+          throw new Error('A imagem '+id+' está em uma URL temporária do navegador e não pode ser recuperada após a página ser recarregada.');
+        }else{
+          throw new Error('Formato de imagem não reconhecido para '+id+'.');
+        }
         if(!blob.type.startsWith('image/'))throw new Error('A imagem de '+id+' não está em um formato válido.');
         const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';
         const path=user.id+'/home-'+id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
