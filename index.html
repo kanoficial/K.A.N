@@ -5237,10 +5237,98 @@ window.openThreatSheet=function(id){
 
 <script>
 (function(){
+  'use strict';
+  const bucket='homebrew-images';
+  const ids=['fichas','agentes','mestre','homebrew'];
   const keyFor=id=>'kan-home-photo-'+id;
-  function restore(){document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{try{const saved=localStorage.getItem(keyFor(img.dataset.kanPhoto));if(saved&&img.src!==saved)img.src=saved;}catch(_){}});}
-  function resizeImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error('Arquivo de imagem inválido.'));image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.82));};image.src=reader.result;};reader.readAsDataURL(file);});}
-  const home=document.getElementById('v-home');if(home){new MutationObserver(restore).observe(home,{childList:true,subtree:true});}restore();
+  let publicImages={};
+  let migrationRunning=false;
+
+  function publicUrl(value){
+    if(!value)return '';
+    if(/^https?:\\/\\//i.test(value)||/^data:image\\//i.test(value))return value;
+    try{return kmsCloud.storage.from(bucket).getPublicUrl(value).data.publicUrl||'';}catch(_){return '';}
+  }
+  function restore(){
+    document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{
+      const id=img.dataset.kanPhoto;
+      const remote=publicUrl(publicImages[id]);
+      if(remote){if(img.src!==remote)img.src=remote;return;}
+      try{
+        const local=localStorage.getItem(keyFor(id));
+        if(local&&img.src!==local)img.src=local;
+      }catch(_){}
+    });
+  }
+  function observeHome(){
+    const home=document.getElementById('v-home');
+    if(home&&!home.dataset.kanPublicPhotosObserver){
+      new MutationObserver(restore).observe(home,{childList:true,subtree:true});
+      home.dataset.kanPublicPhotosObserver='yes';
+    }
+    restore();
+  }
+  async function loadPublicImages(){
+    try{
+      const {data,error}=await kmsCloud.from('site_home_images').select('images').eq('id','main').maybeSingle();
+      if(error)throw error;
+      publicImages=data&&data.images&&typeof data.images==='object'?data.images:{};
+      restore();
+      return data;
+    }catch(error){
+      console.warn('K.A.N: não foi possível carregar as imagens públicas da página inicial.',error);
+      return null;
+    }
+  }
+  async function migrateOwnerImages(user){
+    if(migrationRunning||!user||!user.id)return;
+    migrationRunning=true;
+    const uploaded=[];
+    try{
+      const {data:row,error:readError}=await kmsCloud.from('site_home_images').select('images,updated_by').eq('id','main').maybeSingle();
+      if(readError)throw readError;
+      if(!row||row.updated_by!==user.id)return;
+      const images=Object.assign({},row.images||{});
+      for(const id of ids){
+        if(images[id])continue;
+        let dataUrl='';
+        try{dataUrl=localStorage.getItem(keyFor(id))||'';}catch(_){}
+        if(!/^data:image\\/jpeg;base64,/i.test(dataUrl))continue;
+        const blob=await (await fetch(dataUrl)).blob();
+        if(!blob.size||blob.size>8*1024*1024)continue;
+        const path=user.id+'/site-home/'+id+'-'+kmsUuid()+'.jpg';
+        const {error:uploadError}=await kmsCloud.storage.from(bucket).upload(path,blob,{upsert:false,contentType:'image/jpeg',cacheControl:'3600'});
+        if(uploadError)throw uploadError;
+        uploaded.push(path);
+        images[id]=path;
+      }
+      if(!uploaded.length)return;
+      const {error:updateError}=await kmsCloud.from('site_home_images').update({images,updated_by:user.id,updated_at:new Date().toISOString()}).eq('id','main');
+      if(updateError)throw updateError;
+      publicImages=images;
+      restore();
+      console.info('K.A.N: imagens da página inicial publicadas para todos os visitantes.');
+    }catch(error){
+      if(uploaded.length){
+        try{await kmsCloud.storage.from(bucket).remove(uploaded);}catch(_){}
+      }
+      console.error('K.A.N: falha ao publicar as imagens já salvas neste navegador.',error);
+    }finally{
+      migrationRunning=false;
+    }
+  }
+  async function init(){
+    observeHome();
+    await loadPublicImages();
+    try{
+      const {data,error}=await kmsCloud.auth.getSession();
+      if(!error&&data&&data.session&&data.session.user)await migrateOwnerImages(data.session.user);
+    }catch(error){console.warn('K.A.N: não foi possível verificar a sessão para publicar as imagens.',error);}
+    kmsCloud.auth.onAuthStateChange((event,session)=>{
+      if(event==='SIGNED_IN'&&session&&session.user)queueMicrotask(()=>{void migrateOwnerImages(session.user);});
+    });
+  }
+  init();
 })();
 </script>
 </body>
