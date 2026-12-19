@@ -3992,7 +3992,13 @@ function kmsUuid(){
 async function kmsUploadSharedImageData(dataUrl,folder){
   if(!KMS_CURRENT_USER?.id)throw new Error('Entre na sua conta para compartilhar imagens.');
   if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))throw new Error('Imagem inválida.');
-  const blob=await fetch(dataUrl).then(r=>r.blob());
+  const comma=dataUrl.indexOf(',');
+  if(comma<0)throw new Error('Não foi possível preparar a imagem.');
+  let binary;
+  try{binary=atob(dataUrl.slice(comma+1));}catch(_){throw new Error('A imagem processada está inválida.');}
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const blob=new Blob([bytes],{type:'image/jpeg'});
   if(!blob.size||blob.size>5*1024*1024)throw new Error('A imagem precisa ter até 5 MB depois da compressão.');
   const cleanFolder=String(folder||'shared').split('/').filter(Boolean).map(x=>x.replace(/[^a-zA-Z0-9_-]/g,'')).filter(Boolean).join('/');
   const path=KMS_CURRENT_USER.id+'/'+cleanFolder+'/'+kmsUuid()+'.jpg';
