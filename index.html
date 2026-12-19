@@ -2044,7 +2044,7 @@ function sheetInput(e) {
    ========================================================= */
 const CAMP_TABS = [
   ['info','Informações'],['escudo','Escudo do mestre'],['elenco','Agentes'],['participantes','Participantes'],['sessoes','Sessões'],['dados','Histórico de dados'],['npcs','NPCs'],
-  ['objetivos','Objetivos'],['bestiario','Bestiário'],['homebrew','Homebrew'],['mesa','Mesa virtual'],['regras','Regras'],['notas','Notas']
+  ['bestiario','Bestiário'],['homebrew','Homebrew'],['mesa','Mesa virtual'],['regras','Regras'],['notas','Notas']
 ];
 
 function renderCamps() {
@@ -2077,7 +2077,7 @@ function renderCamps() {
         <button class="btn sm danger" onclick="event.stopPropagation();delCamp('${k.id}')">Excluir</button>
       </div>
     </div>`;
-  }).join('')}</div>` : `<div class="empty"><b>Nenhuma campanha ainda</b>Organize sessões, NPCs, objetivos e o bestiário da sua mesa.<div><button class="btn primary" onclick="createCamp()">＋ Nova campanha</button></div></div>`}`;
+  }).join('')}</div>` : `<div class="empty"><b>Nenhuma campanha ainda</b>Organize sessões, NPCs e o bestiário da sua mesa.<div><button class="btn primary" onclick="createCamp()">＋ Nova campanha</button></div></div>`}`;
 }
 
 function createCamp() {
@@ -2217,7 +2217,6 @@ function renderCampBody() {
   else if (CTAB === 'sessoes') box.innerHTML = campPaneSessoes(k);
   else if (CTAB === 'dados') box.innerHTML = campPaneDiceHistory(k);
   else if (CTAB === 'npcs') box.innerHTML = campPaneNpcs(k);
-  else if (CTAB === 'objetivos') box.innerHTML = campPaneObj(k);
   else if (CTAB === 'bestiario') box.innerHTML = campPaneBest(k);
   else if (CTAB === 'homebrew') box.innerHTML = campPaneHomebrew(k);
   else if (CTAB === 'mesa') box.innerHTML = campPaneMesa(k);
@@ -2330,7 +2329,6 @@ function campPaneInfo(k) {
       <div class="stat-row" style="margin:0">
         <div class="stat"><b>${(k.sessoes || []).length}</b><span>Sessões</span></div>
         <div class="stat"><b>${(k.npcs || []).length}</b><span>NPCs</span></div>
-        <div class="stat"><b>${(k.objetivos || []).filter(function (o) { return o.feito; }).length}/${(k.objetivos || []).length}</b><span>Objetivos</span></div>
       </div>
     </div>
   </div>`;
@@ -3292,10 +3290,6 @@ function printCamp(id) {
     <div class="panel">
       <h2>NPCs</h2>
       ${(k.npcs || []).length ? k.npcs.map(function (n) { return `<p><b>${esc(n.nome)}</b> — ${esc(n.papel)}<br>${esc(n.desc)}</p>`; }).join('') : '<p>—</p>'}
-    </div>
-    <div class="panel">
-      <h2>Objetivos</h2>
-      ${(k.objetivos || []).length ? k.objetivos.map(function (o) { return `<p>${o.feito ? 'OK' : 'Pendente'} <b>${esc(o.txt)}</b> — ${esc(o.desc)}</p>`; }).join('') : '<p>—</p>'}
     </div>
     <div class="panel">
       <h2>Bestiário</h2>
