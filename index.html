@@ -4020,8 +4020,27 @@ async function kmsUploadSharedImageData(dataUrl,folder){
   if(!blob.size||blob.size>5*1024*1024)throw new Error('A imagem precisa ter até 5 MB depois da compressão.');
   const cleanFolder=String(folder||'shared').split('/').filter(Boolean).map(x=>x.replace(/[^a-zA-Z0-9_-]/g,'')).filter(Boolean).join('/');
   const path=KMS_CURRENT_USER.id+'/'+cleanFolder+'/'+kmsUuid()+'.jpg';
-  const {error}=await kmsCloud.storage.from('homebrew-images').upload(path,blob,{upsert:false,contentType:'image/jpeg',cacheControl:'31536000'});
-  if(error)throw error;
+  const {data:sessionData,error:sessionError}=await kmsCloud.auth.getSession();
+  if(sessionError)throw sessionError;
+  const accessToken=sessionData?.session?.access_token;
+  if(!accessToken)throw new Error('Sua sessão expirou. Entre novamente na sua conta.');
+  const objectUrl=KMS_SUPABASE_URL+'/storage/v1/object/homebrew-images/'+path.split('/').map(encodeURIComponent).join('/');
+  const response=await fetch(objectUrl,{
+    method:'POST',
+    headers:{
+      apikey:KMS_SUPABASE_KEY,
+      Authorization:'Bearer '+accessToken,
+      'Content-Type':'image/jpeg',
+      'Cache-Control':'max-age=31536000',
+      'x-upsert':'false'
+    },
+    body:blob
+  });
+  if(!response.ok){
+    let detail='';
+    try{detail=await response.text();}catch(_){}
+    throw new Error('Storage HTTP '+response.status+(detail?' — '+detail.slice(0,700):' — sem detalhes na resposta.'));
+  }
   return kmsCloud.storage.from('homebrew-images').getPublicUrl(path).data.publicUrl;
 }
 function kmsEmail(){ return String($('#kmsEmail')?.value || '').trim().toLowerCase(); }
