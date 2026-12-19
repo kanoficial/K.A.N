@@ -2820,7 +2820,6 @@ function tools() {
 
 function renderTools() {
   const t = tools();
-  const hist = (t.dice || []).slice(0, 10);
   const init = (t.init || []).slice().sort(function (a, b) { return b.v - a.v; });
   $('#v-tools').innerHTML = `
   <div class="page-head">
@@ -2839,11 +2838,6 @@ function renderTools() {
         <button class="btn primary" onclick="rollDice()">Rolar dados</button>
       </div>
       <div class="dice-out" id="diceOut">O resultado aparecerá aqui.</div>
-      <div class="divider"></div>
-      <h3>Histórico</h3>
-      ${hist.length ? `<div class="note-list">${hist.map(function (h) {
-        return `<div class="list-item"><div class="li-body"><b>${esc(h.label)}</b><div class="li-sub">${esc(h.detail)} · ${esc(h.at)}</div></div></div>`;
-      }).join('')}</div>` : `<p class="hint">Nenhuma rolagem ainda.</p>`}
     </div>
     <div class="panel">
       <h2>Iniciativa da mesa</h2>
@@ -2902,14 +2896,9 @@ function rollDice() {
       <div class="mono" style="margin-top:6px;color:var(--txt2)">[${rolls.join(', ')}]</div>`;
     out.className = 'dice-out';
   }
-  const t = tools();
-  t.dice.unshift({
-    id: uid(), label: q + 'd' + f + (b ? (b > 0 ? '+' + b : b) : '') + ' = ' + total,
-    detail: '[' + rolls.join(', ') + ']', at: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-  });
-  t.dice = t.dice.slice(0, 10);
   markDirty();
-  renderTools();
+  const camp=getCamp(CUR.camp);
+  if(camp)recordCampRoll(camp.id,{expression:q+'d'+f+(b?(b>0?'+':'')+b:''),result:total,dice:rolls,details:'Rolagem pela aba Ferramentas'});
 }
 function addInit() {
   const n = (($('#iName') || {}).value || '').trim();
@@ -3454,6 +3443,9 @@ async function boardStartRealtime(){
   if(error)throw error;
   if(data)applyRemote(data);else await boardPersistRealtime();
   BOARD_RT_CHANNEL=kmsCloud.channel('kan-board:'+campaignId,{config:{private:true,broadcast:{self:false},presence:{key:KMS_CURRENT_USER.id}}})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'campaign_dice_rolls',filter:'campaign_id=eq.'+campaignId},payload=>{
+      if(CUR.camp===k.id&&CTAB==='dados')refreshCampDiceHistory(k.id);
+    })
     .on('broadcast',{event:'board_dice_roll'},message=>{
       const p=message&&message.payload;if(!p||!Array.isArray(p.dadosRolados))return;
       const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
@@ -3669,6 +3661,7 @@ async function boardRollDie(faces){
       .then(status=>{if(status&&status!=='ok')console.warn('Falha ao compartilhar rolagem:',status);})
       .catch(err=>console.warn('Falha ao compartilhar rolagem:',err));
   }
+  await recordCampRoll(k.id,{expression:quantidade+'d'+faces,result:total,dice:lancados.map(d=>d.valor),details:'Rolagem pela mesa virtual'});
   boardSetStatus('Rolagem: '+quantidade+'×D'+faces+' = '+total);
   toast(quantidade>1?quantidade+' dados D'+faces+' · Total: '+total:'D'+faces+' caiu em '+total+'!');
   return total;
