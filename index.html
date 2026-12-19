@@ -1239,7 +1239,25 @@ window.kanHomePhotoChanged=function(input,key){
       await kanSaveHomePhotoMap(images);
       const img=document.querySelector('#v-home [data-kan-photo="'+key+'"]');if(img)img.src=url;
       toast('Imagem atualizada para todos os usuários!');
-    }catch(e){console.error(e);toast(e.message||'Não foi possível compartilhar a imagem.',true);}
+    }catch(e){
+      console.error('K.A.N: erro detalhado ao compartilhar imagem',e);
+      const parts=[];
+      ['message','error','status','statusCode','code','details','hint'].forEach(k=>{
+        const v=e&&e[k];
+        if(v!==undefined&&v!==null&&String(v).trim()&&!parts.includes(String(v)))parts.push(String(v));
+      });
+      if(e?.context){
+        try{
+          const response=e.context;
+          if(typeof response.clone==='function'){
+            const body=await response.clone().text();
+            if(body)parts.push(body.slice(0,900));
+          }else if(typeof response==='string')parts.push(response.slice(0,900));
+        }catch(_){}
+      }
+      const detail=parts.join(' | ')||'O servidor não informou o motivo.';
+      toast('Falha ao compartilhar imagem: '+detail,true);
+    }
     input.value='';
   },10*1024*1024);
 };
