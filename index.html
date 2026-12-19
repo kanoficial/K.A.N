@@ -1203,59 +1203,6 @@ function openKanPreview(){const m=document.getElementById('kanPreviewModal');if(
 function closeKanPreview(){const m=document.getElementById('kanPreviewModal');if(m){m.classList.remove('on');document.body.style.overflow='';}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeKanPreview();});
 
-/* ---------- IMAGENS COMPARTILHADAS DA PÁGINA INICIAL ---------- */
-const KAN_HOME_OWNER_ID='2cc58754-8c3b-483a-81fd-0bfce5333e64';
-function kanHomePhotoTools(key){
-  if(KMS_CURRENT_USER?.id!==KAN_HOME_OWNER_ID)return '';
-  return '<div class="kan-home-photo-tools"><label class="btn sm file-btn">Trocar imagem<input type="file" accept="image/jpeg,image/png,image/webp" onchange="kanHomePhotoChanged(this,\''+key+'\')"></label><button class="btn sm ghost" onclick="kanHomePhotoReset(\''+key+'\')">Padrão</button></div>';
-}
-async function kanLoadHomePhotos(){
-  try{
-    const r=await kmsCloud.from('site_home_images').select('images').eq('id','main').maybeSingle();
-    if(r.error)throw r.error;
-    const images=r.data?.images||{};
-    document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{
-      const url=images[img.dataset.kanPhoto];
-      if(typeof url==='string'&&url.startsWith(KMS_SUPABASE_URL+'/storage/v1/object/public/homebrew-images/'))img.src=url;
-    });
-  }catch(e){console.warn('K.A.N home images:',e);}
-}
-async function kanSaveHomePhotoMap(images){
-  const u=KMS_CURRENT_USER;
-  if(!u?.id||u.id!==KAN_HOME_OWNER_ID)throw new Error('Somente o responsável pelo K.A.N. pode alterar estas imagens.');
-  const r=await kmsCloud.from('site_home_images').upsert({id:'main',images,updated_by:u.id,updated_at:new Date().toISOString()},{onConflict:'id'});
-  if(r.error)throw r.error;
-}
-window.kanHomePhotoChanged=function(input,key){
-  const file=input.files&&input.files[0];if(!file)return;
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){toast('Use JPG, PNG ou WEBP de até 10 MB.',true);input.value='';return;}
-  kanProcessImage(file,1400,.82,async data=>{
-    if(!data){toast('Não foi possível processar esta imagem.',true);input.value='';return;}
-    try{
-      const url=await kmsUploadSharedImageData(data,'home/'+key);
-      const current=await kmsCloud.from('site_home_images').select('images').eq('id','main').maybeSingle();
-      if(current.error)throw current.error;
-      const images={...(current.data?.images||{}),[key]:url};
-      await kanSaveHomePhotoMap(images);
-      const img=document.querySelector('#v-home [data-kan-photo="'+key+'"]');if(img)img.src=url;
-      toast('Imagem atualizada para todos os usuários!');
-    }catch(e){console.error('K.A.N: falha ao compartilhar imagem',e);toast('Não foi possível compartilhar a imagem. Tente novamente.',true);}
-    input.value='';
-  },10*1024*1024);
-};
-window.kanHomePhotoReset=async function(key){
-  try{
-    const current=await kmsCloud.from('site_home_images').select('images').eq('id','main').maybeSingle();
-    if(current.error)throw current.error;
-    const images={...(current.data?.images||{})};delete images[key];
-    await kanSaveHomePhotoMap(images);
-    const img=document.querySelector('#v-home [data-kan-photo="'+key+'"]');
-    const defaults={fichas:'./assets/ficha-digital-preview.jpg',agentes:'https://crisordemparanormal.com/img/creatures/policial-profile.webp',mestre:'https://crisordemparanormal.com/img/creatures/onca-pintada-profile.webp',homebrew:'https://crisordemparanormal.com/img/creatures/jacare-profile.webp'};
-    if(img)img.src=defaults[key]||img.src;
-    toast('Imagem padrão restaurada para todos!');
-  }catch(e){console.error(e);toast(e.message||'Não foi possível restaurar a imagem.',true);}
-};
-
 /* ---------- HOME ---------- */
 function renderHome() {
   const n=DB.chars.length,m=DB.camps.length;
@@ -1278,8 +1225,6 @@ function renderHome() {
       #v-home .kan-home-ficha-image{position:relative;z-index:3;display:block;width:100%;height:auto;max-height:none;object-fit:contain;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;outline:0!important;opacity:1;filter:none;mix-blend-mode:normal}
       #v-home .kan-home-ficha-image::before,#v-home .kan-home-ficha-image::after{content:none!important;display:none!important}
       #v-home .kan-home-photo{width:100%;height:100%;min-height:260px;max-height:360px;display:block;object-fit:cover;border:1px solid var(--line2);border-radius:10px;background:#09070b;box-shadow:0 12px 34px rgba(0,0,0,.28)}
-      #v-home .kan-home-photo-tools{position:absolute;right:8px;bottom:8px;z-index:6;display:flex;gap:6px;padding:6px;border-radius:9px;background:rgba(8,7,10,.88);border:1px solid var(--line2)}
-      #v-home .kan-home-photo-tools .btn{margin:0;font-size:11px;padding:5px 8px}
       #v-home .kan-preview-topline{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt3);border-bottom:1px solid var(--line);padding-bottom:12px}
       #v-home .kan-preview-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.18);font-size:12px}
       #v-home .kan-preview-row b{font-size:13px;color:var(--txt)}#v-home .kan-preview-tag{color:#e17b86;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
@@ -1298,29 +1243,28 @@ function renderHome() {
       <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">FICHAS DE PERSONAGEM</div><h2>Fichas digitais</h2>
         <p>Crie seu agente e encontre as informações importantes da ficha sem ficar procurando entre páginas. Consulte atributos, perícias, habilidades e equipamentos e faça suas rolagens diretamente pelo K.A.N.</p>
         <button class="btn primary" onclick="createChar()">Criar ficha</button></div>
-        <div class="kan-home-preview kan-home-ficha-preview"><img class="kan-home-ficha-image" data-kan-photo="fichas" src="./assets/ficha-digital-preview.jpg" alt="Prévia de uma ficha digital de agente do K.A.N." loading="lazy">${kanHomePhotoTools("fichas")}</div>
+        <div class="kan-home-preview kan-home-ficha-preview"><img class="kan-home-ficha-image" data-kan-photo="fichas" src="./assets/ficha-digital-preview.jpg" alt="Prévia de uma ficha digital de agente do K.A.N." loading="lazy"></div>
       </section>
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">AGENTES E CAMPANHAS</div><h2>Seus agentes reunidos</h2>
         <p>Mantenha suas fichas organizadas e vinculadas às campanhas. Convide seus amigos, acompanhe os personagens do grupo e deixe as informações da missão reunidas em um só lugar.</p>
         <button class="btn" onclick="go('chars')">Ver agentes</button><button class="btn" onclick="go('camps')">Minhas campanhas</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="agentes" src="https://crisordemparanormal.com/img/creatures/policial-profile.webp" alt="Imagem da seção de agentes" loading="lazy">${kanHomePhotoTools("agentes")}</div>
+        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="agentes" src="https://crisordemparanormal.com/img/creatures/policial-profile.webp" alt="Imagem da seção de agentes" loading="lazy"></div>
       </section>
       <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">RECURSOS DE SESSÃO</div><h2>Ferramentas para o mestre</h2>
         <p>Prepare e conduza suas sessões com recursos para organizar a campanha, consultar ameaças, acompanhar os participantes e usar a mesa virtual durante o jogo.</p>
         <button class="btn" onclick="go('tools')">Abrir ferramentas</button><button class="btn" onclick="go('threats')">Consultar ameaças</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="mestre" src="https://crisordemparanormal.com/img/creatures/onca-pintada-profile.webp" alt="Imagem da seção de ferramentas para o mestre" loading="lazy">${kanHomePhotoTools("mestre")}</div>
+        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="mestre" src="https://crisordemparanormal.com/img/creatures/onca-pintada-profile.webp" alt="Imagem da seção de ferramentas para o mestre" loading="lazy"></div>
       </section>
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">CRIAÇÕES DA COMUNIDADE</div><h2>Homebrew público</h2>
         <p>Conheça criaturas criadas por outros jogadores, consulte suas fichas e escolha quais delas podem fazer parte das suas campanhas. Compartilhe suas próprias criações com a comunidade.</p>
         <button class="btn" onclick="go('homebrew')">Explorar homebrew</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="homebrew" src="https://crisordemparanormal.com/img/creatures/jacare-profile.webp" alt="Imagem da seção de homebrew público" loading="lazy">${kanHomePhotoTools("homebrew")}</div>
+        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="homebrew" src="https://crisordemparanormal.com/img/creatures/jacare-profile.webp" alt="Imagem da seção de homebrew público" loading="lazy"></div>
       </section>
       <div class="kan-home-stats"><span><b>${n}</b> agentes</span><span><b>${m}</b> campanhas</span></div>
       <section class="kan-home-recent"><h2>Agentes recentes</h2>
         ${recent.length?`<div class="card-list">${recent.map(function(c){return `<div class="card" onclick="openChar('${c.id}')"><h3>${esc(c.name)}</h3><div class="meta"><span class="tag red">${esc(c.classe)}</span><span>NEX ${c.nex}%</span></div>${c.campId&&getCamp(c.campId)?`<div class="meta"><span>${esc(getCamp(c.campId).name)}</span></div>`:''}</div>`;}).join('')}</div>`:`<div class="empty"><b>Nenhum agente criado.</b><div>Crie uma ficha para começar.</div><button class="btn primary" onclick="createChar()">Criar ficha</button></div>`}
       </section><p class="hint" style="text-align:center;margin:30px 0 0">K.A.N é um projeto independente, feito por fã.</p>
     </div>`;
-  kanLoadHomePhotos();
 }
 
 let KAN_HOMEBREW_PUBLIC_CACHE=[],KAN_HOMEBREW_PUBLIC_FILE=null,KAN_HOMEBREW_PUBLIC_PREVIEW_URL=null;
@@ -2763,19 +2707,11 @@ function kanProcessImage(file,maxSide,quality,done,maxBytes){
 }
 function compressImage(file,done){kanProcessImage(file,1800,.78,done,10*1024*1024);}
 
-async function saveScene(id) {
+function saveScene(id) {
   const k=getCamp(CUR.camp), state=window.__sceneEditing; if(!k||!state) return;
   const file=$('#sceneImage').files[0];
-  const finish=async(img)=>{
-    if(img===false){toast('Não foi possível carregar essa imagem.',true);return;}
-    try{
-      if(img)img=await kmsUploadSharedImageData(img,'campaigns/'+(k.remoteId||k.id)+'/scenes');
-      let x=(k.cenas||[]).find(v=>v.id===id); if(!x){x={id:id,nome:'',imagem:'',descricao:'',notas:''}; k.cenas=k.cenas||[]; k.cenas.push(x);}
-      x.nome=$('#sceneName').value.trim()||'Cena sem nome'; x.descricao=$('#sceneDesc').value; x.notas=$('#sceneNotes').value; if(img)x.imagem=img;
-      touchCamp(k); closeModal(); renderCampBody(); toast('Cena salva e imagem compartilhada com a campanha.');
-    }catch(e){console.error(e);toast('Não foi possível compartilhar a imagem: '+(e.message||'erro na nuvem'),true);}
-  };
-  if(file) compressImage(file,data=>{void finish(data)}); else void finish(null);
+  const finish=(img)=>{ if(img===false){toast('Não foi possível carregar essa imagem.',true);return;} let x=(k.cenas||[]).find(v=>v.id===id); if(!x){x={id:id,nome:'',imagem:'',descricao:'',notas:''}; k.cenas=k.cenas||[]; k.cenas.push(x);} x.nome=$('#sceneName').value.trim()||'Cena sem nome'; x.descricao=$('#sceneDesc').value; x.notas=$('#sceneNotes').value; if(img) x.imagem=img; touchCamp(k); closeModal(); renderCampBody(); toast('Cena salva.'); };
+  if(file) compressImage(file,finish); else finish(null);
 }
 function deleteScene(id){const k=getCamp(CUR.camp);if(!k)return;k.cenas=(k.cenas||[]).filter(x=>x.id!==id);touchCamp(k);renderCampBody();toast('Cena removida.');}
 function addHandout(){handoutModal(null);}
@@ -3581,16 +3517,16 @@ function boardEditMap(){const k=boardCamp();if(!k||!boardData(k).mapa){toast('Ad
 function boardSetGridSize(){const k=boardCamp();if(!k)return;const v=prompt('Tamanho de cada quadrado da grade em pixels (10 a 200):',String(boardData(k).gridSize||50));if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<10||n>200){toast('Digite um valor entre 10 e 200.',true);return;}boardData(k).gridSize=n;boardSave();boardRender();toast('Grade ajustada: '+n+' px por quadrado.');}
 function boardSetGridMeters(){const k=boardCamp();if(!k)return;const v=prompt('Quantos metros representa cada quadrado? (ex.: 1,5)',String(boardData(k).metersPerCell||1.5));if(v===null)return;const n=Number(v.replace(',','.'));if(!Number.isFinite(n)||n<=0||n>100){toast('Digite uma distância válida em metros.',true);return;}boardData(k).metersPerCell=n;boardSave();toast('Cada quadrado agora representa '+n.toLocaleString('pt-BR')+' m.');}
 function boardResizeMap(){const k=boardCamp();if(!k)return;const b=boardData(k);const w=prompt('Largura da mesa em pixels (600 a 6000). Com grade de 50 px, 5000 px = 100 quadrados:',String(b.largura||5000));if(w===null)return;const h=prompt('Altura da mesa em pixels (400 a 6000). Com grade de 50 px, 5000 px = 100 quadrados:',String(b.altura||5000));if(h===null)return;const largura=Math.round(Number(w)),altura=Math.round(Number(h));if(!Number.isFinite(largura)||!Number.isFinite(altura)||largura<600||largura>6000||altura<400||altura>6000){toast('Use largura e altura entre 600 e 6000 px.',true);return;}b.largura=largura;b.altura=altura;boardSave();boardRender();toast('Tamanho do mapa alterado para '+largura+' × '+altura+' px.');}
-function boardMapSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{void (async()=>{if(!data){toast('Não foi possível carregar o mapa.',true);input.value='';return;}const k=boardCamp();if(!k)return;try{const url=await kmsUploadSharedImageData(data,'campaigns/'+(k.remoteId||k.id)+'/maps');boardData(k).mapa=url;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>x.id===BOARD.activeSceneId);if(scene)scene.imagem=url;}boardSave();boardRender();toast('Mapa compartilhado com todos os participantes.');}catch(e){console.error(e);toast('Não foi possível compartilhar o mapa: '+(e.message||'erro na nuvem'),true);}finally{input.value='';}})();});}
+function boardMapSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar o mapa.',true);return;}const k=boardCamp();if(!k)return;boardData(k).mapa=data;if(BOARD.activeSceneId){const scene=(k.cenas||[]).find(x=>x.id===BOARD.activeSceneId);if(scene)scene.imagem=data;}boardSave();boardRender();toast('Mapa atualizado.');input.value='';});}
 function boardChangeTokenSize(id,direction){const k=boardCamp();if(!k)return;const t=boardData(k).tokens.find(x=>x.id===id);if(!t)return;const current=Math.max(10,Math.min(140,Number(t.tamanho)||54));t.tamanho=Math.max(10,Math.min(140,current+direction*6));boardSave();boardRender();}
 function boardAddToken(){const nome=prompt('Nome do token:','Personagem');if(nome===null)return;const icone=prompt('Ícone ou emoji do token:','●')||'●';const k=boardCamp();if(!k)return;boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:icone.slice(0,5),cor:'#a61f35',x:50,y:50});boardSave();boardRender();}
 function boardAddImageToken(){$('#boardTokenFile').click();}
 function boardAddRectToken(){$('#boardRectTokenFile').click();}
 function boardRemoveToken(id){const k=boardCamp();if(!k)return;boardData(k).tokens=boardData(k).tokens.filter(t=>t.id!==id);if(BOARD.selectedToken===id)BOARD.selectedToken=null;boardSave();boardRender();}
-function boardRectTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{void (async()=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);input.value='';return;}const nome=prompt('Nome do token não circular:','Personagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;try{const url=await kmsUploadSharedImageData(data,'campaigns/'+(k.remoteId||k.id)+'/tokens');boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:url,formato:'retangular',tamanho:72,cor:'#a61f35',x:50,y:50});boardSave();boardRender();}catch(e){console.error(e);toast('Não foi possível compartilhar o token: '+(e.message||'erro na nuvem'),true);}finally{input.value='';}})();});}
-function boardTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{void (async()=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);input.value='';return;}const nome=prompt('Nome do token:','Personagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;try{const url=await kmsUploadSharedImageData(data,'campaigns/'+(k.remoteId||k.id)+'/tokens');boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:url,cor:'#a61f35',x:50,y:50});boardSave();boardRender();}catch(e){console.error(e);toast('Não foi possível compartilhar o token: '+(e.message||'erro na nuvem'),true);}finally{input.value='';}})();});}
+function boardRectTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);input.value='';return;}const nome=prompt('Nome do token não circular:','Personagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:data,formato:'retangular',tamanho:72,cor:'#a61f35',x:50,y:50});boardSave();boardRender();input.value='';});}
+function boardTokenSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem do token.',true);return;}const nome=prompt('Nome do token:','Personagem');if(nome===null)return;const k=boardCamp();if(!k)return;boardData(k).tokens.push({id:uid(),nome:nome||'Token',icone:'',imagem:data,cor:'#a61f35',x:50,y:50});boardSave();boardRender();input.value='';});}
 function boardAddImageObject(){$('#boardObjectFile').click();}
-function boardObjectSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{void (async()=>{if(!data){toast('Não foi possível carregar a imagem.',true);input.value='';return;}const nome=prompt('Nome da imagem:','Imagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;try{const url=await kmsUploadSharedImageData(data,'campaigns/'+(k.remoteId||k.id)+'/objects');boardData(k).objetos=boardData(k).objetos||[];boardData(k).objetos.push({id:uid(),nome:nome||'Imagem',imagem:url,x:50,y:50,largura:150,altura:110,rotacao:0});boardSave();boardRender();}catch(e){console.error(e);toast('Não foi possível compartilhar a imagem: '+(e.message||'erro na nuvem'),true);}finally{input.value='';}})();});}
+function boardObjectSelected(input){const f=input.files&&input.files[0];if(!f)return;compressImage(f,data=>{if(!data){toast('Não foi possível carregar a imagem.',true);return;}const nome=prompt('Nome da imagem:','Imagem');if(nome===null){input.value='';return;}const k=boardCamp();if(!k)return;boardData(k).objetos=boardData(k).objetos||[];boardData(k).objetos.push({id:uid(),nome:nome||'Imagem',imagem:data,x:50,y:50,largura:150,altura:110,rotacao:0});boardSave();boardRender();input.value='';});}
 function boardWireObjects(){
   const stage=$('#boardWorld');if(!stage)return;
   if(!document.__kanBoardObjectDragBound){
@@ -3989,40 +3925,6 @@ function kmsUuid(){
   if (crypto && crypto.randomUUID) return crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r=crypto.getRandomValues(new Uint8Array(1))[0]&15; return (c==='x'?r:(r&3|8)).toString(16); });
 }
-async function kmsUploadSharedImageData(dataUrl,folder){
-  if(!KMS_CURRENT_USER?.id)throw new Error('Entre na sua conta para compartilhar imagens.');
-  if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))throw new Error('Imagem inválida.');
-  const comma=dataUrl.indexOf(',');
-  if(comma<0)throw new Error('Não foi possível preparar a imagem.');
-  let binary;
-  try{binary=atob(dataUrl.slice(comma+1));}catch(_){throw new Error('A imagem processada está inválida.');}
-  const bytes=new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  const blob=new Blob([bytes],{type:'image/jpeg'});
-  if(!blob.size||blob.size>5*1024*1024)throw new Error('A imagem precisa ter até 5 MB depois da compressão.');
-  const cleanFolder=String(folder||'shared').split('/').filter(Boolean).map(x=>x.replace(/[^a-zA-Z0-9_-]/g,'')).filter(Boolean).join('/');
-  const path=KMS_CURRENT_USER.id+'/'+cleanFolder+'/'+kmsUuid()+'.jpg';
-  const {data:sessionData,error:sessionError}=await kmsCloud.auth.getSession();
-  if(sessionError)throw sessionError;
-  const accessToken=sessionData?.session?.access_token;
-  if(!accessToken)throw new Error('Sua sessão expirou. Entre novamente na sua conta.');
-  const objectUrl=KMS_SUPABASE_URL+'/storage/v1/object/homebrew-images/'+path.split('/').map(encodeURIComponent).join('/');
-  const response=await fetch(objectUrl,{
-    method:'POST',
-    headers:{
-      apikey:KMS_SUPABASE_KEY,
-      Authorization:'Bearer '+accessToken,
-      'Content-Type':'image/jpeg'
-    },
-    body:blob
-  });
-  if(!response.ok){
-    let detail='';
-    try{detail=await response.text();}catch(_){}
-    throw new Error('Storage HTTP '+response.status+(detail?' — '+detail.slice(0,700):' — sem detalhes na resposta.'));
-  }
-  return kmsCloud.storage.from('homebrew-images').getPublicUrl(path).data.publicUrl;
-}
 function kmsEmail(){ return String($('#kmsEmail')?.value || '').trim().toLowerCase(); }
 function kmsDisplayName(){ const email=kmsEmail(); const raw=(email.split('@')[0]||'Jogador').replace(/[^\p{L}\p{N}_ -]/gu,'').trim().slice(0,24); return raw.length>=3?raw:'Jogador'; }
 function kmsUpdateSubmitState(){
@@ -4140,7 +4042,6 @@ async function kmsStartSession(user){
   void (async()=>{
     try{
       await kmsLoadCloud();
-      await kmsLoadThreatImageOverrides();
       await kmsHandleInviteLink();
     }catch(e){
       console.error('K.A.N cloud startup error:',e);
@@ -4826,66 +4727,7 @@ function threatIllustration(t){
  var eyes=kind.indexOf('pessoa')>=0?'<path d="M143 78 L153 81 M167 81 L177 78" stroke="'+accent+'" stroke-width="5" stroke-linecap="round"/>':'<ellipse cx="143" cy="105" rx="7" ry="11" fill="'+accent+'"/><ellipse cx="177" cy="105" rx="7" ry="11" fill="'+accent+'"/>';
  return '<svg viewBox="0 0 320 220" role="img" aria-label="Ilustração original de '+esc(t.nome)+'" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg'+seed+'" cx="50%" cy="35%" r="75%"><stop stop-color="'+accent+'" stop-opacity=".48"/><stop offset="1" stop-color="#100d12"/></radialGradient><filter id="glow'+seed+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="320" height="220" rx="12" fill="url(#bg'+seed+')"/><circle cx="160" cy="111" r="82" fill="'+accent+'" opacity=".16" filter="url(#glow'+seed+')"/><g fill="#09090c" stroke="#d7c7cd" stroke-opacity=".26" stroke-width="2">'+figure+horns+tentacles+'</g><g>'+eyes+'</g><path d="M28 196 H292" stroke="'+accent+'" stroke-opacity=".65"/><text x="160" y="211" text-anchor="middle" fill="#e6dce0" font-size="8" letter-spacing="2" opacity=".75">K.A.N · ARQUIVO DE AMEAÇAS</text></svg>';
 }
-var KAN_THREAT_IMAGE_OVERRIDES={};
-async function kmsLoadThreatImageOverrides(){
- try{
-  const {data,error}=await kmsCloud.from('threat_image_overrides').select('threat_id,image_path');
-  if(error)throw error;
-  (data||[]).forEach(row=>{
-   KAN_THREAT_IMAGE_OVERRIDES[Number(row.threat_id)]=kmsCloud.storage.from('homebrew-images').getPublicUrl(row.image_path).data.publicUrl;
-  });
-  if(!window.__kanThreatImageRealtime){
-   window.__kanThreatImageRealtime=kmsCloud.channel('kan-threat-image-overrides')
-    .on('postgres_changes',{event:'*',schema:'public',table:'threat_image_overrides'},payload=>{
-     const row=payload.new;if(!row||!row.threat_id||!row.image_path)return;
-     KAN_THREAT_IMAGE_OVERRIDES[Number(row.threat_id)]=kmsCloud.storage.from('homebrew-images').getPublicUrl(row.image_path).data.publicUrl;
-    }).subscribe();
-  }
- }catch(e){console.warn('Não foi possível carregar as imagens compartilhadas das ameaças:',e);}
-}
-function img(t){
- if(KAN_THREAT_IMAGE_OVERRIDES[t.id])return KAN_THREAT_IMAGE_OVERRIDES[t.id];
- try{var custom=localStorage.getItem('kan_mundane_threat_image_'+t.id);if(custom&&(threatElements(t).includes('Mundanas')||t.id===43))return custom;}catch(e){}
- return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';
-}
-window.saveThreatImage=function(id,input){
- if(KMS_CURRENT_USER?.id!==KAN_HOME_OWNER_ID){toast('Somente o responsável pelo K.A.N. pode alterar imagens das ameaças.',true);if(input)input.value='';return;}
- var file=input&&input.files&&input.files[0];if(!file)return;
- if(!file.type||!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');input.value='';return;}
- var reader=new FileReader();
- reader.onload=function(){
-  var source=new Image();
-  source.onload=function(){
-   var max=900,scale=Math.min(1,max/Math.max(source.width,source.height));
-   var canvas=document.createElement('canvas');
-   canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
-   var ctx=canvas.getContext('2d');ctx.drawImage(source,0,0,canvas.width,canvas.height);
-   var dataUrl=canvas.toDataURL('image/jpeg',.78);
-   void (async()=>{
-    try{
-     const publicUrl=await kmsUploadSharedImageData(dataUrl,'threats');
-     const marker='/storage/v1/object/public/homebrew-images/';
-     const at=publicUrl.indexOf(marker);if(at<0)throw new Error('Não foi possível obter o endereço da imagem.');
-     const imagePath=decodeURIComponent(publicUrl.slice(at+marker.length));
-     const {error}=await kmsCloud.from('threat_image_overrides').upsert({threat_id:Number(id),image_path:imagePath,updated_by:KMS_CURRENT_USER.id,updated_at:new Date().toISOString()},{onConflict:'threat_id'});
-     if(error)throw error;
-     KAN_THREAT_IMAGE_OVERRIDES[Number(id)]=publicUrl;
-     try{localStorage.setItem('kan_mundane_threat_image_'+id,dataUrl);}catch(_){}
-     window.previewThreat(id);toast('Imagem publicada para todos os usuários!');
-    }catch(e){
-     console.error(e);
-     try{localStorage.setItem('kan_mundane_threat_image_'+id,dataUrl);}catch(_){}
-     alert('Não foi possível compartilhar a imagem na nuvem: '+(e.message||'verifique sua conexão e entre novamente.'));
-     window.previewThreat(id);
-    }finally{input.value='';}
-   })();
-  };
-  source.onerror=function(){alert('Não foi possível abrir essa imagem.');input.value='';};
-  source.src=reader.result;
- };
- reader.onerror=function(){alert('Não foi possível ler o arquivo.');input.value='';};
- reader.readAsDataURL(file);
-};
+function img(t){return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';}
 function threatArt(t,detail){
  var cls=detail?'threat-detail-art':'threat-card-art';
  return '<div class="'+cls+' threat-photo"><img src="'+img(t)+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add(\'image-unavailable\');this.remove()"></div>';
@@ -4920,8 +4762,7 @@ window.filterThreatCatalog=function(){
 };
 window.previewThreat=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
- var imageControl=(KMS_CURRENT_USER?.id===KAN_HOME_OWNER_ID&&(threatElements(t).includes('Mundanas')||t.id===43))?'<div class="threat-image-editor"><input id="threat-image-'+t.id+'" type="file" accept="image/*" hidden onchange="saveThreatImage('+t.id+',this)"><button class="btn sm ghost block" type="button" onclick="document.getElementById(\'threat-image-'+t.id+'\').click()">Adicionar / trocar imagem</button></div>':'';
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ×</button></div>'+threatArt(t,true)+imageControl+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
+ openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ×</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 };
 var KAN_THREAT_SHEETS={
  1:{
@@ -5392,6 +5233,13 @@ window.openThreatSheet=function(id){
 })();
 </script>
 
-
+<script>
+(function(){
+  const keyFor=id=>'kan-home-photo-'+id;
+  function restore(){document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{try{const saved=localStorage.getItem(keyFor(img.dataset.kanPhoto));if(saved&&img.src!==saved)img.src=saved;}catch(_){}});}
+  function resizeImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error('Arquivo de imagem inválido.'));image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.82));};image.src=reader.result;};reader.readAsDataURL(file);});}
+  const home=document.getElementById('v-home');if(home){new MutationObserver(restore).observe(home,{childList:true,subtree:true});}restore();
+})();
+</script>
 </body>
 </html>
