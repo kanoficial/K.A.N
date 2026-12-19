@@ -3448,7 +3448,7 @@ async function boardStartRealtime(){
     protectedPositions.forEach((pos,id)=>{const token=(boardData(current).tokens||[]).find(t=>t.id===id);if(token){token.x=pos.x;token.y=pos.y;}});
     if(activeDrag){const dragged=(boardData(current).tokens||[]).find(t=>t.id===activeDrag.id);if(dragged){dragged.x=activeDrag.x;dragged.y=activeDrag.y;}}
     try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a mesa recebida localmente:',e);}
-    if(!BOARD.dragging)boardRender();boardSetStatus('Mesa sincronizada em tempo real');
+    if(!BOARD.dragging)boardRender();boardSetStatus('');
   };
   const {data,error}=await kmsCloud.from('campaign_board_state').select('state,updated_by,updated_at').eq('campaign_id',campaignId).maybeSingle();
   if(error)throw error;
