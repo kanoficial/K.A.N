@@ -1198,41 +1198,66 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeKanPrev
 
 /* ---------- HOME ---------- */
 function renderHome() {
-  const n = DB.chars.length, m = DB.camps.length;
-  const criaturas = DB.camps.reduce(function (s, c) { return s + (c.bestiario || []).length; }, 0);
-  const recent = DB.chars.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 3);
-  $('#v-home').innerHTML = `
-    <div class="hero kan-landing-hero">
-      <div class="eyebrow">ORDEM PARANORMAL RPG</div>
-      <h1>K.A.N</h1>
-      <p>Crie seus agentes, organize campanhas e prepare suas sessões.</p>
-      <div class="actions">
-        <button class="btn primary" onclick="createChar()">＋ Criar ficha</button>
-        <button class="btn" onclick="go('camps')">Minhas campanhas</button>
-      </div>
-    </div>
-
-    <div class="stat-row">
-      <div class="stat"><b>${n}</b><span>Agentes</span></div>
-      <div class="stat"><b>${m}</b><span>Campanhas</span></div>
-      <div class="stat"><b>${criaturas}</b><span>Criaturas nas campanhas</span></div>
-    </div>
-
-    <div class="panel kan-recent-panel">
-      <h2>Últimos agentes</h2>
-      ${recent.length ? `<div class="card-list">${recent.map(function (c) {
-        return `<div class="card" onclick="openChar('${c.id}')">
-          <h3>${esc(c.name)}</h3>
-          <div class="meta"><span class="tag red">${esc(c.classe)}</span><span>NEX ${c.nex}%</span></div>
-          ${c.campId && getCamp(c.campId) ? `<div class="meta"><span>◈ ${esc(getCamp(c.campId).name)}</span></div>` : ''}
-        </div>`;
-      }).join('')}</div>` : `<div class="empty"><b>Nenhum agente ainda.</b> Crie seu primeiro agente para começar.<div><button class="btn primary" onclick="createChar()">＋ Novo agente</button></div></div>`}
-    </div>
-
-    <p class="hint" style="max-width:900px;margin:20px auto 0;text-align:center">
-      K.A.N é um projeto independente feito por fã. Use o menu para acessar agentes, campanhas, ameaças, ferramentas e dados.
-    </p>
-  `;
+  const n=DB.chars.length,m=DB.camps.length;
+  const recent=DB.chars.slice().sort(function(a,b){return b.updated-a.updated;}).slice(0,3);
+  $('#v-home').innerHTML=`
+    <style>
+      #v-home .kan-home-wrap{max-width:1120px;margin:0 auto;padding:0 22px 44px}
+      #v-home .kan-home-hero{padding:64px 28px 56px;margin:0 -22px 34px;background:linear-gradient(110deg,rgba(8,7,10,.96),rgba(35,9,15,.82)),url('https://i.pinimg.com/1200x/9b/6c/31/9b6c313ff0566cfab9ddc80b2daea835.jpg') center/cover;border-bottom:1px solid var(--line)}
+      #v-home .kan-home-hero h1{font-size:clamp(34px,6vw,58px);letter-spacing:.04em;margin:8px 0}
+      #v-home .kan-home-hero p{max-width:620px;color:var(--txt2);font-size:15px;line-height:1.75}
+      #v-home .kan-home-hero .actions{margin-top:22px}
+      #v-home .kan-home-section{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:36px 0;border-bottom:1px solid var(--line)}
+      #v-home .kan-home-section.reverse .kan-home-copy{order:2}#v-home .kan-home-section.reverse .kan-home-preview{order:1}
+      #v-home .kan-home-copy h2{font-size:clamp(22px,3vw,29px);margin:8px 0 12px}
+      #v-home .kan-home-copy p{font-size:14px;line-height:1.8;color:var(--txt2);max-width:570px}
+      #v-home .kan-home-copy .btn{margin:17px 8px 0 0}
+      #v-home .kan-home-preview{min-height:220px;border:1px solid var(--line2);border-radius:10px;background:linear-gradient(145deg,#171116,#0b090c);padding:22px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+      #v-home .kan-preview-topline{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt3);border-bottom:1px solid var(--line);padding-bottom:12px}
+      #v-home .kan-preview-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.18);font-size:12px}
+      #v-home .kan-preview-row b{font-size:13px;color:var(--txt)}#v-home .kan-preview-tag{color:#e17b86;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+      #v-home .kan-preview-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      #v-home .kan-preview-bars div{border:1px solid var(--line);padding:12px 8px;text-align:center;border-radius:6px;color:var(--txt3);font-size:10px}
+      #v-home .kan-preview-bars b{display:block;font-size:20px;color:var(--txt);margin-bottom:3px}
+      #v-home .kan-home-stats{display:flex;gap:28px;flex-wrap:wrap;margin:26px 0;color:var(--txt3);font-size:12px}
+      #v-home .kan-home-stats b{color:var(--txt);font-size:18px;margin-right:5px}
+      #v-home .kan-home-recent{margin-top:34px}#v-home .kan-home-recent h2{font-size:20px;margin-bottom:14px}
+      @media(max-width:700px){#v-home .kan-home-wrap{padding:0 14px 32px}#v-home .kan-home-hero{margin:0 -14px 18px;padding:42px 18px}#v-home .kan-home-section{grid-template-columns:1fr;gap:18px;padding:27px 0}#v-home .kan-home-section.reverse .kan-home-copy,#v-home .kan-home-section.reverse .kan-home-preview{order:initial}#v-home .kan-home-preview{min-height:180px}}
+    </style>
+    <section class="kan-home-hero"><div class="eyebrow">ORDEM PARANORMAL RPG</div><h1>K.A.N</h1>
+      <p>Um espaço para montar fichas, reunir seus agentes e organizar suas campanhas. Tudo o que você precisa para preparar sua próxima sessão em um só lugar.</p>
+      <div class="actions"><button class="btn primary" onclick="createChar()">Criar ficha</button><button class="btn" onclick="go('camps')">Acessar campanhas</button></div>
+    </section>
+    <div class="kan-home-wrap">
+      <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">FICHAS DE PERSONAGEM</div><h2>Fichas digitais</h2>
+        <p>Crie seu agente e encontre as informações importantes da ficha sem ficar procurando entre páginas. Consulte atributos, perícias, habilidades e equipamentos e faça suas rolagens diretamente pelo K.A.N.</p>
+        <button class="btn primary" onclick="createChar()">Criar ficha</button></div>
+        <div class="kan-home-preview"><div class="kan-preview-topline">Ficha de agente · K.A.N</div><div class="kan-preview-row"><b>Nome do agente</b><span class="kan-preview-tag">NEX 5%</span></div>
+          <div class="kan-preview-bars"><div><b>3</b>Força</div><div><b>2</b>Agilidade</div><div><b>3</b>Intelecto</div></div><div class="kan-preview-row"><span>Perícias e habilidades</span><span class="kan-preview-tag">Abrir ficha</span></div></div>
+      </section>
+      <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">AGENTES E CAMPANHAS</div><h2>Seus agentes reunidos</h2>
+        <p>Mantenha suas fichas organizadas e vinculadas às campanhas. Convide seus amigos, acompanhe os personagens do grupo e deixe as informações da missão reunidas em um só lugar.</p>
+        <button class="btn" onclick="go('chars')">Ver agentes</button><button class="btn" onclick="go('camps')">Minhas campanhas</button></div>
+        <div class="kan-home-preview"><div class="kan-preview-topline">Grupo de investigação</div><div class="kan-preview-row"><b>Campanha ativa</b><span class="kan-preview-tag">Grupo</span></div>
+          <div class="kan-preview-row"><span>Agente 01</span><span>Jogador</span></div><div class="kan-preview-row"><span>Agente 02</span><span>Jogador</span></div><div class="kan-preview-row"><span>Agente 03</span><span>Jogador</span></div></div>
+      </section>
+      <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">RECURSOS DE SESSÃO</div><h2>Ferramentas para o mestre</h2>
+        <p>Prepare e conduza suas sessões com recursos para organizar a campanha, consultar ameaças, acompanhar os participantes e usar a mesa virtual durante o jogo.</p>
+        <button class="btn" onclick="go('tools')">Abrir ferramentas</button><button class="btn" onclick="go('threats')">Consultar ameaças</button></div>
+        <div class="kan-home-preview"><div class="kan-preview-topline">Painel da sessão</div><div class="kan-preview-row"><b>Iniciativa</b><span class="kan-preview-tag">Ordem de combate</span></div>
+          <div class="kan-preview-row"><span>Participantes</span><b>Grupo</b></div><div class="kan-preview-row"><span>Rolagens e anotações</span><span class="kan-preview-tag">Mesa virtual</span></div></div>
+      </section>
+      <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">CRIAÇÕES DA COMUNIDADE</div><h2>Homebrew público</h2>
+        <p>Conheça criaturas criadas por outros jogadores, consulte suas fichas e escolha quais delas podem fazer parte das suas campanhas. Compartilhe suas próprias criações com a comunidade.</p>
+        <button class="btn" onclick="go('homebrew')">Explorar homebrew</button></div>
+        <div class="kan-home-preview"><div class="kan-preview-topline">Arquivo da comunidade</div><div class="kan-preview-row"><b>Criaturas publicadas</b><span class="kan-preview-tag">Homebrew</span></div>
+          <div class="kan-preview-row"><span>Consultar ficha</span><span>Abrir</span></div><div class="kan-preview-row"><span>Adicionar à campanha</span><span>Disponível</span></div></div>
+      </section>
+      <div class="kan-home-stats"><span><b>${n}</b> agentes</span><span><b>${m}</b> campanhas</span></div>
+      <section class="kan-home-recent"><h2>Agentes recentes</h2>
+        ${recent.length?`<div class="card-list">${recent.map(function(c){return `<div class="card" onclick="openChar('${c.id}')"><h3>${esc(c.name)}</h3><div class="meta"><span class="tag red">${esc(c.classe)}</span><span>NEX ${c.nex}%</span></div>${c.campId&&getCamp(c.campId)?`<div class="meta"><span>${esc(getCamp(c.campId).name)}</span></div>`:''}</div>`;}).join('')}</div>`:`<div class="empty"><b>Nenhum agente criado.</b><div>Crie uma ficha para começar.</div><button class="btn primary" onclick="createChar()">Criar ficha</button></div>`}
+      </section><p class="hint" style="text-align:center;margin:30px 0 0">K.A.N é um projeto independente, feito por fã.</p>
+    </div>`;
 }
 
 let KAN_HOMEBREW_PUBLIC_CACHE=[],KAN_HOMEBREW_PUBLIC_FILE=null,KAN_HOMEBREW_PUBLIC_PREVIEW_URL=null;
