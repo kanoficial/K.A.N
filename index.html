@@ -623,12 +623,13 @@ footer b{color:var(--txt2)}
     top:8px;right:8px;left:8px;width:auto;max-width:none;
     padding:6px 9px;pointer-events:auto;
   }
-  .board-players-head{font-size:10px;gap:6px}
-  .board-players-list{
+  .board-players-head{font-size:10px;gap:6px;cursor:pointer}
+  .board-players-list{display:none;
     flex-direction:row;align-items:center;gap:10px;margin-top:5px;
     max-height:34px;overflow-x:auto;overflow-y:hidden;
     white-space:nowrap;touch-action:pan-x;
   }
+  .board-players.expanded .board-players-list{display:flex}
   .board-player{flex:0 0 auto;font-size:11px}
   .board-players-empty{margin:0;white-space:nowrap}
 }
@@ -778,7 +779,7 @@ footer b{color:var(--txt2)}
 <div class="board-stage" id="boardStage">
     <div class="board-private-notes" id="boardPrivateNotes" aria-label="Anotações privadas"></div>
     <div class="board-public-notes" id="boardPublicNotes" aria-label="Anotações públicas"></div>
-    <aside class="board-players" id="boardPlayers" aria-live="polite"><div class="board-players-head"><span>JOGADORES NA MESA</span><span class="board-players-count" id="boardPlayersCount">0</span></div><div class="board-players-list" id="boardPlayersList"><div class="board-players-empty">Conectando jogadores…</div></div></aside>
+    <aside class="board-players" id="boardPlayers" aria-live="polite"><div class="board-players-head" onclick="this.parentElement.classList.toggle('expanded')" role="button" tabindex="0" aria-label="Mostrar ou ocultar jogadores"><span>JOGADORES NA MESA</span><span class="board-players-count" id="boardPlayersCount">0</span></div><div class="board-players-list" id="boardPlayersList"><div class="board-players-empty">Conectando jogadores…</div></div></aside>
     <div class="board-world" id="boardWorld">
       <img class="board-map" id="boardMap" alt="Mapa da campanha">
       <div class="board-grid" id="boardGrid"></div>
