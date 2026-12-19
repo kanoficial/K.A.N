@@ -690,7 +690,6 @@ footer b{color:var(--txt2)}
       <button data-v="camps" onclick="go('camps')">Campanhas</button>
       <button data-v="tools" onclick="go('tools')">Ferramentas</button>
       <button data-v="data" onclick="go('data')">Dados</button>
-      <button data-v="lab" onclick="go('lab')">Laboratório</button>
     </nav>
   </header>
 
@@ -716,7 +715,6 @@ footer b{color:var(--txt2)}
     <section class="view" id="v-camp"></section>
     <section class="view" id="v-tools"></section>
     <section class="view" id="v-data"></section>
-    <section class="view" id="v-lab"></section>
   </main>
 
   <footer>
@@ -1206,7 +1204,6 @@ function go(view) {
   else if (view === 'camp') renderCamp();
   else if (view === 'tools') renderTools();
   else if (view === 'data') renderData();
-  else if (view === 'lab') renderLab();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -3785,40 +3782,6 @@ boardInstallWheelZoom();
 /* =========================================================
    INICIALIZAÇÃO
    ========================================================= */
-
-const KAN_LAB={conditions:[],clues:[],light:true,door:false,hidden:false,private:false};
-function renderLab(){
- $('#v-lab').innerHTML = '<style>#v-lab{max-width:1160px;margin:auto;padding:20px}#v-lab .lh{padding:24px;border:1px solid var(--line2);border-radius:12px;background:linear-gradient(130deg,#1a1115,#0c0b0e);margin-bottom:16px}#v-lab .tag{color:#ffb4bd;border:1px solid #8e3b48;border-radius:20px;padding:4px 9px;font-size:11px}#v-lab .lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#v-lab .lc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}#v-lab .lc h2{font-size:18px;margin:0 0 7px}#v-lab .lc p{font-size:13px;color:var(--txt2)}#v-lab .lf{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:12px 0}#v-lab .lf .field{flex:1;min-width:100px}#v-lab .lr{padding:12px;border:1px solid var(--line2);border-radius:8px;background:#0c0a0d;margin-top:10px;min-height:40px}#v-lab .lb{padding:12px;border:1px dashed #68414a;border-radius:8px;min-height:90px}@media(max-width:760px){#v-lab .lg{grid-template-columns:1fr}}</style><div class="lh"><span class="tag">PRÉVIA INTERATIVA · TESTE</span><h1>Laboratório K.A.N.</h1><p>Experimente as novas mecânicas. Esta prévia não altera fichas, campanhas, contas, cadastro ou mesa oficial. Cálculos e integrações ainda são demonstrativos.</p></div><div class="lg">'+
-'<section class="lc"><h2>⚔️ Combate automático</h2><p>Ataque, Defesa, crítico, RD e dano.</p><div class="lf"><div class="field"><label>Rolagem</label><input id="labAtk" type="number" value="24"></div><div class="field"><label>Defesa</label><input id="labDef" type="number" value="18"></div><div class="field"><label>Dano</label><input id="labDmg" type="number" value="12"></div><div class="field"><label>RD</label><input id="labRd" type="number" value="3"></div><div class="field"><label>Crítico</label><select id="labCrit"><option value="1">Normal</option><option value="2">x2</option><option value="3">x3</option></select></div></div><button class="btn primary" onclick="labCombat()">Resolver ataque</button><div class="lr" id="labCombatOut">Aguardando.</div></section>'+
-'<section class="lc"><h2>🩸 Condições e efeitos</h2><p>Ative estados para testar o gestor.</p><div class="lf"><label><input type="checkbox" value="Abalado" onchange="labCondition(this)"> Abalado</label><label><input type="checkbox" value="Agarrado" onchange="labCondition(this)"> Agarrado</label><label><input type="checkbox" value="Caído" onchange="labCondition(this)"> Caído</label><label><input type="checkbox" value="Exausto" onchange="labCondition(this)"> Exausto</label><label><input type="checkbox" value="Vulnerável" onchange="labCondition(this)"> Vulnerável</label></div><div class="lr" id="labConditionsOut">Nenhuma condição ativa.</div></section>'+
-'<section class="lc"><h2>🔮 Conjuração</h2><p>Teste círculo, PE, resultado e DT.</p><div class="lf"><div class="field"><label>Modo</label><select id="labCircle"><option>Normal</option><option>Discente</option><option>Verdadeiro</option></select></div><div class="field"><label>PE atual</label><input id="labPE" type="number" value="5"></div><div class="field"><label>Custo</label><input id="labCost" type="number" value="2"></div><div class="field"><label>Teste</label><input id="labTest" type="number" value="22"></div><div class="field"><label>DT</label><input id="labDT" type="number" value="22"></div></div><button class="btn primary" onclick="labCast()">Validar</button><div class="lr" id="labCastOut">Preencha e valide.</div></section>'+
-'<section class="lc"><h2>🕯️ Cenário e furtividade</h2><p>Experimente iluminação, portas e visibilidade.</p><div class="lf"><button class="btn" onclick="KAN_LAB.light=!KAN_LAB.light;labScene()">Alternar luz</button><button class="btn" onclick="KAN_LAB.door=!KAN_LAB.door;labScene()">Porta</button><button class="btn" onclick="KAN_LAB.hidden=!KAN_LAB.hidden;labScene()">Furtividade</button></div><div class="lb" id="labSceneOut">Iluminado · porta fechada · token visível</div></section>'+
-'<section class="lc"><h2>🧩 Mural de investigação</h2><p>Adicione pistas e teste a organização.</p><div class="lf"><div class="field"><label>Pista</label><input id="labClue" placeholder="Fotografia encontrada"></div><button class="btn primary" onclick="labAddClue()">＋ Adicionar</button><button class="btn" onclick="labConnectClues()">Conectar</button></div><div class="lb" id="labCluesOut">Pistas aparecerão aqui.</div></section>'+
-'<section class="lc"><h2>📋 Parser Ctrl+C / Ctrl+V</h2><p>Cole ameaça, item ou ritual para separar linhas e campos.</p><textarea id="labPaste" style="width:100%;min-height:100px" placeholder="Nome: Criatura&#10;VD: 40&#10;Defesa: 18&#10;PV: 90"></textarea><button class="btn primary" onclick="labParse()">Interpretar texto</button><div class="lr" id="labParserOut">Nenhum texto interpretado.</div></section>'+
-'<section class="lc"><h2>👁️ Escudo do Mestre</h2><p>Busca rápida e rolagens privadas de teste.</p><div class="field"><label>Pesquisar regra</label><input id="labRuleSearch" placeholder="Defesa, condição, iniciativa" oninput="labRuleSearch()"></div><label><input type="checkbox" onchange="KAN_LAB.private=this.checked;document.getElementById(\'labPrivateOut\').textContent=this.checked?\'Ocultas nesta prévia.\':\'Visíveis nesta prévia.\'"> Ocultar rolagens</label><div class="lr" id="labPrivateOut">Visíveis nesta prévia.</div><div class="lr" id="labRulesOut">Digite um termo.</div></section>'+
-'<section class="lc"><h2>🎲 Gerador do Mestre</h2><p>Gere ideias de NPC, pista ou documento.</p><div class="lf"><select id="labGenType"><option value="npc">NPC</option><option value="clue">Pista</option><option value="doc">Documento</option></select><button class="btn primary" onclick="labGenerate()">Gerar ideia</button></div><div class="lr" id="labGenOut">Sua ideia aparecerá aqui.</div></section>'+
-'<section class="lc"><h2>🧬 Oficina K.A.N. · Homebrew</h2><p>Construtor visual de criatura.</p><div class="lf"><div class="field"><label>Nome</label><input id="labHbName" placeholder="Criatura"></div><div class="field"><label>Elemento</label><select id="labHbElement"><option>Sangue</option><option>Morte</option><option>Conhecimento</option><option>Energia</option><option>Medo</option></select></div><div class="field"><label>VD</label><input id="labHbVD" type="number" value="20"></div></div><button class="btn primary" onclick="labHomebrew()">Pré-visualizar</button><div class="lr" id="labHbOut">Preencha os campos.</div></section>'+
-'<section class="lc"><h2>📱 Segunda tela mobile</h2><p>Painel compacto para sessão presencial.</p><button class="btn primary" onclick="labSecondScreen()">Abrir painel</button><div class="lr" id="labSecondOut">Painel fechado.</div></section>'+
-'<section class="lc"><h2>📺 Overlay OBS</h2><p>Prévia do overlay de transmissão.</p><button class="btn" onclick="labObs()">Alternar overlay</button><div class="lr" id="labObsOut">Desativado.</div></section>'+
-'<section class="lc"><h2>🎵 Áudio, camadas e câmeras</h2><p>Controles de demonstração para trilhas, efeitos, andares e câmeras.</p><button class="btn" onclick="labAudio(\'Trilha selecionada; áudio não conectado.\')">Trilha</button> <button class="btn" onclick="labAudio(\'Efeito sonoro preparado; áudio não conectado.\')">Efeito sonoro</button> <button class="btn" onclick="labAudio(\'Camada alternada nesta prévia.\')">Trocar andar</button><div class="lr" id="labAudioOut">Nenhum áudio conectado.</div></section>'+
-'<section class="lc"><h2>📦 Comunidade, backup e offline</h2><p>Oficina pública, exportação JSON/ZIP, modo offline e integração Discord.</p><div class="lr">O backup atual continua em Dados. Publicação comunitária, ZIP, Discord e sincronização de áudio ainda precisam de integração real.</div></section></div>';
- labScene();labCluesRender();
-}
-function labCombat(){const a=+$('#labAtk').value,d=+$('#labDef').value,b=Math.max(0,+$('#labDmg').value),r=Math.max(0,+$('#labRd').value),c=+$('#labCrit').value;$('#labCombatOut').textContent=a>=d?'Acerto: '+b*c+' bruto − '+r+' RD = '+Math.max(0,b*c-r)+' dano demonstrativo.':'Não superou a Defesa; sem dano.';}
-function labCondition(e){if(e.checked&&!KAN_LAB.conditions.includes(e.value))KAN_LAB.conditions.push(e.value);if(!e.checked)KAN_LAB.conditions=KAN_LAB.conditions.filter(x=>x!==e.value);$('#labConditionsOut').textContent=KAN_LAB.conditions.join(' · ')||'Nenhuma condição ativa.';}
-function labCast(){const pe=+$('#labPE').value,c=+$('#labCost').value,t=+$('#labTest').value,dt=+$('#labDT').value;$('#labCastOut').textContent=pe<c?'PE insuficiente.':t>=dt?'Conjuração aprovada na simulação.':'Falha: resultado abaixo da DT.';}
-function labScene(){const e=$('#labSceneOut');if(e)e.textContent=(KAN_LAB.light?'Iluminado':'Escuro')+' · porta '+(KAN_LAB.door?'aberta':'fechada')+' · token '+(KAN_LAB.hidden?'oculto':'visível');}
-function labAddClue(){const e=$('#labClue'),v=e.value.trim();if(!v)return;KAN_LAB.clues.push(v);e.value='';labCluesRender();}
-function labCluesRender(){const e=$('#labCluesOut');if(e)e.textContent=KAN_LAB.clues.map((x,i)=>(i+1)+'. '+x).join('  ↔  ')||'Pistas aparecerão aqui.';}
-function labConnectClues(){const e=$('#labCluesOut');if(e)e.textContent+=' · conexões são demonstrativas.';}
-function labParse(){const v=$('#labPaste').value.trim();$('#labParserOut').innerHTML=v?v.split(/\n+/).map(x=>'• '+esc(x)).join('<br>')+'<p>Revise antes de importar. Nada foi salvo.</p>':'Cole um texto primeiro.';}
-function labRuleSearch(){const q=$('#labRuleSearch').value.toLowerCase(),a=['Iniciativa: organize participantes pela ordem da mesa.','Condição: confira descrição e duração no livro.','Defesa: compare ataque com Defesa do alvo.','Descanso: siga as regras da campanha.'];$('#labRulesOut').textContent=q?a.filter(x=>x.toLowerCase().includes(q)).join(' ')||'Nada encontrado.':'Digite um termo.';}
-function labGenerate(){const a={npc:['Arquivista que esconde uma gravação.','Morador reconhece um agente sem conhecê-lo.'],clue:['Fotografia com pessoa desconhecida.','Recibo de local abandonado.'],doc:['Relatório com páginas faltando.','Bilhete com coordenadas incompletas.']},v=a[$('#labGenType').value];$('#labGenOut').textContent=v[Math.floor(Math.random()*v.length)];}
-function labHomebrew(){const n=$('#labHbName').value.trim()||'Criatura sem nome';$('#labHbOut').innerHTML='<b>'+esc(n)+'</b><p>Elemento: '+esc($('#labHbElement').value)+' · VD: '+(+$('#labHbVD').value||0)+'</p><small>Prévia local; não publicada.</small>';}
-function labSecondScreen(){$('#labSecondOut').textContent='SEGUNDA TELA · Iniciativa · PV/PE/SAN · pistas públicas. Não sincronizada com campanha real.';}
-function labObs(){KAN_LAB.obs=!KAN_LAB.obs;$('#labObsOut').textContent=KAN_LAB.obs?'Overlay ativo nesta prévia.':'Overlay desativado.';}
-function labAudio(t){$('#labAudioOut').textContent=t;}
-
 function initApp() {
   if (KMS_APP_STARTED) return;
   KMS_APP_STARTED = true;
