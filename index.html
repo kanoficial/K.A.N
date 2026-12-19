@@ -1213,8 +1213,10 @@ function renderHome() {
       #v-home .kan-home-copy p{font-size:14px;line-height:1.8;color:var(--txt2);max-width:570px}
       #v-home .kan-home-copy .btn{margin:17px 8px 0 0}
       #v-home .kan-home-preview{min-height:220px;border:1px solid var(--line2);border-radius:10px;background:linear-gradient(145deg,#171116,#0b090c);padding:22px;display:flex;flex-direction:column;justify-content:center;gap:12px}
-      #v-home .kan-home-ficha-preview{padding:0;overflow:visible;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}
-      #v-home .kan-home-ficha-image{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border:0;border-radius:0;opacity:1;filter:none;mix-blend-mode:normal}
+      #v-home .kan-home-ficha-preview{position:relative;z-index:2;isolation:isolate;min-height:0;padding:0;overflow:visible;align-items:center;justify-content:center;background:none!important;border:0!important;box-shadow:none!important;outline:0!important}
+      #v-home .kan-home-ficha-preview::before,#v-home .kan-home-ficha-preview::after{content:none!important;display:none!important}
+      #v-home .kan-home-ficha-image{position:relative;z-index:3;display:block;width:100%;height:auto;max-height:none;object-fit:contain;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;outline:0!important;opacity:1;filter:none;mix-blend-mode:normal}
+      #v-home .kan-home-ficha-image::before,#v-home .kan-home-ficha-image::after{content:none!important;display:none!important}
       #v-home .kan-preview-topline{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt3);border-bottom:1px solid var(--line);padding-bottom:12px}
       #v-home .kan-preview-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.18);font-size:12px}
       #v-home .kan-preview-row b{font-size:13px;color:var(--txt)}#v-home .kan-preview-tag{color:#e17b86;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
