@@ -1216,7 +1216,7 @@ function renderHome() {
       #v-home .kan-home-hero h1{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:.04em;margin:8px 0}
       #v-home .kan-home-hero p{max-width:620px;color:var(--txt2);font-size:15px;line-height:1.75}
       #v-home .kan-home-hero .actions{margin-top:22px}
-      #v-home .kan-home-section{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:36px 0;border-bottom:1px solid var(--line)}
+      #v-home .kan-home-section{display:grid;grid-template-columns:1fr;gap:0;align-items:center;padding:36px 0;border-bottom:1px solid var(--line)}
       #v-home .kan-home-section.reverse .kan-home-copy{order:2}#v-home .kan-home-section.reverse .kan-home-preview{order:1}
       #v-home .kan-home-copy h2{font-size:clamp(22px,3vw,29px);margin:8px 0 12px}
       #v-home .kan-home-copy p{font-size:14px;line-height:1.8;color:var(--txt2);max-width:570px}
@@ -1245,22 +1245,22 @@ function renderHome() {
       <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">FICHAS DE PERSONAGEM</div><h2>Fichas digitais</h2>
         <p>Crie seu agente e encontre as informações importantes da ficha sem ficar procurando entre páginas. Consulte atributos, perícias, habilidades e equipamentos e faça suas rolagens diretamente pelo K.A.N.</p>
         <button class="btn primary" onclick="createChar()">Criar ficha</button></div>
-        <div class="kan-home-preview kan-home-ficha-preview"><img class="kan-home-ficha-image" data-kan-photo="fichas" src="./assets/ficha-digital-preview.jpg" alt="Prévia de uma ficha digital de agente do K.A.N." loading="lazy"></div>
+        
       </section>
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">AGENTES E CAMPANHAS</div><h2>Seus agentes reunidos</h2>
         <p>Mantenha suas fichas organizadas e vinculadas às campanhas. Convide seus amigos, acompanhe os personagens do grupo e deixe as informações da missão reunidas em um só lugar.</p>
         <button class="btn" onclick="go('chars')">Ver agentes</button><button class="btn" onclick="go('camps')">Minhas campanhas</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="agentes" src="https://crisordemparanormal.com/img/creatures/policial-profile.webp" alt="Imagem da seção de agentes" loading="lazy"></div>
+        
       </section>
       <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">RECURSOS DE SESSÃO</div><h2>Ferramentas para o mestre</h2>
         <p>Prepare e conduza suas sessões com recursos para organizar a campanha, consultar ameaças, acompanhar os participantes e usar a mesa virtual durante o jogo.</p>
         <button class="btn" onclick="go('tools')">Abrir ferramentas</button><button class="btn" onclick="go('threats')">Consultar ameaças</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="mestre" src="https://crisordemparanormal.com/img/creatures/onca-pintada-profile.webp" alt="Imagem da seção de ferramentas para o mestre" loading="lazy"></div>
+        
       </section>
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">CRIAÇÕES DA COMUNIDADE</div><h2>Homebrew público</h2>
         <p>Conheça criaturas criadas por outros jogadores, consulte suas fichas e escolha quais delas podem fazer parte das suas campanhas. Compartilhe suas próprias criações com a comunidade.</p>
         <button class="btn" onclick="go('homebrew')">Explorar homebrew</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="homebrew" src="https://crisordemparanormal.com/img/creatures/jacare-profile.webp" alt="Imagem da seção de homebrew público" loading="lazy"></div>
+        
       </section>
       <div class="kan-home-stats"><span><b>${n}</b> agentes</span><span><b>${m}</b> campanhas</span></div>
       <section class="kan-home-recent"><h2>Agentes recentes</h2>
@@ -5235,101 +5235,5 @@ window.openThreatSheet=function(id){
 })();
 </script>
 
-<script>
-(function(){
-  'use strict';
-  const bucket='homebrew-images';
-  const ids=['fichas','agentes','mestre','homebrew'];
-  const keyFor=id=>'kan-home-photo-'+id;
-  let publicImages={};
-  let migrationRunning=false;
-
-  function publicUrl(value){
-    if(!value)return '';
-    if(/^https?:\\/\\//i.test(value)||/^data:image\\//i.test(value))return value;
-    try{return kmsCloud.storage.from(bucket).getPublicUrl(value).data.publicUrl||'';}catch(_){return '';}
-  }
-  function restore(){
-    document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{
-      const id=img.dataset.kanPhoto;
-      const remote=publicUrl(publicImages[id]);
-      if(remote){if(img.src!==remote)img.src=remote;return;}
-      try{
-        const local=localStorage.getItem(keyFor(id));
-        if(local&&img.src!==local)img.src=local;
-      }catch(_){}
-    });
-  }
-  function observeHome(){
-    const home=document.getElementById('v-home');
-    if(home&&!home.dataset.kanPublicPhotosObserver){
-      new MutationObserver(restore).observe(home,{childList:true,subtree:true});
-      home.dataset.kanPublicPhotosObserver='yes';
-    }
-    restore();
-  }
-  async function loadPublicImages(){
-    try{
-      const {data,error}=await kmsCloud.from('site_home_images').select('images').eq('id','main').maybeSingle();
-      if(error)throw error;
-      publicImages=data&&data.images&&typeof data.images==='object'?data.images:{};
-      restore();
-      return data;
-    }catch(error){
-      console.warn('K.A.N: não foi possível carregar as imagens públicas da página inicial.',error);
-      return null;
-    }
-  }
-  async function migrateOwnerImages(user){
-    if(migrationRunning||!user||!user.id)return;
-    migrationRunning=true;
-    const uploaded=[];
-    try{
-      const {data:row,error:readError}=await kmsCloud.from('site_home_images').select('images,updated_by').eq('id','main').maybeSingle();
-      if(readError)throw readError;
-      if(!row||row.updated_by!==user.id)return;
-      const images=Object.assign({},row.images||{});
-      for(const id of ids){
-        if(images[id])continue;
-        let dataUrl='';
-        try{dataUrl=localStorage.getItem(keyFor(id))||'';}catch(_){}
-        if(!/^data:image\\/jpeg;base64,/i.test(dataUrl))continue;
-        const blob=await (await fetch(dataUrl)).blob();
-        if(!blob.size||blob.size>8*1024*1024)continue;
-        const path=user.id+'/site-home/'+id+'-'+kmsUuid()+'.jpg';
-        const {error:uploadError}=await kmsCloud.storage.from(bucket).upload(path,blob,{upsert:false,contentType:'image/jpeg',cacheControl:'3600'});
-        if(uploadError)throw uploadError;
-        uploaded.push(path);
-        images[id]=path;
-      }
-      if(!uploaded.length)return;
-      const {error:updateError}=await kmsCloud.from('site_home_images').update({images,updated_by:user.id,updated_at:new Date().toISOString()}).eq('id','main');
-      if(updateError)throw updateError;
-      publicImages=images;
-      restore();
-      console.info('K.A.N: imagens da página inicial publicadas para todos os visitantes.');
-    }catch(error){
-      if(uploaded.length){
-        try{await kmsCloud.storage.from(bucket).remove(uploaded);}catch(_){}
-      }
-      console.error('K.A.N: falha ao publicar as imagens já salvas neste navegador.',error);
-    }finally{
-      migrationRunning=false;
-    }
-  }
-  async function init(){
-    observeHome();
-    await loadPublicImages();
-    try{
-      const {data,error}=await kmsCloud.auth.getSession();
-      if(!error&&data&&data.session&&data.session.user)await migrateOwnerImages(data.session.user);
-    }catch(error){console.warn('K.A.N: não foi possível verificar a sessão para publicar as imagens.',error);}
-    kmsCloud.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_IN'&&session&&session.user)queueMicrotask(()=>{void migrateOwnerImages(session.user);});
-    });
-  }
-  init();
-})();
-</script>
 </body>
 </html>
