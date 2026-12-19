@@ -3490,7 +3490,7 @@ async function boardStartRealtime(){
         }else{
           BOARD_RT_TRACKED_CAMPAIGN=String(campaignId);
           boardRenderPlayers();
-          boardSetStatus('Mesa compartilhada · todos veem as alterações');
+          boardSetStatus('');
         }
       }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
         boardSetStatus('Conexão da mesa interrompida · tentando reconectar');
