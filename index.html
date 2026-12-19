@@ -1217,6 +1217,7 @@ function renderHome() {
       #v-home .kan-home-ficha-preview::before,#v-home .kan-home-ficha-preview::after{content:none!important;display:none!important}
       #v-home .kan-home-ficha-image{position:relative;z-index:3;display:block;width:100%;height:auto;max-height:none;object-fit:contain;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;outline:0!important;opacity:1;filter:none;mix-blend-mode:normal}
       #v-home .kan-home-ficha-image::before,#v-home .kan-home-ficha-image::after{content:none!important;display:none!important}
+      #v-home .kan-home-photo{width:100%;height:100%;min-height:260px;max-height:360px;display:block;object-fit:cover;border:1px solid var(--line2);border-radius:10px;background:#09070b;box-shadow:0 12px 34px rgba(0,0,0,.28)}
       #v-home .kan-preview-topline{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt3);border-bottom:1px solid var(--line);padding-bottom:12px}
       #v-home .kan-preview-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.18);font-size:12px}
       #v-home .kan-preview-row b{font-size:13px;color:var(--txt)}#v-home .kan-preview-tag{color:#e17b86;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
@@ -1240,20 +1241,17 @@ function renderHome() {
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">AGENTES E CAMPANHAS</div><h2>Seus agentes reunidos</h2>
         <p>Mantenha suas fichas organizadas e vinculadas às campanhas. Convide seus amigos, acompanhe os personagens do grupo e deixe as informações da missão reunidas em um só lugar.</p>
         <button class="btn" onclick="go('chars')">Ver agentes</button><button class="btn" onclick="go('camps')">Minhas campanhas</button></div>
-        <div class="kan-home-preview"><div class="kan-preview-topline">Grupo de investigação</div><div class="kan-preview-row"><b>Campanha ativa</b><span class="kan-preview-tag">Grupo</span></div>
-          <div class="kan-preview-row"><span>Agente 01</span><span>Jogador</span></div><div class="kan-preview-row"><span>Agente 02</span><span>Jogador</span></div><div class="kan-preview-row"><span>Agente 03</span><span>Jogador</span></div></div>
+        <div class="kan-home-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" src="https://crisordemparanormal.com/img/creatures/policial-profile.webp" alt="Personagem do arquivo de ameaças do K.A.N." loading="lazy"></div>
       </section>
       <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">RECURSOS DE SESSÃO</div><h2>Ferramentas para o mestre</h2>
         <p>Prepare e conduza suas sessões com recursos para organizar a campanha, consultar ameaças, acompanhar os participantes e usar a mesa virtual durante o jogo.</p>
         <button class="btn" onclick="go('tools')">Abrir ferramentas</button><button class="btn" onclick="go('threats')">Consultar ameaças</button></div>
-        <div class="kan-home-preview"><div class="kan-preview-topline">Painel da sessão</div><div class="kan-preview-row"><b>Iniciativa</b><span class="kan-preview-tag">Ordem de combate</span></div>
-          <div class="kan-preview-row"><span>Participantes</span><b>Grupo</b></div><div class="kan-preview-row"><span>Rolagens e anotações</span><span class="kan-preview-tag">Mesa virtual</span></div></div>
+        <div class="kan-home-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" src="https://crisordemparanormal.com/img/creatures/onca-pintada-profile.webp" alt="Imagem de ameaça do arquivo do K.A.N." loading="lazy"></div>
       </section>
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">CRIAÇÕES DA COMUNIDADE</div><h2>Homebrew público</h2>
         <p>Conheça criaturas criadas por outros jogadores, consulte suas fichas e escolha quais delas podem fazer parte das suas campanhas. Compartilhe suas próprias criações com a comunidade.</p>
         <button class="btn" onclick="go('homebrew')">Explorar homebrew</button></div>
-        <div class="kan-home-preview"><div class="kan-preview-topline">Arquivo da comunidade</div><div class="kan-preview-row"><b>Criaturas publicadas</b><span class="kan-preview-tag">Homebrew</span></div>
-          <div class="kan-preview-row"><span>Consultar ficha</span><span>Abrir</span></div><div class="kan-preview-row"><span>Adicionar à campanha</span><span>Disponível</span></div></div>
+        <div class="kan-home-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" src="https://crisordemparanormal.com/img/creatures/jacare-profile.webp" alt="Criatura do arquivo de ameaças do K.A.N." loading="lazy"></div>
       </section>
       <div class="kan-home-stats"><span><b>${n}</b> agentes</span><span><b>${m}</b> campanhas</span></div>
       <section class="kan-home-recent"><h2>Agentes recentes</h2>
