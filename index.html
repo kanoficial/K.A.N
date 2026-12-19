@@ -17,7 +17,7 @@
   --txt:#e5ddd9; --txt2:#b9aaa9; --txt3:#817477;
   --blood:#791f2b; --ok:#3f8f5f; --warn:#c9902f;
   --r:14px;
-  --ff:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --ff:'Trebuchet MS','Segoe UI',Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -666,7 +666,7 @@ footer b{color:var(--txt2)}
     <button class="btn icon ghost" onclick="searchOpen()" aria-label="Busca global" title="Busca global">⌕</button>
     <span class="savestate saved" id="saveState" aria-live="polite">salvo</span>
     <div id="accountBadge" hidden><img id="accountAvatar" alt="" hidden><span id="accountName"></span><button type="button" onclick="kmsOpenProfile()">Meu perfil</button><button type="button" onclick="kmsLogout()">Sair</button></div>
-    <button class="burger" onclick="document.querySelector('nav.main').classList.toggle('open')" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <button class="burger" onclick="document.querySelector('nav.main').classList.toggle('open')" aria-label="Abrir menu" aria-expanded="false">Menu</button>
     <nav class="main" id="nav">
       <button data-v="home" class="on" onclick="go('home')">Início</button>
       <button data-v="chars" onclick="go('chars')">Agentes</button>
@@ -705,7 +705,7 @@ footer b{color:var(--txt2)}
   <footer>
     <b>Feito por um fã independente (Alves)</b><br>
     O K.A.N surgiu como uma alternativa feita por fã para quem quer criar fichas e organizar suas próprias mesas.<br>
-    Não é uma competição com nenhum outro projeto. A ideia é compartilhar uma ferramenta feita com carinho e deixar a criação de fichas mais acessível. ❤️
+    Não é uma competição com nenhum outro projeto. A ideia é compartilhar uma ferramenta feita com carinho e deixar a criação de fichas mais acessível.
   </footer>
 </div>
 
@@ -717,28 +717,28 @@ footer b{color:var(--txt2)}
 <div class="board-overlay" id="boardOverlay" aria-label="Mesa virtual 2D">
   <div class="board-top">
     <strong id="boardHeading">K.A.N · MESA VIRTUAL</strong>
-    <button class="btn sm" id="boardFogBtn" type="button" onclick="boardToggleFog()" data-tooltip="Ativar/desativar névoa" aria-label="Ativar ou desativar névoa">🌫 Névoa</button>
-    <button class="btn sm" type="button" onclick="boardUploadMap()" data-tooltip="Adicionar mapa" aria-label="Adicionar mapa">🗺️</button>
-    <button class="btn sm danger" type="button" onclick="boardRemoveMap()" data-tooltip="Remover mapa" aria-label="Remover mapa">🗑️</button>
-    <button class="btn sm" type="button" onclick="boardEditMap()" data-tooltip="Ajustar mapa" aria-label="Ajustar mapa">🎛️</button>
+    <button class="btn sm" id="boardFogBtn" type="button" onclick="boardToggleFog()" data-tooltip="Ativar/desativar névoa" aria-label="Ativar ou desativar névoa">Névoa</button>
+    <button class="btn sm" type="button" onclick="boardUploadMap()" data-tooltip="Adicionar mapa" aria-label="Adicionar mapa">Mapa</button>
+    <button class="btn sm danger" type="button" onclick="boardRemoveMap()" data-tooltip="Remover mapa" aria-label="Remover mapa">Remover</button>
+    <button class="btn sm" type="button" onclick="boardEditMap()" data-tooltip="Ajustar mapa" aria-label="Ajustar mapa">Ajustar</button>
     <button class="btn sm" type="button" onclick="boardResizeMap()" data-tooltip="Tamanho do mapa" aria-label="Tamanho do mapa">↔️</button>
-    <button class="btn sm" type="button" onclick="boardAddToken()" data-tooltip="Adicionar token" aria-label="Adicionar token">🎭</button>
-    <button class="btn sm" type="button" onclick="boardAddImageToken()" data-tooltip="Adicionar token com imagem" aria-label="Adicionar token com imagem">🖼️</button>
+    <button class="btn sm" type="button" onclick="boardAddToken()" data-tooltip="Adicionar token" aria-label="Adicionar token">Token</button>
+    <button class="btn sm" type="button" onclick="boardAddImageToken()" data-tooltip="Adicionar token com imagem" aria-label="Adicionar token com imagem">Imagem</button>
     <button class="btn sm" type="button" onclick="boardAddRectToken()" data-tooltip="Adicionar imagem não circular" aria-label="Adicionar imagem não circular">▧</button>
-    <button class="btn sm" type="button" onclick="boardAddImageObject()" data-tooltip="Adicionar imagem ou objeto ao mapa" aria-label="Adicionar imagem ou objeto ao mapa">🧩</button>
-    <button class="btn sm" id="boardRulerBtn" type="button" onclick="boardToggleRuler()" data-tooltip="Régua" aria-label="Régua">📏</button>
-    <button class="btn sm" type="button" onclick="boardClearObjects()" data-tooltip="Limpar imagens" aria-label="Limpar imagens">🧹</button>
+    <button class="btn sm" type="button" onclick="boardAddImageObject()" data-tooltip="Adicionar imagem ou objeto ao mapa" aria-label="Adicionar imagem ou objeto ao mapa">Objeto</button>
+    <button class="btn sm" id="boardRulerBtn" type="button" onclick="boardToggleRuler()" data-tooltip="Régua" aria-label="Régua">Régua</button>
+    <button class="btn sm" type="button" onclick="boardClearObjects()" data-tooltip="Limpar imagens" aria-label="Limpar imagens">Limpar</button>
     <button class="btn sm" id="boardGridBtn" type="button" onclick="boardToggleGrid()" data-tooltip="Mostrar ou ocultar grade" aria-label="Grade">▦</button>
-    <button class="btn sm" type="button" onclick="boardSetGridSize()" data-tooltip="Tamanho da grade" aria-label="Tamanho da grade">📐</button>
+    <button class="btn sm" type="button" onclick="boardSetGridSize()" data-tooltip="Tamanho da grade" aria-label="Tamanho da grade">Grade</button>
     <button class="btn sm" id="boardGridTypeBtn" type="button" onclick="boardToggleGridType()" data-tooltip="Alternar grade quadrada ou hexagonal" aria-label="Tipo de grade">⬡</button>
-    <button class="btn sm" id="boardPublicNotesBtn" type="button" onclick="boardAddPublicNote()" data-tooltip="Anotação pública · todos na mesa veem" aria-label="Anotação pública">📢</button>
-    <button class="btn sm" type="button" onclick="boardSetGridMeters()" data-tooltip="Metros por quadrado" aria-label="Metros por quadrado">📏</button>
-    <button class="btn sm" id="boardDrawBtn" type="button" onclick="boardToggleDraw()" data-tooltip="Desenhar" aria-label="Desenhar">✏️</button>
-    <button class="btn sm" type="button" onclick="boardClearDraw()" data-tooltip="Apagar desenhos" aria-label="Apagar desenhos">🧽</button>
+    <button class="btn sm" id="boardPublicNotesBtn" type="button" onclick="boardAddPublicNote()" data-tooltip="Anotação pública · todos na mesa veem" aria-label="Anotação pública">Nota</button>
+    <button class="btn sm" type="button" onclick="boardSetGridMeters()" data-tooltip="Metros por quadrado" aria-label="Metros por quadrado">Régua</button>
+    <button class="btn sm" id="boardDrawBtn" type="button" onclick="boardToggleDraw()" data-tooltip="Desenhar" aria-label="Desenhar">Desenhar</button>
+    <button class="btn sm" type="button" onclick="boardClearDraw()" data-tooltip="Apagar desenhos" aria-label="Apagar desenhos">Apagar</button>
     
-    <button class="btn sm" type="button" onclick="boardExportPDF()" data-tooltip="Exportar mapa em PDF" aria-label="Exportar mapa em PDF">📄</button>
+    <button class="btn sm" type="button" onclick="boardExportPDF()" data-tooltip="Exportar mapa em PDF" aria-label="Exportar mapa em PDF">PDF</button>
     <div class="board-dice-wrap">
-      <button class="btn sm" id="boardDiceBtn" type="button" onclick="boardToggleDiceMenu()">🎲 Dados ▾</button>
+      <button class="btn sm" id="boardDiceBtn" type="button" onclick="boardToggleDiceMenu()">Dados ▾</button>
       <div class="board-dice-menu" id="boardDiceMenu" hidden>
         <button type="button" onclick="boardRollDie(4)">D4</button><button type="button" onclick="boardRollDie(6)">D6</button><button type="button" onclick="boardRollDie(8)">D8</button>
         <button type="button" onclick="boardRollDie(10)">D10</button><button type="button" onclick="boardRollDie(12)">D12</button><button type="button" onclick="boardRollDie(20)">D20</button><button type="button" onclick="boardRollDie(100)">D100</button>
@@ -746,10 +746,10 @@ footer b{color:var(--txt2)}
     </div>
     <button class="btn sm danger" type="button" onclick="closeBoard()">Fechar</button>
     <span class="board-status" id="boardStatus">Mesa compartilhada · sincronização online</span>
-      <button class="btn sm" id="boardPanBtn" type="button" onclick="boardTogglePan()" data-tooltip="Mover mesa" aria-label="Mover mesa">✥</button>
+      <button class="btn sm" id="boardPanBtn" type="button" onclick="boardTogglePan()" data-tooltip="Mover mesa" aria-label="Mover mesa">Mover</button>
       <button class="btn sm" type="button" onclick="boardToolbarZoom(-0.1)" data-tooltip="Diminuir zoom" aria-label="Diminuir zoom">－</button>
       <button class="btn sm" type="button" onclick="boardToolbarZoom(0.1)" data-tooltip="Aumentar zoom" aria-label="Aumentar zoom">＋</button>
-      <button class="btn sm" type="button" onclick="boardToolbarFit()" data-tooltip="Enquadrar mapa na tela" aria-label="Enquadrar mapa na tela">⛶</button>
+      <button class="btn sm" type="button" onclick="boardToolbarFit()" data-tooltip="Enquadrar mapa na tela" aria-label="Enquadrar mapa na tela">Enquadrar</button>
       </div>
 <div class="board-stage" id="boardStage">
     <div class="board-private-notes" id="boardPrivateNotes" aria-label="Anotações privadas"></div>
@@ -1701,7 +1701,7 @@ function paneInv(c) {
           <div class="field" style="margin-top:10px"><label>Descrição</label>
             <textarea data-list="inv" data-lid="${i.id}" data-k="desc" rows="2" placeholder="Detalhes, efeitos, onde está guardado…">${esc(i.desc)}</textarea></div>
         </div>
-        <button class="btn sm danger" onclick="delItem('inv','${i.id}')" aria-label="Remover ${esc(i.nome || 'item')}">✕</button>
+        <button class="btn sm danger" onclick="delItem('inv','${i.id}')" aria-label="Remover ${esc(i.nome || 'item')}">×</button>
       </div>`;
     }).join('') : '<div class="empty" style="padding:26px"><b>Inventário vazio</b>Adicione armas, kits e achados da investigação.</div>'}
     <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('inv')">＋ Adicionar item</button></div>
@@ -1743,7 +1743,7 @@ function paneAtaques(c) {
       <div class="grid g3" style="margin-top:8px"><div class="field"><label>Dados de efeito (opcional)</label><input data-list="ataques" data-lid="${a.id}" data-k="dado" value="${esc(a.dado||'1d6')}" placeholder="Ex.: 2d6+2"></div><div class="field"><label>Faixa especial / crítico</label><input data-list="ataques" data-lid="${a.id}" data-k="critico" value="${esc(a.critico||'20')}"></div><div class="field"><label>Alcance (texto livre)</label><input data-list="ataques" data-lid="${a.id}" data-k="alcance" value="${esc(a.alcance||'')}"></div></div>
       <div class="field" style="margin-top:8px"><label>Observações</label><textarea rows="2" data-list="ataques" data-lid="${a.id}" data-k="desc">${esc(a.desc||'')}</textarea></div>
       <div class="row" style="gap:7px;margin-top:8px;flex-wrap:wrap"><button class="btn sm primary" onclick="rollAction('${a.id}')">Rolar teste</button><button class="btn sm" onclick="rollActionEffect('${a.id}')">Rolar dados de efeito</button></div>
-    </div><button class="btn sm danger" onclick="delItem('ataques','${a.id}')">✕</button></div>`).join('') : `<div class="empty"><b>Nenhuma ação cadastrada</b>Adicione ações e testes personalizados para este agente.</div>`}
+    </div><button class="btn sm danger" onclick="delItem('ataques','${a.id}')">×</button></div>`).join('') : `<div class="empty"><b>Nenhuma ação cadastrada</b>Adicione ações e testes personalizados para este agente.</div>`}
     <div id="actionRollOut"></div>
   </div>`;
 }
@@ -1785,7 +1785,7 @@ function paneRit(c) {
           <div class="field" style="margin-top:10px"><label>Descrição</label>
             <textarea data-list="rit" data-lid="${i.id}" data-k="desc" rows="2" placeholder="Efeito, alcance, resistência…">${esc(i.desc)}</textarea></div>
         </div>
-        <button class="btn sm danger" onclick="delItem('rit','${i.id}')" aria-label="Remover ${esc(i.nome || 'ritual')}">✕</button>
+        <button class="btn sm danger" onclick="delItem('rit','${i.id}')" aria-label="Remover ${esc(i.nome || 'ritual')}">×</button>
       </div>`;
     }).join('') : '<div class="empty" style="padding:26px"><b>Nenhum ritual cadastrado</b>Adicione os rituais conhecidos pelo agente.</div>'}
     <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('rit')">＋ Adicionar ritual</button></div>
@@ -1806,7 +1806,7 @@ function paneHab(c) {
           <div class="field" style="margin-top:10px"><label>Descrição</label><textarea data-list="rit" data-lid="${i.id}" data-k="desc" rows="2" placeholder="Efeito da habilidade…">${esc(i.desc)}</textarea></div>
           <div class="hint">Registro antigo</div>
         </div>
-        <button class="btn sm danger" onclick="delItem('rit','${i.id}')">✕</button>
+        <button class="btn sm danger" onclick="delItem('rit','${i.id}')">×</button>
       </div>`;
     }).join('')}
     ${c.hab.length ? c.hab.map(function (i) {
@@ -1816,7 +1816,7 @@ function paneHab(c) {
           <div class="field" style="margin-top:10px"><label>Descrição</label>
             <textarea data-list="hab" data-lid="${i.id}" data-k="desc" rows="2" placeholder="O que ela faz na mesa…">${esc(i.desc)}</textarea></div>
         </div>
-        <button class="btn sm danger" onclick="delItem('hab','${i.id}')" aria-label="Remover ${esc(i.nome || 'habilidade')}">✕</button>
+        <button class="btn sm danger" onclick="delItem('hab','${i.id}')" aria-label="Remover ${esc(i.nome || 'habilidade')}">×</button>
       </div>`;
     }).join('') : ''}
     ${!antigas.length && !c.hab.length ? '<div class="empty" style="padding:26px"><b>Nenhuma habilidade cadastrada</b>Adicione habilidades de classe, origem ou elemento.</div>' : ''}
@@ -2362,7 +2362,7 @@ function campPaneSessoes(k) {
           <div class="field" style="width:86px"><label>Nº</label><input type="number" min="1" data-list="sessoes" data-lid="${s.id}" data-k="num" value="${s.num}"></div>
           <div class="field" style="width:150px"><label>Data</label><input type="date" data-list="sessoes" data-lid="${s.id}" data-k="data" value="${esc(s.data)}"></div>
           <div class="field" style="flex:1;min-width:160px"><label>Título</label><input data-list="sessoes" data-lid="${s.id}" data-k="titulo" value="${esc(s.titulo)}" placeholder="O que aconteceu"></div>
-          <button class="btn sm danger" onclick="delSessao('${s.id}')" aria-label="Remover sessão">✕</button>
+          <button class="btn sm danger" onclick="delSessao('${s.id}')" aria-label="Remover sessão">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Resumo / acontecimentos</label>
           <textarea rows="3" data-list="sessoes" data-lid="${s.id}" data-k="resumo" placeholder="Investigação, combates, pistas...">${esc(s.resumo)}</textarea></div>
@@ -2402,7 +2402,7 @@ function campPaneNpcs(k) {
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
           <div class="field" style="flex:1;min-width:150px"><label>Nome</label><input data-list="npcs" data-lid="${n.id}" data-k="nome" value="${esc(n.nome)}"></div>
           <div class="field" style="flex:1;min-width:150px"><label>Papel</label><input data-list="npcs" data-lid="${n.id}" data-k="papel" value="${esc(n.papel)}" placeholder="Testemunha, cultista, contato..."></div>
-          <button class="btn sm danger" onclick="delNpc('${n.id}')" aria-label="Remover NPC">✕</button>
+          <button class="btn sm danger" onclick="delNpc('${n.id}')" aria-label="Remover NPC">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Descrição / o que sabe</label>
           <textarea rows="2" data-list="npcs" data-lid="${n.id}" data-k="desc">${esc(n.desc)}</textarea></div>
@@ -2444,7 +2444,7 @@ function campPaneObj(k) {
             <label for="obj_${o.id}" style="${o.feito ? 'text-decoration:line-through;color:var(--txt3)' : ''}">Concluído</label>
           </div>
           <div class="field" style="flex:1;min-width:170px"><label>Objetivo</label><input data-list="objetivos" data-lid="${o.id}" data-k="txt" value="${esc(o.txt)}"></div>
-          <button class="btn sm danger" onclick="delObj('${o.id}')" aria-label="Remover objetivo">✕</button>
+          <button class="btn sm danger" onclick="delObj('${o.id}')" aria-label="Remover objetivo">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Detalhes</label>
           <textarea rows="2" data-list="objetivos" data-lid="${o.id}" data-k="desc">${esc(o.desc)}</textarea></div>
@@ -2483,7 +2483,7 @@ function campPaneBest(k) {
           <div class="field" style="width:76px"><label>VD</label><input data-list="bestiario" data-lid="${b.id}" data-k="vd" value="${esc(b.vd)}"></div>
           <div class="field" style="width:90px"><label>PV</label><input data-list="bestiario" data-lid="${b.id}" data-k="pv" value="${esc(b.pv)}"></div>
           <div class="field" style="width:90px"><label>Defesa</label><input data-list="bestiario" data-lid="${b.id}" data-k="def" value="${esc(b.def)}"></div>
-          <button class="btn sm danger" onclick="delCria('${b.id}')" aria-label="Remover criatura">✕</button>
+          <button class="btn sm danger" onclick="delCria('${b.id}')" aria-label="Remover criatura">×</button>
         </div>
         <div class="grid g3" style="margin-top:8px"><div class="field"><label>Deslocamento</label><input data-list="bestiario" data-lid="${b.id}" data-k="desloc" value="${esc(b.desloc||'')}"></div><div class="field"><label>Sentidos / percepção</label><input data-list="bestiario" data-lid="${b.id}" data-k="sentidos" value="${esc(b.sentidos||'')}"></div><div class="field"><label>Resistências</label><input data-list="bestiario" data-lid="${b.id}" data-k="resistencias" value="${esc(b.resistencias||'')}"></div></div><div class="field" style="margin-top:8px"><label>Ações e características (texto livre)</label><textarea rows="3" data-list="bestiario" data-lid="${b.id}" data-k="acoes">${esc(b.acoes||'')}</textarea></div><div class="field" style="margin-top:8px"><label>Descrição / notas</label><textarea rows="2" data-list="bestiario" data-lid="${b.id}" data-k="desc">${esc(b.desc)}</textarea></div>
         <div class="row" style="gap:8px;margin-top:8px">
@@ -2821,7 +2821,7 @@ function renderTools() {
       <div class="divider"></div>
       ${init.length ? init.map(function (r, i) {
         return `<div class="init-row ${i === 0 ? 'first' : ''}"><b>${i + 1}.</b><span style="flex:1">${esc(r.nome)}</span><b>${r.v}</b>
-          <button class="btn sm ghost" onclick="delInit('${r.id}')" aria-label="Remover">✕</button></div>`;
+          <button class="btn sm ghost" onclick="delInit('${r.id}')" aria-label="Remover">×</button></div>`;
       }).join('') : `<p class="hint">Ninguém na ordem ainda.</p>`}
       <div class="row" style="gap:8px;margin-top:10px">
         <button class="btn sm" onclick="rollInit()">Rolar 1d20 para todos</button>
@@ -3205,7 +3205,7 @@ function printSheet(id) {
   const per = PERICIAS.map(function (p) {
     const s = c.pericias[p[0]] || { treino: false, bonus: 0 };
     return `<tr><td>${esc(p[2] || p[0])}</td><td>${ATTR_ABBR[p[1]] || ''}</td>
-      <td>${s.treino ? '✔' : '—'}</td><td>${sign(s.bonus)}</td><td><b>${sign(skillTotal(c, p[0], p[1]))}</b></td></tr>`;
+      <td>${s.treino ? 'OK' : '—'}</td><td>${sign(s.bonus)}</td><td><b>${sign(skillTotal(c, p[0], p[1]))}</b></td></tr>`;
   }).join('');
   const inv = (c.inv || []).map(function (i) { return `<tr><td>${esc(i.nome)}</td><td>${i.qtd}</td><td>${esc(i.cat)}</td><td>${esc(i.desc)}</td></tr>`; }).join('');
   const rit = (c.rit || []).map(function (r) { return `<tr><td>${esc(r.nome)}</td><td>${esc(r.tipo)}</td><td>${esc(r.elemento)}</td><td>${r.pe}</td><td>${esc(r.desc)}</td></tr>`; }).join('');
@@ -3272,7 +3272,7 @@ function printCamp(id) {
     </div>
     <div class="panel">
       <h2>Objetivos</h2>
-      ${(k.objetivos || []).length ? k.objetivos.map(function (o) { return `<p>${o.feito ? '✔' : '☐'} <b>${esc(o.txt)}</b> — ${esc(o.desc)}</p>`; }).join('') : '<p>—</p>'}
+      ${(k.objetivos || []).length ? k.objetivos.map(function (o) { return `<p>${o.feito ? 'OK' : 'Pendente'} <b>${esc(o.txt)}</b> — ${esc(o.desc)}</p>`; }).join('') : '<p>—</p>'}
     </div>
     <div class="panel">
       <h2>Bestiário</h2>
@@ -3314,7 +3314,7 @@ function boardRenderFog(){
   else{canvas.dataset.mask='';canvas.dataset.baseFog='';}
  }
  const btn=$('#boardFogBtn');
- if(btn){btn.style.display='';btn.disabled=false;btn.textContent='🌫 Névoa';btn.classList.toggle('primary',!!b.fog);btn.setAttribute('aria-pressed',b.fog?'true':'false');btn.dataset.tooltip='Névoa: ativar ou desativar';}
+ if(btn){btn.style.display='';btn.disabled=false;btn.textContent='Névoa';btn.classList.toggle('primary',!!b.fog);btn.setAttribute('aria-pressed',b.fog?'true':'false');btn.dataset.tooltip='Névoa: ativar ou desativar';}
 }
 function boardToggleFog(){
   const b=boardData();if(!b)return;
@@ -3327,8 +3327,8 @@ function boardToggleFog(){
 }
 function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.id===id);if(!t)return;const s=prompt('Condição ou estado visual do token (ex.: Ferido, Caído). Vazio remove:',t.statusLabel||'');if(s===null)return;const pv=prompt('PV atual (vazio remove a barra de vida):',t.pvMax>0?String(t.pv):'');if(pv===null)return;if(pv.trim()===''){delete t.pv;delete t.pvMax;}else{const max=prompt('PV máximo:',String(t.pvMax||Math.max(1,Number(pv)||1)));if(max===null)return;const m=Number(max),v=Number(pv);if(!Number.isFinite(m)||m<=0||!Number.isFinite(v))return toast('Valores de PV inválidos.',true);t.pvMax=m;t.pv=Math.max(0,Math.min(m,v));}t.statusLabel=s.trim().slice(0,28);if(!t.statusLabel)delete t.statusLabel;boardSave();boardRender();}
 function boardCombat(){const b=boardData();if(!b)return null;b.combat=Object.assign({round:1,turn:0,entries:[]},b.combat||{});if(!Array.isArray(b.combat.entries))b.combat.entries=[];return b.combat;}
-function boardRenderCombat(){const p=$('#boardCombatPanel');if(!p||p.hidden)return;const k=boardCamp(),c=boardCombat();if(!k||!c)return;const linked=DB.chars.filter(x=>x.campId===k.id);p.innerHTML='<div class="row" style="justify-content:space-between"><h3>⚔ Combate e iniciativa</h3><button class="btn sm" onclick="boardTogglePanel(&#39;combat&#39;)">Fechar</button></div><span class="tag">Rodada '+(Number(c.round)||1)+'</span> <span class="tag">Participantes: '+c.entries.length+'</span><div class="field"><label>Agente</label><select id="boardCombatAgent"><option value="">Escolha um agente</option>'+linked.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div><button class="btn sm" onclick="boardCombatAddAgent()">＋ Agente</button><button class="btn sm" onclick="boardCombatAddNPC()">＋ NPC/inimigo</button><button class="btn sm primary" onclick="boardCombatRollAll()">Rolar iniciativa</button><button class="btn sm primary" onclick="boardCombatNext()">Próximo turno</button><button class="btn sm" onclick="boardCombatReset()">Limpar combate</button><div class="divider"></div>'+(c.entries.length?c.entries.map((e,i)=>'<div class="board-combat-row '+(i===Number(c.turn)?'active':'')+'"><b>'+esc(e.name)+'</b> · Iniciativa '+(Number(e.init)||0)+'<br><small>'+esc(e.kind||'Participante')+(e.hp!==null&&e.hp!==undefined?' · PV '+e.hp+'/'+(e.maxHp||e.hp):'')+'</small><br><button class="btn sm" onclick="boardCombatEdit('+i+')">Editar PV</button><button class="btn sm danger" onclick="boardCombatRemove('+i+')">Remover</button></div>').join(''):'<p class="hint">Adicione participantes para organizar o combate.</p>');}
-function boardRenderChat(){const p=$('#boardChatPanel');if(!p||p.hidden)return;const b=boardData();if(!b)return;const msgs=Array.isArray(b.chatMessages)?b.chatMessages:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>💬 Chat da mesa</h3><button class="btn sm" onclick="boardTogglePanel(&#39;chat&#39;)">Fechar</button></div><div class="board-chat-log" id="boardChatLog">'+(msgs.length?msgs.map(m=>'<div class="board-chat-msg"><b>'+esc(m.name||'Jogador')+'</b> <small>'+new Date(m.at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.text||'')+'</div></div>').join(''):'<p class="hint">Nenhuma mensagem ainda.</p>')+'</div><form class="board-chat-form" onsubmit="event.preventDefault();boardChatSend()"><input id="boardChatInput" maxlength="1000" placeholder="Escreva uma mensagem…"><button class="btn sm primary" type="submit">Enviar</button></form>';const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}
+function boardRenderCombat(){const p=$('#boardCombatPanel');if(!p||p.hidden)return;const k=boardCamp(),c=boardCombat();if(!k||!c)return;const linked=DB.chars.filter(x=>x.campId===k.id);p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Combate e iniciativa</h3><button class="btn sm" onclick="boardTogglePanel(&#39;combat&#39;)">Fechar</button></div><span class="tag">Rodada '+(Number(c.round)||1)+'</span> <span class="tag">Participantes: '+c.entries.length+'</span><div class="field"><label>Agente</label><select id="boardCombatAgent"><option value="">Escolha um agente</option>'+linked.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div><button class="btn sm" onclick="boardCombatAddAgent()">＋ Agente</button><button class="btn sm" onclick="boardCombatAddNPC()">＋ NPC/inimigo</button><button class="btn sm primary" onclick="boardCombatRollAll()">Rolar iniciativa</button><button class="btn sm primary" onclick="boardCombatNext()">Próximo turno</button><button class="btn sm" onclick="boardCombatReset()">Limpar combate</button><div class="divider"></div>'+(c.entries.length?c.entries.map((e,i)=>'<div class="board-combat-row '+(i===Number(c.turn)?'active':'')+'"><b>'+esc(e.name)+'</b> · Iniciativa '+(Number(e.init)||0)+'<br><small>'+esc(e.kind||'Participante')+(e.hp!==null&&e.hp!==undefined?' · PV '+e.hp+'/'+(e.maxHp||e.hp):'')+'</small><br><button class="btn sm" onclick="boardCombatEdit('+i+')">Editar PV</button><button class="btn sm danger" onclick="boardCombatRemove('+i+')">Remover</button></div>').join(''):'<p class="hint">Adicione participantes para organizar o combate.</p>');}
+function boardRenderChat(){const p=$('#boardChatPanel');if(!p||p.hidden)return;const b=boardData();if(!b)return;const msgs=Array.isArray(b.chatMessages)?b.chatMessages:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Chat da mesa</h3><button class="btn sm" onclick="boardTogglePanel(&#39;chat&#39;)">Fechar</button></div><div class="board-chat-log" id="boardChatLog">'+(msgs.length?msgs.map(m=>'<div class="board-chat-msg"><b>'+esc(m.name||'Jogador')+'</b> <small>'+new Date(m.at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.text||'')+'</div></div>').join(''):'<p class="hint">Nenhuma mensagem ainda.</p>')+'</div><form class="board-chat-form" onsubmit="event.preventDefault();boardChatSend()"><input id="boardChatInput" maxlength="1000" placeholder="Escreva uma mensagem…"><button class="btn sm primary" type="submit">Enviar</button></form>';const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}
 function boardRenderLibrary(){const p=$('#boardLibraryPanel');if(!p||p.hidden)return;const k=boardCamp();if(!k)return;const a=Array.isArray(k.homebrew)?k.homebrew:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▤ Biblioteca da campanha</h3><button class="btn sm" onclick="boardTogglePanel(&#39;library&#39;)">Fechar</button></div><p class="hint">Conteúdos Homebrew disponíveis durante a sessão.</p><button class="btn sm primary" onclick="addHomebrew();setTimeout(boardRenderLibrary,100)">＋ Criar conteúdo</button><div class="divider"></div>'+(a.length?a.map(x=>'<div class="board-library-item"><b>'+esc(x.nome||'Sem título')+'</b> · '+esc(x.tipo||'Conteúdo')+'<p>'+esc(x.descricao||'')+'</p><button class="btn sm" onclick="editHomebrew(&#39;'+esc(x.id)+'&#39;)">Editar</button></div>').join(''):'<p class="hint">Ainda não há conteúdos Homebrew nesta campanha.</p>');}
 function boardCombatAddAgent(){const k=boardCamp(),c=boardCombat(),s=$('#boardCombatAgent'),a=s&&DB.chars.find(x=>x.id===s.value);if(!k||!c||!a)return;if(c.entries.some(x=>x.agentId===a.id))return toast('Agente já adicionado.',true);c.entries.push({id:uid(),agentId:a.id,name:a.name,kind:'Agente',init:0,hp:Number(a.res.pv)||null,maxHp:Number(a.res.pvMax)||null});boardSave();boardRenderCombat();}
 function boardCombatAddNPC(){const c=boardCombat();if(!c)return;const n=prompt('Nome do NPC ou inimigo:','Criatura');if(n===null||!n.trim())return;const v=prompt('Bônus de iniciativa:','0');if(v===null)return;const bonus=Number(v);if(!Number.isFinite(bonus))return toast('Bônus inválido.',true);const h=prompt('PV máximo (opcional):','');if(h===null)return;const hp=h.trim()===''?null:Number(h);if(hp!==null&&(!Number.isFinite(hp)||hp<0))return toast('PV inválidos.',true);c.entries.push({id:uid(),name:n.trim().slice(0,60),kind:'NPC/inimigo',bonus,init:bonus,hp,maxHp:hp});boardSave();boardRenderCombat();}
@@ -3351,7 +3351,7 @@ function boardRenderTokenControls(b){
   if(!token){layer.innerHTML='';return;}
   let toolbar=layer.querySelector('.board-token-toolbar');
   if(!toolbar||toolbar.dataset.tokenToolbarFor!==selected.id){
-    layer.innerHTML='<div class="board-token-toolbar" data-token-toolbar-for="'+esc(selected.id)+'"><button type="button" data-size-change="-1" title="Diminuir token" aria-label="Diminuir token">−</button><button type="button" data-size-change="1" title="Aumentar token" aria-label="Aumentar token">+</button><button type="button" data-token-meta title="Editar estado e PV" aria-label="Editar estado e PV">♥</button><button type="button" data-token-remove title="Remover token" aria-label="Remover token">×</button></div>';
+    layer.innerHTML='<div class="board-token-toolbar" data-token-toolbar-for="'+esc(selected.id)+'"><button type="button" data-size-change="-1" title="Diminuir token" aria-label="Diminuir token">−</button><button type="button" data-size-change="1" title="Aumentar token" aria-label="Aumentar token">+</button><button type="button" data-token-meta title="Editar estado e PV" aria-label="Editar estado e PV">PV</button><button type="button" data-token-remove title="Remover token" aria-label="Remover token">×</button></div>';
     toolbar=layer.querySelector('.board-token-toolbar');
     const id=selected.id;
     toolbar.querySelectorAll('[data-size-change],[data-token-remove],[data-token-meta]').forEach(btn=>{
@@ -3367,7 +3367,7 @@ function boardRenderTokenControls(b){
 }
 function boardTokenTransform(x,y,b){const px=(Number(x)||0)/100*(Number(b?.largura)||1100),py=(Number(y)||0)/100*(Number(b?.altura)||720);return 'translate3d('+px+'px,'+py+'px,0) translate(-50%,-50%)';}
 function boardTokenPositionStyle(x,y,b){return 'left:0;top:0;transform:'+boardTokenTransform(x,y,b)+';'}
-function boardRender(){const k=boardCamp();if(!k)return;const b=boardData(k);$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardGrid').classList.toggle('hex',b.gridType==='hex');const gridTypeBtn=$('#boardGridTypeBtn');if(gridTypeBtn){gridTypeBtn.textContent=b.gridType==='hex'?'⬡':'▦';gridTypeBtn.dataset.tooltip='Grade '+(b.gridType==='hex'?'hexagonal':'quadrada');gridTypeBtn.classList.toggle('primary',b.gridType==='hex');}$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${t.formato==='retangular'?' non-circular':''}${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="${boardTokenPositionStyle(t.x,t.y,b)};width:${size}px;height:${Math.round(size*(t.formato==='retangular'?1.25:1))}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:${t.formato==='retangular'?'6px':'50%'}">`:`<span>${esc(t.icone||'●')}</span>`}${t.statusLabel?'<span class="board-token-state">'+esc(t.statusLabel)+'</span>':''}${Number(t.pvMax)>0?'<span class="board-token-hp"><i style="width:'+Math.max(0,Math.min(100,Number(t.pv||0)/Number(t.pvMax)*100))+'%"></i></span>':''}<small>${esc(t.nome||'Token')}</small></div>`;}).join('');boardRenderTokenControls(b);$('#boardObjects').innerHTML=(b.objetos||[]).filter(o=>o.imagem).map(o=>`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');boardRenderPrivateNotes();boardRenderPublicNotes();const now=Date.now(),allRolled=Array.isArray(b.dadosRolados)?b.dadosRolados:[],rolled=allRolled.filter(d=>now-(Number(d.createdAt)||now)<6000);if(rolled.length!==allRolled.length){b.dadosRolados=rolled;if(!BOARD_DICE_EXPIRY_SAVE){BOARD_DICE_EXPIRY_SAVE=true;setTimeout(()=>{BOARD_DICE_EXPIRY_SAVE=false;boardSave();},0);}}clearTimeout(BOARD_DICE_EXPIRY_TIMER);if(rolled.length){const nextExpiry=Math.min(...rolled.map(d=>(Number(d.createdAt)||now)+6000));BOARD_DICE_EXPIRY_TIMER=setTimeout(()=>{const current=boardCamp();if(!current)return;const before=(boardData(current).dadosRolados||[]).length;boardData(current).dadosRolados=(boardData(current).dadosRolados||[]).filter(d=>Date.now()-(Number(d.createdAt)||Date.now())<6000);boardRender();if(boardData(current).dadosRolados.length!==before)boardSave();},Math.max(0,nextExpiry-Date.now()));}const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');const diceLayer=$('#boardDiceLayer'),diceWorld=$('#boardWorld'),diceStage=$('#boardStage');if(diceLayer&&diceWorld&&diceStage){const wr=diceWorld.getBoundingClientRect(),sr=diceStage.getBoundingClientRect();diceLayer.style.left=(wr.left-sr.left)+'px';diceLayer.style.top=(wr.top-sr.top)+'px';diceLayer.style.width=wr.width+'px';diceLayer.style.height=wr.height+'px';}$('#boardDiceLayer').innerHTML=rolled.map(d=>{const fresh=!BOARD.animatedDice.has(d.id);BOARD.animatedDice.add(d.id);return `<div class="board-die${fresh?' rolling':''}" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`;}).join('')+totals;$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const isMaster=!!(k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);const fog=$('#boardFog');if(fog){fog.style.display='none';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=false;fogBtn.dataset.tooltip='Névoa: ativar ou desativar';fogBtn.textContent='🌫 Névoa';fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardRenderFog();boardRenderCombat();boardRenderChat();boardRenderLibrary();boardWireTokens();boardWireObjects();}
+function boardRender(){const k=boardCamp();if(!k)return;const b=boardData(k);$('#boardMap').src=b.mapa||'';$('#boardMap').style.display=b.mapa?'block':'none';$('#boardMap').style.objectFit=b.mapFit||'contain';$('#boardGrid').style.display=b.grid?'block':'none';$('#boardGrid').style.setProperty('--board-grid-size',(Number(b.gridSize)||50)+'px');$('#boardGrid').classList.toggle('hex',b.gridType==='hex');const gridTypeBtn=$('#boardGridTypeBtn');if(gridTypeBtn){gridTypeBtn.textContent=b.gridType==='hex'?'⬡':'▦';gridTypeBtn.dataset.tooltip='Grade '+(b.gridType==='hex'?'hexagonal':'quadrada');gridTypeBtn.classList.toggle('primary',b.gridType==='hex');}$('#boardWorld').style.width=(Number(b.largura)||1100)+'px';$('#boardWorld').style.height=(Number(b.altura)||720)+'px';$('#boardWorld').style.transform='translate(-50%,-50%) scale('+b.zoom+')';$('#boardWorld').classList.toggle('no-grid',!b.grid);$('#boardTokens').innerHTML=(b.tokens||[]).map(t=>{const size=Math.max(10,Math.min(140,Number(t.tamanho)||54));return `<div class="board-token${t.formato==='retangular'?' non-circular':''}${BOARD.selectedToken===t.id?' selected':''}" data-token="${esc(t.id)}" style="${boardTokenPositionStyle(t.x,t.y,b)};width:${size}px;height:${Math.round(size*(t.formato==='retangular'?1.25:1))}px;background:${esc(t.cor||'#a61f35')}">${t.imagem?`<img src="${esc(t.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:${t.formato==='retangular'?'6px':'50%'}">`:`<span>${esc(t.icone||'●')}</span>`}${t.statusLabel?'<span class="board-token-state">'+esc(t.statusLabel)+'</span>':''}${Number(t.pvMax)>0?'<span class="board-token-hp"><i style="width:'+Math.max(0,Math.min(100,Number(t.pv||0)/Number(t.pvMax)*100))+'%"></i></span>':''}<small>${esc(t.nome||'Token')}</small></div>`;}).join('');boardRenderTokenControls(b);$('#boardObjects').innerHTML=(b.objetos||[]).filter(o=>o.imagem).map(o=>`<img class="board-object" data-object="${esc(o.id)}" src="${esc(o.imagem)}" alt="${esc(o.nome||'Imagem do mapa')}" title="Arraste; duplo clique para editar; botão direito para remover" style="left:${o.x}%;top:${o.y}%;width:${o.largura||150}px;height:${o.altura||110}px;transform:translate(-50%,-50%) rotate(${Number(o.rotacao)||0}deg)">`).join('');boardRenderPrivateNotes();boardRenderPublicNotes();const now=Date.now(),allRolled=Array.isArray(b.dadosRolados)?b.dadosRolados:[],rolled=allRolled.filter(d=>now-(Number(d.createdAt)||now)<6000);if(rolled.length!==allRolled.length){b.dadosRolados=rolled;if(!BOARD_DICE_EXPIRY_SAVE){BOARD_DICE_EXPIRY_SAVE=true;setTimeout(()=>{BOARD_DICE_EXPIRY_SAVE=false;boardSave();},0);}}clearTimeout(BOARD_DICE_EXPIRY_TIMER);if(rolled.length){const nextExpiry=Math.min(...rolled.map(d=>(Number(d.createdAt)||now)+6000));BOARD_DICE_EXPIRY_TIMER=setTimeout(()=>{const current=boardCamp();if(!current)return;const before=(boardData(current).dadosRolados||[]).length;boardData(current).dadosRolados=(boardData(current).dadosRolados||[]).filter(d=>Date.now()-(Number(d.createdAt)||Date.now())<6000);boardRender();if(boardData(current).dadosRolados.length!==before)boardSave();},Math.max(0,nextExpiry-Date.now()));}const batches={};rolled.forEach(d=>{if(d.batchId){(batches[d.batchId]??=[]).push(d);}});const totals=Object.values(batches).map(group=>{const x=group.reduce((a,d)=>a+Number(d.x),0)/group.length,y=group.reduce((a,d)=>a+Number(d.y),0)/group.length-9;return `<div class="board-dice-total" style="left:${x}%;top:${Math.max(5,y)}%">Total: ${group.reduce((a,d)=>a+Number(d.valor),0)}</div>`;}).join('');const diceLayer=$('#boardDiceLayer'),diceWorld=$('#boardWorld'),diceStage=$('#boardStage');if(diceLayer&&diceWorld&&diceStage){const wr=diceWorld.getBoundingClientRect(),sr=diceStage.getBoundingClientRect();diceLayer.style.left=(wr.left-sr.left)+'px';diceLayer.style.top=(wr.top-sr.top)+'px';diceLayer.style.width=wr.width+'px';diceLayer.style.height=wr.height+'px';}$('#boardDiceLayer').innerHTML=rolled.map(d=>{const fresh=!BOARD.animatedDice.has(d.id);BOARD.animatedDice.add(d.id);return `<div class="board-die${fresh?' rolling':''}" data-die="${esc(d.id)}" style="left:${d.x}%;top:${d.y}%"><b>${Number(d.valor)}</b><small>D${Number(d.faces)}</small></div>`;}).join('')+totals;$('#boardRulerBtn').classList.toggle('primary',BOARD.ruler);$('#boardRuler').setAttribute('viewBox',`0 0 ${Number(b.largura)||1100} ${Number(b.altura)||720}`);$('#boardRuler').innerHTML=BOARD.rulerMeasurement?`<line x1="${BOARD.rulerMeasurement.x1}" y1="${BOARD.rulerMeasurement.y1}" x2="${BOARD.rulerMeasurement.x2}" y2="${BOARD.rulerMeasurement.y2}"/><text x="${(BOARD.rulerMeasurement.x1+BOARD.rulerMeasurement.x2)/2}" y="${(BOARD.rulerMeasurement.y1+BOARD.rulerMeasurement.y2)/2-12}" fill="#ffe28a" stroke="#171217" stroke-width="3" paint-order="stroke" font-size="22" text-anchor="middle">${BOARD.rulerMeasurement.label}</text>`:(BOARD.rulerStart?`<line x1="${BOARD.rulerStart.x}" y1="${BOARD.rulerStart.y}" x2="${BOARD.rulerStart.x}" y2="${BOARD.rulerStart.y}"/>`:'');$('#boardDraw').innerHTML=(b.desenhos||[]).map(d=>`<path d="${esc(d.d)}"/>`).join('');$('#boardDraw').style.pointerEvents=BOARD.drawing?'auto':'none';$('#boardDrawBtn').classList.toggle('primary',BOARD.drawing);const isMaster=!!(k.ownerId&&KMS_CURRENT_USER&&k.ownerId===KMS_CURRENT_USER.id);const fog=$('#boardFog');if(fog){fog.style.display='none';}const fogBtn=$('#boardFogBtn');if(fogBtn){fogBtn.style.display='';fogBtn.disabled=false;fogBtn.dataset.tooltip='Névoa: ativar ou desativar';fogBtn.textContent='Névoa';fogBtn.classList.toggle('primary',!!b.fog);}const gridBtn=$('#boardGridBtn');if(gridBtn)gridBtn.classList.toggle('primary',!!b.grid);boardRenderFog();boardRenderCombat();boardRenderChat();boardRenderLibrary();boardWireTokens();boardWireObjects();}
 let BOARD_RT_CHANNEL=null,BOARD_RT_TIMER=null,BOARD_RT_BUSY=false,BOARD_RT_PENDING=false,BOARD_RT_LAST_REMOTE=0,BOARD_RT_TRACKED_CAMPAIGN=null,BOARD_DICE_EXPIRY_TIMER=null,BOARD_DICE_EXPIRY_SAVE=false;
 function boardRenderPlayers(){
   const list=$('#boardPlayersList'),count=$('#boardPlayersCount');if(!list||!count)return;
@@ -3428,7 +3428,7 @@ async function boardStartRealtime(){
       p.dadosRolados.forEach(d=>{if(d&&d.id&&!known.has(d.id)){boardData(current).dadosRolados.push(d);known.add(d.id);}});
       boardData(current).dadosRolados=boardData(current).dadosRolados.slice(-100);
       try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){console.warn('Não foi possível guardar a rolagem recebida:',e);}
-      boardRender();boardSetStatus('🎲 Seu amigo rolou os dados!');
+      boardRender();boardSetStatus('Seu amigo rolou os dados!');
     })
     .on('broadcast',{event:'board_position'},message=>{
       const p=message&&message.payload;if(!p||!['token','object'].includes(p.entity)||!p.id||false)return;
@@ -3635,7 +3635,7 @@ async function boardRollDie(faces){
       .then(status=>{if(status&&status!=='ok')console.warn('Falha ao compartilhar rolagem:',status);})
       .catch(err=>console.warn('Falha ao compartilhar rolagem:',err));
   }
-  boardSetStatus('🎲 '+quantidade+'×D'+faces+' = '+total);
+  boardSetStatus('Rolagem: '+quantidade+'×D'+faces+' = '+total);
   toast(quantidade>1?quantidade+' dados D'+faces+' · Total: '+total:'D'+faces+' caiu em '+total+'!');
   return total;
 }
@@ -4094,7 +4094,7 @@ function kmsOpenProfile(){
   const name=meta.display_name||(typeof KMS_CURRENT_USER==='string'?KMS_CURRENT_USER:KMS_CURRENT_USER.email?.split('@')[0])||'Jogador';
   const avatar=meta.avatar_url||'',bio=meta.bio||'';
   KMS_PROFILE_AVATAR_DRAFT=avatar;
-  const html='<div class="modal-head"><div><div class="eyebrow">CONTA K.A.N</div><h2>Meu perfil</h2></div><button class="btn ghost sm" type="button" onclick="closeModal()">✕</button></div>'+
+  const html='<div class="modal-head"><div><div class="eyebrow">CONTA K.A.N</div><h2>Meu perfil</h2></div><button class="btn ghost sm" type="button" onclick="closeModal()">×</button></div>'+
   '<div class="panel"><img id="profileAvatarPreview" class="profile-avatar-preview" src="'+esc(avatar)+'" alt="Foto de perfil" '+(avatar?'':'hidden')+'>'+
   '<div id="profileAvatarFallback" class="profile-avatar-preview" style="display:'+(avatar?'none':'flex')+';align-items:center;justify-content:center;font-size:30px;color:var(--txt3)">◉</div>'+
   '<div class="profile-upload"><label class="btn sm" for="profileAvatarFile">Escolher foto</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="kmsProfileFileChanged(event)"></div>'+
@@ -4428,8 +4428,8 @@ function boardLayerState(b=boardData()){
 }
 function boardRenderOptions(){
   const p=$('#boardOptionsPanel'),b=boardData();if(!p||p.hidden||!b)return;
-  const a=boardLayerState(b),items=[['map','🗺️ Mapa'],['tokens','🎭 Tokens'],['objects','🧩 Objetos'],['draw','✏️ Desenhos'],['grid','▦ Grade']];
-  p.innerHTML='<div class="row" style="justify-content:space-between"><h3>⚙️ Opções da mesa</h3><button class="btn sm" onclick="boardTogglePanel(\'options\')">Fechar</button></div><p class="hint">Mostre ou oculte elementos da cena sem apagar o conteúdo.</p><div class="row" style="gap:8px;flex-wrap:wrap">'+items.map(([id,label])=>'<button class="btn sm '+(a[id]?'primary':'')+'" type="button" onclick="boardSetLayer(\''+id+'\')">'+(a[id]?'◉ ':'○ ')+label+'</button>').join('')+'</div>';
+  const a=boardLayerState(b),items=[['map','Mapa'],['tokens','Tokens'],['objects','Objetos'],['draw','Desenhos'],['grid','▦ Grade']];
+  p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Opções da mesa</h3><button class="btn sm" onclick="boardTogglePanel(\'options\')">Fechar</button></div><p class="hint">Mostre ou oculte elementos da cena sem apagar o conteúdo.</p><div class="row" style="gap:8px;flex-wrap:wrap">'+items.map(([id,label])=>'<button class="btn sm '+(a[id]?'primary':'')+'" type="button" onclick="boardSetLayer(\''+id+'\')">'+(a[id]?'◉ ':'○ ')+label+'</button>').join('')+'</div>';
 }
 function boardSetLayer(name){
   const b=boardData();if(!b||!['map','tokens','objects','draw','grid','fog'].includes(name))return;
@@ -4483,7 +4483,7 @@ function boardDeleteResource(id){
 function boardRenderResources(){
   const p=$('#boardResourcesPanel');if(!p||p.hidden)return;
   const store=boardResourceStore()||[];
-  const icon={map:'🗺️',token:'◉',object:'▧'};
+  const icon={map:'M',token:'T',object:'O'};
   p.innerHTML='<div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h3>▤ Biblioteca de recursos</h3><p class="hint">Mapas, tokens e objetos ficam salvos na campanha e podem ser reutilizados em outras cenas.</p></div><button class="btn sm" onclick="boardTogglePanel(\'resources\')">Fechar</button></div><div class="row" style="gap:7px;flex-wrap:wrap;margin:10px 0"><button class="btn sm primary" onclick="boardSaveResource(\'map\')">Salvar mapa atual</button><button class="btn sm" onclick="boardSaveResource(\'token\',BOARD.selectedToken)">Salvar token selecionado</button><button class="btn sm" onclick="boardSaveAllResources()">Salvar todos os recursos da cena</button></div><div class="divider"></div>'+(store.length?store.map(r=>'<div class="board-library-item"><b>'+icon[r.type]+' '+esc(r.name)+'</b> <span class="hint">· '+(r.type==='map'?'Mapa':r.type==='token'?'Token':'Objeto')+'</span><div class="row" style="gap:7px;margin-top:7px"><button class="btn sm primary" onclick="boardUseResource(\''+esc(r.id)+'\')">Adicionar à cena</button><button class="btn sm danger" onclick="boardDeleteResource(\''+esc(r.id)+'\')">Excluir</button></div></div>').join(''):'<p class="hint">Biblioteca vazia. Salve o mapa, tokens ou objetos desta cena para reutilizá-los depois.</p>');
 }
 function boardExtensionStore(){
@@ -4591,7 +4591,7 @@ function boardToolbarFit(){
 }
 function boardTogglePan(){
   BOARD.panMode=!BOARD.panMode;
-  const btn=$('#boardPanBtn');if(btn){btn.classList.toggle('primary',!!BOARD.panMode);btn.textContent='✥';btn.dataset.tooltip=BOARD.panMode?'Mover mesa: ligado':'Mover mesa';}
+  const btn=$('#boardPanBtn');if(btn){btn.classList.toggle('primary',!!BOARD.panMode);btn.textContent='Mover';btn.dataset.tooltip=BOARD.panMode?'Mover mesa: ligado':'Mover mesa';}
   const stage=$('#boardStage');if(stage)stage.style.cursor=BOARD.panMode?'grab':'';
 }
 function boardInstallCamera(){
@@ -4661,7 +4661,7 @@ boardRender=function(){
   boardRenderBeforeLayers();
   const b=boardData();if(!b)return;
   boardCameraTransform();boardApplyLayers();
-  const pan=$('#boardPanBtn');if(pan){pan.classList.toggle('primary',!!BOARD.panMode);pan.textContent='✥';pan.dataset.tooltip=BOARD.panMode?'Mover mesa: ligado':'Mover mesa';}
+  const pan=$('#boardPanBtn');if(pan){pan.classList.toggle('primary',!!BOARD.panMode);pan.textContent='Mover';pan.dataset.tooltip=BOARD.panMode?'Mover mesa: ligado':'Mover mesa';}
   const fog=$('#boardFogBtn');if(fog){fog.style.display='';fog.disabled=false;fog.title='Névoa: ativar ou desativar';fog.setAttribute('aria-label','Ativar ou desativar névoa');}
 };
 const boardOpenBeforeCamera=openBoard;
@@ -4730,7 +4730,7 @@ window.filterThreatCatalog=function(){
 };
 window.previewThreat=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ✕</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
+ openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ×</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 };
 var KAN_THREAT_SHEETS={
  1:{
