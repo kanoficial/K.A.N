@@ -2299,10 +2299,26 @@ async function kmsAssignCampaignAgent(){
 function campPaneEscudo(k) {
   const elenco=DB.chars.filter(c=>c.campId===k.id);
   const privados=(k.handouts||[]).filter(h=>h.privado);
-  return `<div class="grid g2"><div class="panel"><h2>Escudo do mestre · Agentes</h2><p class="hint">Visão rápida dos recursos dos personagens vinculados.</p>
-    ${elenco.length?elenco.map(c=>`<div class="list-item"><div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}%</div><div class="grid g3" style="margin-top:8px"><div><small>PV</small><b>${c.res.pv}/${c.res.pvMax}</b></div><div><small>PE</small><b>${c.res.pe}/${c.res.peMax}</b></div><div><small>SAN</small><b>${c.res.san}/${c.res.sanMax}</b></div></div>${c.condicoes?`<p class="hint warn">Condições: ${esc(c.condicoes)}</p>`:''}</div><button class="btn sm" onclick="openChar('${c.id}')">Abrir ficha</button></div>`).join(''):`<div class="empty"><b>Nenhum agente vinculado</b>Adicione agentes na aba Agentes.</div>`}
+  return `<div class="grid g2"><div class="panel"><h2>Escudo do mestre · Agentes</h2><p class="hint">Ajuste PV, PE e SAN diretamente pelo escudo. Os valores são limitados aos máximos da ficha.</p>
+    ${elenco.length?elenco.map(c=>`<div class="list-item"><div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}%</div><div class="grid g3" style="margin-top:8px">
+      <div class="field"><label for="gm-pv-${c.id}">PV</label><input id="gm-pv-${c.id}" type="number" min="0" max="${c.res.pvMax}" value="${c.res.pv}" onchange="campSetResource('${c.id}','pv',this.value)" aria-label="PV de ${esc(c.name)}"></div>
+      <div class="field"><label for="gm-pe-${c.id}">PE</label><input id="gm-pe-${c.id}" type="number" min="0" max="${c.res.peMax}" value="${c.res.pe}" onchange="campSetResource('${c.id}','pe',this.value)" aria-label="PE de ${esc(c.name)}"></div>
+      <div class="field"><label for="gm-san-${c.id}">SAN</label><input id="gm-san-${c.id}" type="number" min="0" max="${c.res.sanMax}" value="${c.res.san}" onchange="campSetResource('${c.id}','san',this.value)" aria-label="SAN de ${esc(c.name)}"></div>
+    </div>${c.condicoes?`<p class="hint warn">Condições: ${esc(c.condicoes)}</p>`:''}</div><button class="btn sm" onclick="openChar('${c.id}')">Abrir ficha</button></div>`).join(''):`<div class="empty"><b>Nenhum agente vinculado</b>Adicione agentes na aba Agentes.</div>`}
     </div><div class="panel"><h2>Rolagem rápida</h2><p class="hint">Role dados sem sair do escudo do mestre.</p><div class="grid g2"><div class="field"><label>Quantidade</label><input id="gmDiceQty" type="number" min="1" max="30" value="1"></div><div class="field"><label>Faces</label><select id="gmDiceFaces"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option><option>100</option></select></div><div class="field"><label>Bônus</label><input id="gmDiceBonus" type="number" value="0"></div><div class="field" style="justify-content:end"><button class="btn primary" onclick="gmRollDice()">Rolar</button></div></div><div id="gmDiceOut" class="dice-out">O resultado aparecerá aqui.</div>
     <div class="divider"></div><h3>Materiais privados</h3>${privados.length?privados.map(h=>`<details class="list-item"><summary><b>${esc(h.titulo)}</b> · ${esc(h.tipo)}</summary><p style="white-space:pre-wrap">${esc(h.conteudo)}</p></details>`).join(''):`<p class="hint">Nenhum handout privado. Crie materiais na aba Mesa virtual.</p>`}</div></div>`;
+}
+function campSetResource(charId, resource, rawValue) {
+  if (!['pv','pe','san'].includes(resource)) return;
+  const c = getChar(charId);
+  if (!c || !c.res) return;
+  const max = Math.max(0, Number(c.res[resource + 'Max']) || 0);
+  const value = Number(rawValue);
+  if (!Number.isFinite(value)) { renderCampBody(); return; }
+  c.res[resource] = clamp(Math.round(value), 0, max);
+  touchChar(c);
+  renderCampBody();
+  toast(resource.toUpperCase() + ' atualizado para ' + c.res[resource] + '/' + max + '.');
 }
 function gmRollDice(){const q=clamp(parseInt(($('#gmDiceQty')||{}).value,10)||1,1,30),f=parseInt(($('#gmDiceFaces')||{}).value,10)||20,b=parseInt(($('#gmDiceBonus')||{}).value,10)||0;const rs=Array.from({length:q},()=>1+Math.floor(Math.random()*f));const total=rs.reduce((a,v)=>a+v,0)+b;const out=$('#gmDiceOut');if(out)out.innerHTML=`<div class="dice-total">${total}</div><div>${q}d${f}${b?sign(b):''}</div><div class="mono">[${rs.join(', ')}]</div>`;const k=getCamp(CUR.camp);if(k)recordCampRoll(k.id,{expression:q+'d'+f+(b?sign(b):''),result:total,dice:rs,details:'Rolagem rápida do mestre'});}
 
