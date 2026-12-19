@@ -617,22 +617,6 @@ footer b{color:var(--txt2)}
 #v-home .kan-home-ficha-preview{position:relative}
 #v-home .kan-home-ficha-preview .kan-photo-upload{bottom:8px;right:8px}
 
-/* Ajustes mobile: lista de jogadores compacta para liberar a área do mapa. */
-@media(max-width:650px){
-  .board-players{
-    top:8px;right:8px;left:8px;width:auto;max-width:none;
-    padding:6px 9px;pointer-events:auto;
-  }
-  .board-players-head{font-size:10px;gap:6px;cursor:pointer}
-  .board-players-list{display:none;
-    flex-direction:row;align-items:center;gap:10px;margin-top:5px;
-    max-height:34px;overflow-x:auto;overflow-y:hidden;
-    white-space:nowrap;touch-action:pan-x;
-  }
-  .board-players.expanded .board-players-list{display:flex}
-  .board-player{flex:0 0 auto;font-size:11px}
-  .board-players-empty{margin:0;white-space:nowrap}
-}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
@@ -779,7 +763,7 @@ footer b{color:var(--txt2)}
 <div class="board-stage" id="boardStage">
     <div class="board-private-notes" id="boardPrivateNotes" aria-label="Anotações privadas"></div>
     <div class="board-public-notes" id="boardPublicNotes" aria-label="Anotações públicas"></div>
-    <aside class="board-players" id="boardPlayers" aria-live="polite"><div class="board-players-head" onclick="this.parentElement.classList.toggle('expanded')" role="button" tabindex="0" aria-label="Mostrar ou ocultar jogadores"><span>JOGADORES NA MESA</span><span class="board-players-count" id="boardPlayersCount">0</span></div><div class="board-players-list" id="boardPlayersList"><div class="board-players-empty">Conectando jogadores…</div></div></aside>
+    <aside class="board-players" id="boardPlayers" aria-live="polite"><div class="board-players-head"><span>JOGADORES NA MESA</span><span class="board-players-count" id="boardPlayersCount">0</span></div><div class="board-players-list" id="boardPlayersList"><div class="board-players-empty">Conectando jogadores…</div></div></aside>
     <div class="board-world" id="boardWorld">
       <img class="board-map" id="boardMap" alt="Mapa da campanha">
       <div class="board-grid" id="boardGrid"></div>
@@ -3690,7 +3674,7 @@ async function boardRollDie(faces){
   return total;
 }
 function boardClearDraw(){const k=boardCamp();if(!k)return;if(!confirm('Apagar todos os desenhos deste mapa?'))return;boardData(k).desenhos=[];boardSave();boardRender();}
-function boardZoom(delta){const k=boardCamp();if(!k)return;boardData(k).zoom=Math.max(.02,Math.min(2.5,(Number(boardData(k).zoom)||1)+delta));boardSave();boardRender();}
+function boardZoom(delta){const k=boardCamp();if(!k)return;boardData(k).zoom=Math.max(.35,Math.min(2.5,(Number(boardData(k).zoom)||1)+delta));boardSave();boardRender();}
 function boardWireTokens(){
   const layer=$('#boardTokens'),world=$('#boardWorld');if(!layer||!world)return;
   if(!BOARD.dragListenersInstalled){
@@ -4606,18 +4590,18 @@ function boardRenderExtensions(){
 function boardCameraTransform(){
   const b=boardData();if(!b)return;
   const w=$('#boardWorld');if(!w)return;
-  b.zoom=Math.max(.02,Math.min(4.5,Number(b.zoom)||1));
+  b.zoom=Math.max(.15,Math.min(4.5,Number(b.zoom)||1));
   b.panX=Number(b.panX)||0;b.panY=Number(b.panY)||0;
   w.style.transform='translate(calc(-50% + '+b.panX+'px),calc(-50% + '+b.panY+'px)) scale('+b.zoom+')';
 }
 function boardZoom(delta){
   const b=boardData();if(!b)return;
-  const next=Math.max(.02,Math.min(4.5,(Number(b.zoom)||1)+delta));
+  const next=Math.max(.15,Math.min(4.5,(Number(b.zoom)||1)+delta));
   b.zoom=next;boardCameraTransform();boardSave();
 }
 function boardToolbarZoom(delta){
   const b=boardData();if(!b)return;
-  b.zoom=Math.max(.02,Math.min(4.5,(Number(b.zoom)||1)+delta));
+  b.zoom=Math.max(.15,Math.min(4.5,(Number(b.zoom)||1)+delta));
   boardCameraTransform();boardSave();
 }
 function boardToolbarZoomReset(){
@@ -4628,7 +4612,7 @@ function boardToolbarFit(){
   const b=boardData(),stage=$('#boardStage'),world=$('#boardWorld');if(!b||!stage||!world)return;
   if(b.fitRestoreView){
     const prev=b.fitRestoreView;
-    b.zoom=Math.max(.02,Math.min(4.5,Number(prev.zoom)||1));
+    b.zoom=Math.max(.15,Math.min(4.5,Number(prev.zoom)||1));
     b.panX=Number(prev.panX)||0;b.panY=Number(prev.panY)||0;
     delete b.fitRestoreView;
     boardCameraTransform();boardSave();return;
@@ -4636,7 +4620,7 @@ function boardToolbarFit(){
   const sw=stage.clientWidth,sh=stage.clientHeight,ww=world.offsetWidth,wh=world.offsetHeight;
   if(!sw||!sh||!ww||!wh)return;
   b.fitRestoreView={zoom:Number(b.zoom)||1,panX:Number(b.panX)||0,panY:Number(b.panY)||0};
-  b.zoom=Math.max(.02,Math.min(4.5,Math.min((sw-48)/ww,(sh-48)/wh)));
+  b.zoom=Math.max(.15,Math.min(4.5,Math.min((sw-48)/ww,(sh-48)/wh)));
   b.panX=0;b.panY=0;boardCameraTransform();boardSave();
 }
 function boardTogglePan(){
@@ -4652,7 +4636,7 @@ function boardInstallCamera(){
   stage.style.touchAction='none';
   let lastWheelZoomAt=0;
   let targetWheelZoom=null,wheelZoomFrame=0,lastWheelFrame=0;
-  const clampWheelZoom=value=>Math.max(.02,Math.min(4.5,value));
+  const clampWheelZoom=value=>Math.max(.15,Math.min(4.5,value));
   const animateWheelZoom=now=>{
     const b=boardData();if(!b){wheelZoomFrame=0;targetWheelZoom=null;return;}
     if(!lastWheelFrame)lastWheelFrame=now;
