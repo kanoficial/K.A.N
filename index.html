@@ -1243,22 +1243,22 @@ function renderHome() {
       <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">FICHAS DE PERSONAGEM</div><h2>Fichas digitais</h2>
         <p>Crie seu agente e encontre as informações importantes da ficha sem ficar procurando entre páginas. Consulte atributos, perícias, habilidades e equipamentos e faça suas rolagens diretamente pelo K.A.N.</p>
         <button class="btn primary" onclick="createChar()">Criar ficha</button></div>
-        <div class="kan-home-preview kan-home-ficha-preview"><img class="kan-home-ficha-image" data-kan-photo="fichas" src="./assets/ficha-digital-preview.jpg" alt="Prévia de uma ficha digital de agente do K.A.N." loading="lazy"><label class="btn sm kan-photo-upload">Adicionar foto<input type="file" accept="image/*" data-kan-upload="fichas"></label></div>
+        <div class="kan-home-preview kan-home-ficha-preview"><img class="kan-home-ficha-image" data-kan-photo="fichas" src="./assets/ficha-digital-preview.jpg" alt="Prévia de uma ficha digital de agente do K.A.N." loading="lazy"></div>
       </section>
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">AGENTES E CAMPANHAS</div><h2>Seus agentes reunidos</h2>
         <p>Mantenha suas fichas organizadas e vinculadas às campanhas. Convide seus amigos, acompanhe os personagens do grupo e deixe as informações da missão reunidas em um só lugar.</p>
         <button class="btn" onclick="go('chars')">Ver agentes</button><button class="btn" onclick="go('camps')">Minhas campanhas</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="agentes" src="https://crisordemparanormal.com/img/creatures/policial-profile.webp" alt="Imagem da seção de agentes" loading="lazy"><label class="btn sm kan-photo-upload">Adicionar foto<input type="file" accept="image/*" data-kan-upload="agentes"></label></div>
+        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="agentes" src="https://crisordemparanormal.com/img/creatures/policial-profile.webp" alt="Imagem da seção de agentes" loading="lazy"></div>
       </section>
       <section class="kan-home-section"><div class="kan-home-copy"><div class="eyebrow">RECURSOS DE SESSÃO</div><h2>Ferramentas para o mestre</h2>
         <p>Prepare e conduza suas sessões com recursos para organizar a campanha, consultar ameaças, acompanhar os participantes e usar a mesa virtual durante o jogo.</p>
         <button class="btn" onclick="go('tools')">Abrir ferramentas</button><button class="btn" onclick="go('threats')">Consultar ameaças</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="mestre" src="https://crisordemparanormal.com/img/creatures/onca-pintada-profile.webp" alt="Imagem da seção de ferramentas para o mestre" loading="lazy"><label class="btn sm kan-photo-upload">Adicionar foto<input type="file" accept="image/*" data-kan-upload="mestre"></label></div>
+        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="mestre" src="https://crisordemparanormal.com/img/creatures/onca-pintada-profile.webp" alt="Imagem da seção de ferramentas para o mestre" loading="lazy"></div>
       </section>
       <section class="kan-home-section reverse"><div class="kan-home-copy"><div class="eyebrow">CRIAÇÕES DA COMUNIDADE</div><h2>Homebrew público</h2>
         <p>Conheça criaturas criadas por outros jogadores, consulte suas fichas e escolha quais delas podem fazer parte das suas campanhas. Compartilhe suas próprias criações com a comunidade.</p>
         <button class="btn" onclick="go('homebrew')">Explorar homebrew</button></div>
-        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="homebrew" src="https://crisordemparanormal.com/img/creatures/jacare-profile.webp" alt="Imagem da seção de homebrew público" loading="lazy"><label class="btn sm kan-photo-upload">Adicionar foto<input type="file" accept="image/*" data-kan-upload="homebrew"></label></div>
+        <div class="kan-home-preview kan-photo-preview" style="padding:0;overflow:hidden"><img class="kan-home-photo" data-kan-photo="homebrew" src="https://crisordemparanormal.com/img/creatures/jacare-profile.webp" alt="Imagem da seção de homebrew público" loading="lazy"></div>
       </section>
       <div class="kan-home-stats"><span><b>${n}</b> agentes</span><span><b>${m}</b> campanhas</span></div>
       <section class="kan-home-recent"><h2>Agentes recentes</h2>
@@ -5238,7 +5238,6 @@ window.openThreatSheet=function(id){
   const keyFor=id=>'kan-home-photo-'+id;
   function restore(){document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{try{const saved=localStorage.getItem(keyFor(img.dataset.kanPhoto));if(saved&&img.src!==saved)img.src=saved;}catch(_){}});}
   function resizeImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error('Arquivo de imagem inválido.'));image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.82));};image.src=reader.result;};reader.readAsDataURL(file);});}
-  document.addEventListener('change',async event=>{const input=event.target.closest('input[data-kan-upload]');if(!input||!input.files||!input.files[0])return;const file=input.files[0];if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');input.value='';return;}try{const data=await resizeImage(file);localStorage.setItem(keyFor(input.dataset.kanUpload),data);const img=document.querySelector('#v-home [data-kan-photo="'+input.dataset.kanUpload+'"]');if(img)img.src=data;alert('Foto atualizada! Ela ficará salva neste navegador.');}catch(error){alert(error&&error.name==='QuotaExceededError'?'O navegador ficou sem espaço para salvar essa imagem. Tente uma foto menor.':(error.message||'Não foi possível salvar a imagem.'));}finally{input.value='';}});
   const home=document.getElementById('v-home');if(home){new MutationObserver(restore).observe(home,{childList:true,subtree:true});}restore();
 })();
 </script>
