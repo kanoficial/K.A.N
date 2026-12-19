@@ -4826,6 +4826,7 @@ function img(t){
  return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';
 }
 window.saveThreatImage=function(id,input){
+ if(KMS_CURRENT_USER?.id!==KAN_HOME_OWNER_ID){toast('Somente o responsável pelo K.A.N. pode alterar imagens das ameaças.',true);if(input)input.value='';return;}
  var file=input&&input.files&&input.files[0];if(!file)return;
  if(!file.type||!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');input.value='';return;}
  var reader=new FileReader();
@@ -4896,7 +4897,7 @@ window.filterThreatCatalog=function(){
 };
 window.previewThreat=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
- var imageControl=(threatElements(t).includes('Mundanas')||t.id===43)?'<div class="threat-image-editor"><input id="threat-image-'+t.id+'" type="file" accept="image/*" hidden onchange="saveThreatImage('+t.id+',this)"><button class="btn sm ghost block" type="button" onclick="document.getElementById(\'threat-image-'+t.id+'\').click()">Adicionar / trocar imagem</button></div>':'';
+ var imageControl=(KMS_CURRENT_USER?.id===KAN_HOME_OWNER_ID&&(threatElements(t).includes('Mundanas')||t.id===43))?'<div class="threat-image-editor"><input id="threat-image-'+t.id+'" type="file" accept="image/*" hidden onchange="saveThreatImage('+t.id+',this)"><button class="btn sm ghost block" type="button" onclick="document.getElementById(\'threat-image-'+t.id+'\').click()">Adicionar / trocar imagem</button></div>':'';
  openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ×</button></div>'+threatArt(t,true)+imageControl+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 };
 var KAN_THREAT_SHEETS={
