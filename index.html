@@ -5235,10 +5235,96 @@ window.openThreatSheet=function(id){
 
 <script>
 (function(){
+  const OWNER_ID='2cc58754-8c3b-483a-81fd-0bfce5333e64';
+  const IDS=['fichas','agentes','mestre','homebrew'];
   const keyFor=id=>'kan-home-photo-'+id;
-  function restore(){document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{try{const saved=localStorage.getItem(keyFor(img.dataset.kanPhoto));if(saved&&img.src!==saved)img.src=saved;}catch(_){}});}
-  function resizeImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error('Arquivo de imagem inválido.'));image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.82));};image.src=reader.result;};reader.readAsDataURL(file);});}
-  const home=document.getElementById('v-home');if(home){new MutationObserver(restore).observe(home,{childList:true,subtree:true});}restore();
+  let publishedImages={};
+  async function loadPublished(){
+    try{
+      const {data,error}=await kmsCloud.from('site_home_images').select('images').eq('id','main').maybeSingle();
+      if(error)throw error;
+      publishedImages=data&&data.images&&typeof data.images==='object'?data.images:{};
+      document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{
+        const url=publishedImages[img.dataset.kanPhoto];
+        if(url&&img.src!==url)img.src=url;
+      });
+    }catch(e){console.warn('K.A.N.: não foi possível carregar as imagens públicas.',e);}
+  }
+  function restoreLocal(){
+    document.querySelectorAll('#v-home [data-kan-photo]').forEach(img=>{
+      try{
+        const id=img.dataset.kanPhoto;
+        if(publishedImages[id]){img.src=publishedImages[id];return;}
+        const saved=localStorage.getItem(keyFor(id));
+        if(saved&&img.src!==saved)img.src=saved;
+      }catch(_){}
+    });
+  }
+  async function publishLocal(){
+    const status=document.getElementById('kan-photo-migration-status');
+    const button=document.getElementById('kan-photo-migration-button');
+    try{
+      button.disabled=true;button.textContent='Enviando imagens…';status.textContent='Preparando as imagens salvas neste navegador…';
+      const {data:{user},error:userError}=await kmsCloud.auth.getUser();
+      if(userError)throw userError;
+      if(!user||user.id!==OWNER_ID)throw new Error('Entre na conta proprietária do K.A.N. para publicar estas imagens.');
+      const images={...publishedImages};
+      let count=0;
+      for(const id of IDS){
+        const saved=localStorage.getItem(keyFor(id));
+        if(!saved)continue;
+        if(/^https?:\/\//i.test(saved)){images[id]=saved;continue;}
+        const blob=await (await fetch(saved)).blob();
+        if(!blob.type.startsWith('image/'))throw new Error('A imagem de '+id+' não está em um formato válido.');
+        const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';
+        const path=user.id+'/home-'+id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+        const {error:uploadError}=await kmsCloud.storage.from('homebrew-images').upload(path,blob,{contentType:blob.type,upsert:false});
+        if(uploadError)throw uploadError;
+        images[id]=kmsCloud.storage.from('homebrew-images').getPublicUrl(path).data.publicUrl;
+        count++;
+      }
+      if(!Object.keys(images).length)throw new Error('Não encontrei fotos personalizadas salvas neste navegador.');
+      const {error:saveError}=await kmsCloud.from('site_home_images').update({images,updated_at:new Date().toISOString(),updated_by:user.id}).eq('id','main');
+      if(saveError)throw saveError;
+      publishedImages=images;
+      IDS.forEach(id=>{if(images[id])try{localStorage.setItem(keyFor(id),images[id]);}catch(_){}});
+      restoreLocal();
+      status.textContent=count?count+' imagem(ns) enviada(s) e publicadas para todos!':'As imagens já estavam publicadas.';
+      button.textContent='Imagens compartilhadas';button.disabled=true;
+    }catch(e){
+      console.error('K.A.N. publicação das imagens:',e);
+      status.textContent=e.message||'Não foi possível publicar as imagens.';
+      button.disabled=false;button.textContent='Tentar novamente';
+    }
+  }
+  function addMigrationButton(){
+    const home=document.getElementById('v-home');
+    if(!home||document.getElementById('kan-photo-migration'))return;
+    const hasLocal=IDS.some(id=>{try{return !!localStorage.getItem(keyFor(id));}catch(_){return false;}});
+    if(!hasLocal)return;
+    const panel=document.createElement('section');
+    panel.id='kan-photo-migration';
+    panel.style.cssText='margin:18px auto;padding:16px;max-width:760px;border:1px solid rgba(220,45,55,.45);border-radius:12px;background:#151010;color:#f5eeee;text-align:center';
+    panel.innerHTML='<strong style="display:block;margin-bottom:8px">Suas imagens personalizadas estão neste navegador</strong><p style="margin:0 0 12px;color:#cbbaba">Publique-as para que todos os visitantes do K.A.N. também possam vê-las.</p><button id="kan-photo-migration-button" class="btn primary" type="button">Compartilhar minhas imagens</button><p id="kan-photo-migration-status" style="margin:10px 0 0;color:#d7bcbc;font-size:13px"></p>';
+    const anchor=home.querySelector('.kan-home-stats')||home.querySelector('.kan-home-recent');
+    if(anchor)anchor.before(panel);else home.appendChild(panel);
+    document.getElementById('kan-photo-migration-button').addEventListener('click',publishLocal);
+  }
+  async function init(){
+    await loadPublished();
+    restoreLocal();
+    const home=document.getElementById('v-home');
+    if(home)new MutationObserver(()=>{restoreLocal();addMigrationButton();}).observe(home,{childList:true,subtree:true});
+    addMigrationButton();
+    try{
+      const {data:{user}}=await kmsCloud.auth.getUser();
+      if(!user||user.id!==OWNER_ID){
+        const panel=document.getElementById('kan-photo-migration');
+        if(panel)panel.remove();
+      }
+    }catch(_){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
