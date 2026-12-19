@@ -5290,9 +5290,21 @@ window.openThreatSheet=function(id){
           throw new Error('Formato de imagem não reconhecido para '+id+'.');
         }
         if(!blob.type.startsWith('image/'))throw new Error('A imagem de '+id+' não está em um formato válido.');
-        const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';
-        const path=user.id+'/home-'+id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-        const {error:uploadError}=await kmsCloud.storage.from('homebrew-images').upload(path,blob,{contentType:blob.type,upsert:false});
+        // Padroniza qualquer imagem local como JPEG, evitando rejeição por MIME/ extensão no Storage.
+        let bitmap;
+        try{bitmap=await createImageBitmap(blob);}catch(_){throw new Error('Não consegui abrir a imagem '+id+' para converter.');}
+        const canvas=document.createElement('canvas');
+        canvas.width=bitmap.width;canvas.height=bitmap.height;
+        const ctx=canvas.getContext('2d');
+        if(!ctx){bitmap.close();throw new Error('Não foi possível preparar a imagem '+id+'.');}
+        ctx.drawImage(bitmap,0,0);bitmap.close();
+        const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
+        canvas.width=0;canvas.height=0;
+        if(!jpeg)throw new Error('Não foi possível converter a imagem '+id+' para JPEG.');
+        if(jpeg.size>5*1024*1024)throw new Error('A imagem '+id+' ficou maior que o limite de 5 MB.');
+        blob=jpeg;
+        const path=user.id+'/home-'+id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.jpg';
+        const {error:uploadError}=await kmsCloud.storage.from('homebrew-images').upload(path,blob,{contentType:'image/jpeg',upsert:false});
         if(uploadError)throw uploadError;
         images[id]=kmsCloud.storage.from('homebrew-images').getPublicUrl(path).data.publicUrl;
         count++;
@@ -5307,7 +5319,7 @@ window.openThreatSheet=function(id){
       button.textContent='Imagens compartilhadas';button.disabled=true;
     }catch(e){
       console.error('K.A.N. publicação das imagens:',e);
-      status.textContent=e.message||'Não foi possível publicar as imagens.';
+      status.textContent=(e.message||'Não foi possível publicar as imagens.')+(e.statusCode?' (HTTP '+e.statusCode+')':'')+(e.error?' — '+e.error:'');
       button.disabled=false;button.textContent='Tentar novamente';
     }
   }
