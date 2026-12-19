@@ -403,6 +403,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .init-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);margin-bottom:6px;font-size:14px}
 .init-row.first{border-color:var(--red2);background:rgba(224,27,44,.12);box-shadow:0 0 16px rgba(224,27,44,.18)}
 .init-row.first b{color:#ff8a95}
+.init-row.active{border:2px solid #ff6877;background:rgba(224,27,44,.2);box-shadow:0 0 18px rgba(224,27,44,.2)}
+.init-row.active::after{content:'VEZ';font-size:9px;letter-spacing:.12em;font-weight:800;color:#ff9aa4}
 .clock{font-size:44px;font-weight:800;letter-spacing:.06em;color:var(--red2);text-align:center;font-variant-numeric:tabular-nums;margin:6px 0 12px}
 .note-list b{font-size:14px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
@@ -2829,6 +2831,8 @@ function tools() {
 function renderTools() {
   const t = tools();
   const init = (t.init || []).slice().sort(function (a, b) { return b.v - a.v; });
+  t.initRound = Math.max(1, Number(t.initRound) || 1);
+  if (init.length && !init.some(function (r) { return r.id === t.initActiveId; })) t.initActiveId = init[0].id;
   $('#v-tools').innerHTML = `
   <div class="page-head">
     <div><div class="eyebrow">Apoio à sessão</div><h1>Ferramentas</h1>
@@ -2848,7 +2852,7 @@ function renderTools() {
       <div class="dice-out" id="diceOut">O resultado aparecerá aqui.</div>
     </div>
     <div class="panel">
-      <h2>Iniciativa da mesa</h2>
+      <div class="row" style="align-items:center;justify-content:space-between;gap:8px"><h2>Iniciativa da mesa</h2><span class="tag red" id="initRoundLabel">Rodada ${t.initRound}</span></div>
       <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
         <div class="field" style="flex:1;min-width:150px"><label for="iName">Nome</label><input id="iName" placeholder="Agente, NPC, criatura"></div>
         <div class="field" style="width:90px"><label for="iVal">Iniciativa</label><input id="iVal" type="number" value="0"></div>
@@ -2856,11 +2860,13 @@ function renderTools() {
       </div>
       <div class="divider"></div>
       ${init.length ? init.map(function (r, i) {
-        return `<div class="init-row ${i === 0 ? 'first' : ''}"><b>${i + 1}.</b><span style="flex:1">${esc(r.nome)}</span><b>${r.v}</b>
+        return `<div class="init-row ${i === 0 ? 'first' : ''} ${r.id === t.initActiveId ? 'active' : ''}"><b>${i + 1}.</b><span style="flex:1">${esc(r.nome)}</span><b>${r.v}</b>
           <button class="btn sm ghost" onclick="delInit('${r.id}')" aria-label="Remover">×</button></div>`;
       }).join('') : `<p class="hint">Ninguém na ordem ainda.</p>`}
       <div class="row" style="gap:8px;margin-top:10px">
+        <button class="btn sm primary" onclick="nextInitTurn()" ${init.length ? '' : 'disabled'}>Próximo turno →</button>
         <button class="btn sm" onclick="rollInit()">Rolar 1d20 para todos</button>
+        <button class="btn sm ghost" onclick="resetInitTurn()" ${init.length ? '' : 'disabled'}>Reiniciar rodada</button>
         <button class="btn sm ghost" onclick="clearInit()">Limpar</button>
       </div>
     </div>
@@ -2912,18 +2918,25 @@ function addInit() {
   const n = (($('#iName') || {}).value || '').trim();
   const v = parseInt(($('#iVal') || {}).value, 10) || 0;
   if (!n) { toast('Diga o nome de quem entra na ordem.', true); return; }
-  tools().init.push({ id: uid(), nome: n, v: v });
+  const t = tools();
+  const entry = { id: uid(), nome: n, v: v };
+  t.init.push(entry);
+  if (!t.initActiveId) t.initActiveId = entry.id;
+  t.initRound = Math.max(1, Number(t.initRound) || 1);
   markDirty();
   renderTools();
 }
 function delInit(id) {
   const t = tools();
   t.init = t.init.filter(function (r) { return r.id !== id; });
+  if (t.initActiveId === id) { const ordered = t.init.slice().sort(function (a, b) { return b.v - a.v; }); t.initActiveId = ordered.length ? ordered[0].id : null; }
   markDirty();
   renderTools();
 }
 function clearInit() {
   tools().init = [];
+  tools().initActiveId = null;
+  tools().initRound = 1;
   markDirty();
   renderTools();
   toast('Ordem de iniciativa limpa.');
@@ -2932,9 +2945,33 @@ function rollInit() {
   const t = tools();
   if (!t.init.length) { toast('Adicione alguém primeiro.', true); return; }
   t.init.forEach(function (r) { r.v = Math.floor(Math.random() * 20) + 1; });
+  t.init.sort(function (a, b) { return b.v - a.v; });
+  t.initRound = 1;
+  t.initActiveId = t.init.length ? t.init[0].id : null;
   markDirty();
   renderTools();
   toast('Iniciativa rolada para todos.');
+}
+function nextInitTurn() {
+  const t = tools();
+  const ordered = (t.init || []).slice().sort(function (a, b) { return b.v - a.v; });
+  if (!ordered.length) { toast('Adicione participantes à iniciativa primeiro.', true); return; }
+  let index = ordered.findIndex(function (r) { return r.id === t.initActiveId; });
+  if (index < 0) index = 0;
+  const next = (index + 1) % ordered.length;
+  if (next === 0) t.initRound = Math.max(1, Number(t.initRound) || 1) + 1;
+  t.initActiveId = ordered[next].id;
+  markDirty();
+  renderTools();
+}
+function resetInitTurn() {
+  const t = tools();
+  const ordered = (t.init || []).slice().sort(function (a, b) { return b.v - a.v; });
+  t.initRound = 1;
+  t.initActiveId = ordered.length ? ordered[0].id : null;
+  markDirty();
+  renderTools();
+  toast('Rodada reiniciada.');
 }
 
 function fmtClock(s) {
