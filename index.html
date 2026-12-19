@@ -4727,7 +4727,33 @@ function threatIllustration(t){
  var eyes=kind.indexOf('pessoa')>=0?'<path d="M143 78 L153 81 M167 81 L177 78" stroke="'+accent+'" stroke-width="5" stroke-linecap="round"/>':'<ellipse cx="143" cy="105" rx="7" ry="11" fill="'+accent+'"/><ellipse cx="177" cy="105" rx="7" ry="11" fill="'+accent+'"/>';
  return '<svg viewBox="0 0 320 220" role="img" aria-label="Ilustração original de '+esc(t.nome)+'" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg'+seed+'" cx="50%" cy="35%" r="75%"><stop stop-color="'+accent+'" stop-opacity=".48"/><stop offset="1" stop-color="#100d12"/></radialGradient><filter id="glow'+seed+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="320" height="220" rx="12" fill="url(#bg'+seed+')"/><circle cx="160" cy="111" r="82" fill="'+accent+'" opacity=".16" filter="url(#glow'+seed+')"/><g fill="#09090c" stroke="#d7c7cd" stroke-opacity=".26" stroke-width="2">'+figure+horns+tentacles+'</g><g>'+eyes+'</g><path d="M28 196 H292" stroke="'+accent+'" stroke-opacity=".65"/><text x="160" y="211" text-anchor="middle" fill="#e6dce0" font-size="8" letter-spacing="2" opacity=".75">K.A.N · ARQUIVO DE AMEAÇAS</text></svg>';
 }
-function img(t){return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';}
+function img(t){
+ try{var custom=localStorage.getItem('kan_mundane_threat_image_'+t.id);if(custom&&threatElements(t).includes('Mundanas'))return custom;}catch(e){}
+ return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';
+}
+window.saveThreatImage=function(id,input){
+ var file=input&&input.files&&input.files[0];if(!file)return;
+ if(!file.type||!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');input.value='';return;}
+ var reader=new FileReader();
+ reader.onload=function(){
+  var source=new Image();
+  source.onload=function(){
+   var max=900,scale=Math.min(1,max/Math.max(source.width,source.height));
+   var canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+   var ctx=canvas.getContext('2d');ctx.drawImage(source,0,0,canvas.width,canvas.height);
+   try{
+    localStorage.setItem('kan_mundane_threat_image_'+id,canvas.toDataURL('image/jpeg',.78));
+    window.previewThreat(id);
+   }catch(e){alert('Não foi possível salvar a imagem neste navegador. Tente uma imagem menor.');}
+   input.value='';
+  };
+  source.onerror=function(){alert('Não foi possível abrir essa imagem.');input.value='';};
+  source.src=reader.result;
+ };
+ reader.onerror=function(){alert('Não foi possível ler o arquivo.');input.value='';};
+ reader.readAsDataURL(file);
+};
 function threatArt(t,detail){
  var cls=detail?'threat-detail-art':'threat-card-art';
  return '<div class="'+cls+' threat-photo"><img src="'+img(t)+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add(\'image-unavailable\');this.remove()"></div>';
@@ -4762,7 +4788,8 @@ window.filterThreatCatalog=function(){
 };
 window.previewThreat=function(id){
  var t=KAN_THREATS.find(function(x){return x.id===Number(id);});if(!t)return;
- openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ×</button></div>'+threatArt(t,true)+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
+ var imageControl=threatElements(t).includes('Mundanas')?'<div class="threat-image-editor"><input id="threat-image-'+t.id+'" type="file" accept="image/*" hidden onchange="saveThreatImage('+t.id+',this)"><button class="btn sm ghost block" type="button" onclick="document.getElementById(\'threat-image-'+t.id+'\').click()">Adicionar / trocar imagem</button></div>':'';
+ openModal('<div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">AMEAÇA CATALOGADA</span><button class="btn sm ghost" onclick="closeModal()">Fechar ×</button></div>'+threatArt(t,true)+imageControl+'<h2 style="margin:14px 0 10px">'+safe(t.nome)+'</h2><div class="threat-meta"><span>VD '+t.vd+'</span><span>'+safe(t.tipo)+'</span><span>'+safe(t.tamanho)+'</span>'+threatElements(t).map(function(element){return '<span class="threat-element-chip" data-element="'+safe(element)+'">'+safe(element)+'</span>';}).join('')+'</div><button class="btn primary block" onclick="openThreatSheet('+t.id+')">Acessar ficha</button>',true);
 };
 var KAN_THREAT_SHEETS={
  1:{
