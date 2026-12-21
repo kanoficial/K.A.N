@@ -75,3 +75,40 @@ jobs:
 
           print("CSP e eventos inline: verificações aprovadas.")
           PY
+
+      - name: Validar manifesto e arquivos do modo offline
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          for field in ("name", "short_name", "start_url", "scope", "display", "icons"):
+              if field not in manifest:
+                  raise SystemExit(f"Campo obrigatório ausente no manifesto: {field}")
+
+          if manifest["start_url"] != "./" or manifest["scope"] != "./":
+              raise SystemExit("start_url/scope precisam respeitar a publicação em subpasta.")
+
+          if not manifest["icons"]:
+              raise SystemExit("O manifesto precisa declarar ao menos um ícone.")
+
+          for icon in manifest["icons"]:
+              icon_path = Path(icon["src"].removeprefix("./"))
+              if not icon_path.is_file():
+                  raise SystemExit(f"Ícone do manifesto não encontrado: {icon_path}")
+
+          service_worker = Path("sw.js").read_text(encoding="utf-8")
+          shell_start = service_worker.find("const APP_SHELL = [")
+          shell_end = service_worker.find("];", shell_start)
+          if shell_start < 0 or shell_end < 0:
+              raise SystemExit("Lista APP_SHELL não encontrada no service worker.")
+
+          import re
+          assets = re.findall(r"""['"]\./([^'"]+)['"]""", service_worker[shell_start:shell_end])
+          missing = [asset for asset in assets if asset != "" and not Path(asset).exists()]
+          if missing:
+              raise SystemExit("Arquivos do app shell ausentes: " + ", ".join(missing))
+
+          print("Manifesto PWA e arquivos do app shell: verificações aprovadas.")
+          PY
