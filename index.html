@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.pinimg.com https://crisordemparanormal.com https://rvgpzlyvwlmqnpvmsonu.supabase.co; media-src 'self' blob:; connect-src 'self' https://rvgpzlyvwlmqnpvmsonu.supabase.co wss://rvgpzlyvwlmqnpvmsonu.supabase.co; font-src 'self' data:; upgrade-insecure-requests">
 <meta name="color-scheme" content="dark">
@@ -14,7 +14,7 @@
   --bg:#100e12; --bg2:#16131a; --panel:#1c1820; --panel2:#24202a;
   --line:#342b36; --line2:#493b4a;
   --red:#791f2b; --red2:#a34a4a; --red-dim:#4c1a25;
-  --txt:#e5ddd9; --txt2:#b9aaa9; --txt3:#817477;
+  --txt:#e5ddd9; --txt2:#b9aaa9; --txt3:#948588;
   --blood:#791f2b; --ok:#3f8f5f; --warn:#c9902f;
   --r:14px;
   --ff:'Trebuchet MS','Segoe UI',Arial,sans-serif;
@@ -81,7 +81,7 @@ main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:26px 20px 80px}
 .page-head h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
 .page-head .sub{color:var(--txt2);font-size:13.5px;margin-top:3px}
 .page-head .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--red2);font-weight:700;margin-bottom:6px}
+.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#ca6d6d;font-weight:700;margin-bottom:6px}
 
 /* ---------- BUTTONS ---------- */
 .btn{
@@ -353,6 +353,71 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .res .quick{display:flex;gap:4px;margin-top:9px}
 .res .quick button{flex:1;padding:4px 0;font-size:11px;font-weight:700;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--txt2);transition:.14s}
 .res .quick button:hover{background:var(--line2);color:#fff}
+/* ---------- CELULAR: menu embaixo, topo limpo, gaveta "Mais" ---------- */
+.tab-more{display:none}
+.more-sheet{display:none}
+.input{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;color:var(--txt);width:100%;min-height:42px}
+.input:focus{outline:none;border-color:var(--red2);box-shadow:0 0 0 3px rgba(224,27,44,.14)}
+.input::placeholder{color:var(--txt3)}
+.threats-tools input{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:16px;color:var(--txt);min-width:0;flex:1}
+.threats-tools input:focus{outline:none;border-color:var(--red2);box-shadow:0 0 0 3px rgba(224,27,44,.14)}
+.threats-tools input::placeholder{color:var(--txt3)}
+.threats-tools{display:flex;align-items:center;gap:12px}
+@media(max-width:860px){
+  html{-webkit-text-size-adjust:100%}
+  body{overflow-x:hidden}
+  /* O blur do topo prende elementos "fixed" filhos dele; sem isso a barra de abas não fica embaixo da tela. */
+  header.top{padding:max(8px,env(safe-area-inset-top)) 14px 8px;gap:10px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(8,7,10,.97)}
+  .brand{min-width:44px;min-height:44px;justify-content:center}
+  .brand img,.brand-blood-mark{width:34px;height:34px}
+  .auth-tabs button{min-height:44px}
+  .threats-tools #threatSearch{flex:1 1 100%}
+  .burger,#accountBadge{display:none!important}
+  header.top .btn.icon{margin-left:auto;width:40px;height:40px}
+  header.top #nav{
+    display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;
+    flex-direction:row;flex-wrap:nowrap;gap:0;padding:6px 6px max(6px,env(safe-area-inset-bottom));
+    background:rgba(10,8,12,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line2);border-bottom:0;
+  }
+  header.top #nav button{
+    flex:1 1 0;width:auto;min-width:0;min-height:48px;padding:6px 2px;text-align:center;
+    font-size:11.5px;letter-spacing:0;border-radius:8px;border:0;box-shadow:none;background:none;color:var(--txt3);
+  }
+  header.top #nav button.on{background:none;color:#fff;box-shadow:inset 0 2px 0 var(--red2);border-radius:0 0 8px 8px}
+  header.top #nav button[data-v="homebrew"],header.top #nav button[data-v="tools"],header.top #nav button[data-v="data"]{display:none}
+  header.top #nav .tab-more{display:block}
+  main,main:has(#v-home.on){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .btn,header.top #nav button,.res .quick button,.more-panel button{touch-action:manipulation}
+  .btn{min-height:44px}
+  .btn.sm{min-height:40px}
+  .res .quick button{min-height:42px;font-size:13px}
+  .field input,.field select,.field textarea,.auth-input,.threats-tools input{font-size:16px}
+  .more-sheet{display:block;position:fixed;inset:0;z-index:70;visibility:hidden}
+  .more-sheet.open{visibility:visible}
+  .more-back{position:absolute;inset:0;background:rgba(4,3,5,.66);opacity:0;transition:opacity .2s}
+  .more-sheet.open .more-back{opacity:1}
+  .more-panel{
+    position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;
+    background:var(--bg2);border-top:1px solid var(--line2);border-radius:16px 16px 0 0;
+    padding:10px 10px calc(78px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease;
+  }
+  .more-sheet.open .more-panel{transform:none}
+  .more-panel button{min-height:52px;padding:0 14px;text-align:left;font-size:15px;font-weight:600;color:var(--txt);border-radius:10px}
+  .more-panel button.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--red2)}
+  .more-panel button.danger{color:#e8707c}
+  .more-panel .more-acct.first{margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+  .more-panel button[hidden]{display:none}
+  .board-overlay{z-index:500}
+  #toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+  .threats-tools{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.more-panel,.more-back{transition:none}}
+.res.low{border-color:#b9770e}
+.res.zero{border-color:var(--red2)}
+.res .res-flag{margin-top:8px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f0b24a}
+.res.zero .res-flag{color:#ff6b78}
+.roll-log{margin-top:6px;display:grid;gap:2px}
 
 /* ---------- ATTR ---------- */
 .attr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;transition:.18s}
@@ -690,6 +755,7 @@ footer b{color:var(--txt2)}
       <button data-v="camps" onclick="go('camps')">Campanhas</button>
       <button data-v="tools" onclick="go('tools')">Ferramentas</button>
       <button data-v="data" onclick="go('data')">Dados</button>
+      <button type="button" id="moreTab" class="tab-more" onclick="toggleMore()" aria-haspopup="dialog" aria-expanded="false">Mais</button>
     </nav>
   </header>
 
@@ -724,6 +790,16 @@ footer b{color:var(--txt2)}
   </footer>
 </div>
 
+<div class="more-sheet" id="moreSheet">
+  <div class="more-back" onclick="toggleMore(false)"></div>
+  <div class="more-panel" role="dialog" aria-label="Mais opções">
+    <button type="button" data-v="homebrew" onclick="go('homebrew')">Homebrew público</button>
+    <button type="button" data-v="tools" onclick="go('tools')">Ferramentas</button>
+    <button type="button" data-v="data" onclick="go('data')">Dados</button>
+    <button type="button" class="more-acct first" onclick="toggleMore(false);kmsOpenProfile()" hidden>Meu perfil</button>
+    <button type="button" class="more-acct danger" onclick="toggleMore(false);kmsLogout()" hidden>Sair</button>
+  </div>
+</div>
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-label="Janela"></div>
 </div>
@@ -1186,13 +1262,32 @@ function toast(msg, err) {
 }
 
 /* ---------- ROUTER ---------- */
+/* Menu "Mais" do celular: abre/fecha a gaveta com as telas que não cabem nas abas. */
+function toggleMore(force) {
+  const s = $('#moreSheet');
+  if (!s) return;
+  const open = typeof force === 'boolean' ? force : !s.classList.contains('open');
+  const badge = $('#accountBadge');
+  const logado = !!badge && !badge.hidden;
+  $$('#moreSheet .more-acct').forEach(function (b) { b.hidden = !logado; });
+  s.classList.toggle('open', open);
+  const t = $('#moreTab');
+  if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
 function go(view) {
+  toggleMore(false);
   const nav = $('#nav');
   if (nav) nav.classList.remove('open');
   $$('.view').forEach(function (v) { v.classList.remove('on'); });
   const el = $('#v-' + view);
   if (el) el.classList.add('on');
   $$('#nav button').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-v') === view);
+  });
+  const extras = ['homebrew', 'tools', 'data'].indexOf(view) >= 0;
+  const mt = $('#moreTab');
+  if (mt) mt.classList.toggle('on', extras);
+  $$('#moreSheet [data-v]').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-v') === view);
   });
   if (view === 'home') renderHome();
@@ -1218,7 +1313,7 @@ function renderHome() {
   $('#v-home').innerHTML=`
     <style>
       #v-home .kan-home-wrap{max-width:1120px;margin:0 auto;padding:0 22px 44px}
-      #v-home .kan-home-hero{padding:64px 28px 56px;margin:0 -22px 34px;background:linear-gradient(110deg,rgba(8,8,8,.88),rgba(8,8,8,.68)),url('https://i.pinimg.com/1200x/9b/6c/31/9b6c313ff0566cfab9ddc80b2daea835.jpg') center/cover;border-bottom:1px solid var(--line)}
+      #v-home .kan-home-hero{padding:64px 28px 56px;margin:0 0 34px;background:linear-gradient(110deg,rgba(8,8,8,.88),rgba(8,8,8,.68)),url('https://i.pinimg.com/1200x/9b/6c/31/9b6c313ff0566cfab9ddc80b2daea835.jpg') center/cover;border-bottom:1px solid var(--line)}
       #v-home .kan-home-hero h1{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:.04em;margin:8px 0}
       #v-home .kan-home-hero p{max-width:620px;color:var(--txt2);font-size:15px;line-height:1.75}
       #v-home .kan-home-hero .actions{margin-top:22px}
@@ -1242,7 +1337,7 @@ function renderHome() {
       #v-home .kan-home-stats{display:flex;gap:28px;flex-wrap:wrap;margin:26px 0;color:var(--txt3);font-size:12px}
       #v-home .kan-home-stats b{color:var(--txt);font-size:18px;margin-right:5px}
       #v-home .kan-home-recent{margin-top:34px}#v-home .kan-home-recent h2{font-size:20px;margin-bottom:14px}
-      @media(max-width:700px){#v-home .kan-home-wrap{padding:0 14px 32px}#v-home .kan-home-hero{margin:0 -14px 18px;padding:42px 18px}#v-home .kan-home-section{grid-template-columns:1fr;gap:18px;padding:27px 0}#v-home .kan-home-section.reverse .kan-home-copy,#v-home .kan-home-section.reverse .kan-home-preview{order:initial}#v-home .kan-home-preview{min-height:180px}}
+      @media(max-width:700px){#v-home .kan-home-wrap{padding:0 14px 32px}#v-home .kan-home-hero{margin:0 0 18px;padding:42px 18px}#v-home .kan-home-section{grid-template-columns:1fr;gap:18px;padding:27px 0}#v-home .kan-home-section.reverse .kan-home-copy,#v-home .kan-home-section.reverse .kan-home-preview{order:initial}#v-home .kan-home-preview{min-height:180px}}
     </style>
     <section class="kan-home-hero"><div class="eyebrow">ORDEM PARANORMAL RPG</div><h1>K.A.N</h1>
       <p>Um espaço para montar fichas, reunir seus agentes e organizar suas campanhas. Tudo o que você precisa para preparar sua próxima sessão em um só lugar.</p>
@@ -1593,7 +1688,9 @@ function paneRec(c) {
     <div class="res-grid">
       ${R.map(function (r) {
         const k = r[0], cur = Number(c.res[k]) || 0, max = Number(c.res[k + 'Max']) || 0;
-        return `<div class="res ${r[3]}" data-res="${k}">
+        // Alerta apenas visual (não é regra do jogo): zerado, ou 25% ou menos do máximo.
+        const est = max > 0 && cur <= 0 ? 'zero' : (max > 0 && cur / max <= 0.25 ? 'low' : '');
+        return `<div class="res ${r[3]}${est ? ' ' + est : ''}" data-res="${k}">
           <div class="lbl"><span>${r[1]} <span title="${r[2]}" aria-hidden="true">ⓘ</span></span><span>${r[2]}</span></div>
           <div class="nums">
             <input type="number" inputmode="numeric" data-f="res.${k}" value="${cur}" aria-label="${r[2]} atual">
@@ -1601,6 +1698,7 @@ function paneRec(c) {
             <input type="number" inputmode="numeric" class="max-in" data-f="res.${k}Max" value="${max}" aria-label="${r[2]} máximo">
           </div>
           <div class="bar"><i style="width:${pct(cur, max)}%"></i></div>
+          ${est ? `<div class="res-flag" role="status">${est === 'zero' ? 'Zerado' : 'Baixo'}</div>` : ''}
           <div class="quick">
             <button type="button" onclick="adjRes('${k}',-5)" aria-label="Diminuir 5 de ${r[1]}">-5</button>
             <button type="button" onclick="adjRes('${k}',-1)" aria-label="Diminuir 1 de ${r[1]}">-1</button>
@@ -1617,14 +1715,42 @@ function paneRec(c) {
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn" onclick="descanso()">↻ Descanso (restaura tudo)</button>
+      <button class="btn ghost" onclick="undoRes()" ${canUndoRes() ? '' : 'disabled'}>↶ Desfazer</button>
       <button class="btn ghost" onclick="resetRec()">Recalcular pelos atributos</button>
     </div>
     <p class="hint warn">PE e SAN são recursos separados. PD (Pontos de Determinação) também fica separado e só é usado quando a mesa adota essa regra opcional. Fórmulas personalizadas da campanha podem substituir PV, PE, SAN, PD e Defesa.</p>
   </div>`;
 }
+/* Desfazer alterações de recursos (guardado só na memória desta sessão do navegador). */
+var RES_UNDO = [];
+function pushResUndo(c) {
+  RES_UNDO.push({ id: CUR.char, res: { pv: c.res.pv, pe: c.res.pe, san: c.res.san, det: c.res.det } });
+  if (RES_UNDO.length > 30) RES_UNDO.shift();
+}
+function canUndoRes() {
+  return RES_UNDO.some(function (u) { return u.id === CUR.char; });
+}
+function undoRes() {
+  const c = getChar(CUR.char);
+  if (!c) return;
+  for (let i = RES_UNDO.length - 1; i >= 0; i--) {
+    if (RES_UNDO[i].id === CUR.char) {
+      const u = RES_UNDO.splice(i, 1)[0];
+      ['pv', 'pe', 'san', 'det'].forEach(function (k) {
+        c.res[k] = clamp(Number(u.res[k]) || 0, 0, Number(c.res[k + 'Max']) || 0);
+      });
+      touchChar(c);
+      refreshPane();
+      toast('Última alteração de recursos desfeita.');
+      return;
+    }
+  }
+  toast('Nada para desfazer.', true);
+}
 function adjRes(k, d) {
   const c = getChar(CUR.char);
   if (!c) return;
+  pushResUndo(c);
   const max = Number(c.res[k + 'Max']) || 0;
   c.res[k] = clamp((Number(c.res[k]) || 0) + d, 0, max);
   touchChar(c);
@@ -1633,6 +1759,7 @@ function adjRes(k, d) {
 function descanso() {
   const c = getChar(CUR.char);
   if (!c) return;
+  pushResUndo(c);
   ['pv', 'pe', 'san', 'det'].forEach(function (k) { c.res[k] = Number(c.res[k + 'Max']) || 0; });
   touchChar(c);
   refreshPane();
@@ -1701,8 +1828,20 @@ function panePerc(c) {
       </table>
     </div>
     <p class="hint">Treinamento: Não treinado (+0), Treinado (+5), Veterano (+10) ou Expert (+15). Atributo define quantos d20 são rolados; fica com o maior, exceto com atributo 0, quando fica com o menor. Ocultistas recebem Vantagem e Ocultismo treinados automaticamente.</p>
+    <div class="field" style="max-width:240px;margin-top:12px"><label for="rollExtra">Bônus extra nesta rolagem</label><input id="rollExtra" type="number" inputmode="numeric" value="0"></div>
     <div id="rollOut"></div>
+    <div id="rollLog">${rollLogHtml()}</div>
   </div>`;
+}
+/* Últimas rolagens de perícia (só na memória desta sessão do navegador). */
+var ROLL_LOG = [];
+function rollLogHtml() {
+  const mine = ROLL_LOG.filter(function (r) { return r.id === CUR.char; }).slice(-8).reverse();
+  if (!mine.length) return '';
+  return '<div class="hint" style="margin-top:14px"><b>Últimas rolagens desta ficha</b> (somem ao recarregar a página)</div><div class="roll-log">' +
+    mine.map(function (r) {
+      return '<div class="hint">' + esc(r.hora) + ' · <b>' + esc(r.nome) + '</b> ' + r.total + ' <span>[' + r.dados.join(', ') + '] ' + sign(r.bonus) + (r.crit ? ' · crítico' : r.fail ? ' · desastre' : '') + '</span></div>';
+    }).join('') + '</div>';
 }
 function rollSkill(key, attr) {
   const c = getChar(CUR.char);
@@ -1710,18 +1849,23 @@ function rollSkill(key, attr) {
   const qtd = Math.max(0, Number((c.attrs || {})[attr]) || 0);
   const dados = Array.from({length: qtd > 0 ? qtd : 2}, () => d20());
   const escolhido = qtd > 0 ? Math.max(...dados) : Math.min(...dados);
-  const bonus = treinoBonus(c,key) + (Number((c.pericias||{})[key]?.bonus)||0);
+  const extra = Number(($('#rollExtra') || {}).value) || 0;
+  const bonus = treinoBonus(c,key) + (Number((c.pericias||{})[key]?.bonus)||0) + extra;
   const total = escolhido + bonus;
   const crit = escolhido === 20, fail = escolhido === 1;
   const out = $('#rollOut');
   if (out) {
     out.innerHTML = `<div class="roll-box${crit ? ' crit' : ''}${fail ? ' fail' : ''}">
       <div class="roll-num">${total}</div>
-      <div><b>${esc(key)}</b><div class="hint">${dados.length}d20: [${dados.join(', ')}] · ${qtd>0?'maior':'menor (atributo 0)'} = ${escolhido} ${sign(bonus)} · ${crit ? 'Crítico!' : fail ? 'Desastre…' : 'rolagem normal'}</div></div>
+      <div><b>${esc(key)}</b><div class="hint">${dados.length}d20: [${dados.join(', ')}] · ${qtd>0?'maior':'menor (atributo 0)'} = ${escolhido} ${sign(bonus)}${extra ? ' (inclui extra ' + sign(extra) + ')' : ''} · ${crit ? 'Crítico!' : fail ? 'Desastre…' : 'rolagem normal'}</div></div>
     </div>`;
   }
+  ROLL_LOG.push({ id: CUR.char, hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), nome: key, total: total, dados: dados, bonus: bonus, crit: crit, fail: fail });
+  if (ROLL_LOG.length > 60) ROLL_LOG.shift();
+  const logEl = $('#rollLog');
+  if (logEl) logEl.innerHTML = rollLogHtml();
   toast(esc(key) + ': ' + total + (crit ? ' — CRÍTICO' : fail ? ' — desastre' : ''), fail);
-  recordAgentCampRoll(c, { expression: dados.length + 'd20' + sign(bonus), result: total, dice: dados, details: key + ' · escolhido ' + escolhido + ' ' + sign(bonus) });
+  recordAgentCampRoll(c, { expression: dados.length + 'd20' + sign(bonus), result: total, dice: dados, details: key + ' · escolhido ' + escolhido + ' ' + sign(bonus) + (extra ? ' (extra ' + sign(extra) + ')' : '') });
 }
 
 /* ---------- INVENTÁRIO ---------- */
@@ -2062,7 +2206,7 @@ function renderCamps() {
       <div class="sub">${list.length} campanha${list.length === 1 ? '' : 's'} neste navegador</div></div>
     <div class="actions">
       <button class="btn primary" onclick="createCamp()">＋ Nova campanha</button>
-      <label class="file-btn btn">Importar campanha<input type="file" accept=".json,application/json" onchange="importCamp(this)"></label>
+      <label class="file-btn btn">Importar campanha<input aria-label="Importar campanha (arquivo .json)" type="file" accept=".json,application/json" onchange="importCamp(this)"></label>
       <button class="btn ghost" onclick="go('data')">Backup</button>
     </div>
   </div>
@@ -3024,7 +3168,7 @@ function renderData() {
       <p class="hint">Baixa um arquivo .json com todas as fichas, campanhas e ferramentas. Guarde no Drive ou mande no grupo da mesa.</p>
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
         <button class="btn primary" onclick="exportAll()">Exportar backup</button>
-        <label class="file-btn btn">Importar backup<input type="file" accept=".json,application/json" onchange="importAll(this)"></label>
+        <label class="file-btn btn">Importar backup<input aria-label="Importar backup completo (arquivo .json)" type="file" accept=".json,application/json" onchange="importAll(this)"></label>
       </div>
       <div class="divider"></div>
       <div class="stat-row" style="margin:0">
@@ -3881,7 +4025,7 @@ async function kmsSubmitAuth(event) {
       }
       kmsStartSession(username);
     }
-  } catch (e) { error.textContent = e.message || 'Não foi possível entrar.'; }
+  } catch (e) { error.textContent = kmsFriendlyError(e, 'Não foi possível entrar.'); }
   finally { submit.textContent = KMS_AUTH_MODE === 'login' ? 'Entrar' : 'Criar minha conta'; kmsUpdateSubmitState(); }
 }
 function kmsStartSession(username) {
@@ -3953,6 +4097,15 @@ function kmsSetAuthMode(mode){
   $('#authError').textContent='';
   kmsUpdateSubmitState();
 }
+/* Troca mensagens técnicas em inglês (falha de rede) por um texto que diz o que fazer. */
+function kmsFriendlyError(e, fallback){
+  const m = String((e && e.message) || '');
+  if (/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(m) || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return 'Não foi possível conectar ao servidor. Confira sua internet e tente de novo em instantes.';
+  }
+  if (/invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  return m || fallback;
+}
 window.kmsSendPasswordReset = async function(){
   const email=kmsEmail();
   const error=$('#authError');
@@ -4022,7 +4175,7 @@ async function kmsSubmitAuth(event){
       if(result.error) throw result.error;
     }
     if(result.data?.user) await kmsStartSession(result.data.user);
-  }catch(e){ error.textContent=e.message||'Não foi possível acessar sua conta.'; }
+  }catch(e){ error.textContent=kmsFriendlyError(e,'Não foi possível acessar sua conta.'); }
   finally{
     if(authTimeoutId!==null)window.clearTimeout(authTimeoutId);
     submit.textContent=KMS_AUTH_MODE==='login'?'Entrar':'Criar minha conta';
