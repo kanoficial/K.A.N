@@ -320,7 +320,15 @@ async function kmsDeleteAccount(){
 }
 async function kmsLogout(){
   if(!confirm('Deseja sair da sua conta? Os dados sincronizados continuarão salvos na nuvem.'))return;
-  try{save();}catch(_){}
+  if(!save())return;
+  clearTimeout(kmsCloudTimer);
+  try{
+    await kmsSyncCloud();
+  }catch(e){
+    console.error('Falha ao sincronizar antes de sair:',e);
+    toast('Não foi possível concluir a sincronização. Sua conta continua conectada; tente sair novamente quando a conexão estabilizar.',true);
+    return;
+  }
   const {error}=await kmsCloud.auth.signOut();
   if(error){toast('Não foi possível sair: '+error.message,true);return;}
   KMS_CURRENT_USER=null; kmsCloudReady=false;
