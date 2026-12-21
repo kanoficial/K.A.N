@@ -1,3 +1,4 @@
+let KMS_PENDING_CONFLICT=null;
 
 /* ---------- K.A.N ONLINE: Supabase Auth + sincronização ---------- */
 const KMS_SUPABASE_URL = 'https://rvgpzlyvwlmqnpvmsonu.supabase.co';
@@ -340,7 +341,7 @@ function kmsCloudConflict(kind,id){
 }
 function kmsQueueCloudSync(){
   clearTimeout(kmsCloudTimer);
-  kmsCloudTimer=setTimeout(()=>kmsSyncCloud().catch(e=>{console.error(e);const s=$('#saveState');if(s){s.textContent=e.code==='KAN_SYNC_CONFLICT'?'conflito na nuvem':'erro na nuvem';s.className='savestate dirty';}if(e.code==='KAN_SYNC_CONFLICT')toast(e.message,true);}),900);
+  kmsCloudTimer=setTimeout(()=>kmsSyncCloud().catch(e=>{console.error(e);const s=$('#saveState');if(s){s.textContent=e.code==='KAN_SYNC_CONFLICT'?'conflito na nuvem':'erro na nuvem';s.className='savestate dirty';}if(e.code==='KAN_SYNC_CONFLICT')kmsOpenConflict(e).catch(err=>{console.error(err);toast('Não foi possível carregar a comparação da nuvem.',true);});}),900);
 }
 async function kmsWriteVersioned(table,row,version,ownerColumn,ownerId,kind){
   const query=kmsCloud.from(table);
@@ -387,6 +388,62 @@ function kmsSyncCloud(){
   const task=kmsCloudSyncQueue.catch(()=>{}).then(syncRun);
   kmsCloudSyncQueue=task.catch(()=>{});
   return task;
+}
+function kmsConflictComparable(kind,obj){
+  const copy=JSON.parse(JSON.stringify(obj||{}));
+  ['remoteId','ownerId','_cloudVersion','updated_at','version'].forEach(k=>delete copy[k]);
+  if(kind==='camp'){['inviteCode','inviteToken','codeExpiresAt'].forEach(k=>delete copy[k]);}
+  return copy;
+}
+function kmsConflictValue(value){
+  if(value===undefined)return '—';
+  const raw=typeof value==='string'?value:JSON.stringify(value);
+  return esc(String(raw).length>180?String(raw).slice(0,177)+'…':String(raw));
+}
+async function kmsOpenConflict(error){
+  const kind=error.kind,id=String(error.recordId),table=kind==='char'?'characters':'campaigns';
+  const local=(kind==='char'?DB.chars:DB.camps).find(x=>String(x.remoteId)===id);
+  if(!local)throw new Error('Registro local não encontrado.');
+  const ownerCol=kind==='char'?'user_id':'owner_id';
+  let q=kmsCloud.from(table).select('id,name,data,version'+(kind==='camp'?',owner_id,title':'')).eq('id',id).eq(ownerCol,KMS_CURRENT_USER.id);
+  const result=await q.maybeSingle();
+  if(result.error)throw result.error;
+  if(!result.data)throw new Error('O registro não está mais disponível na nuvem.');
+  const row=result.data,cloud=Object.assign({},row.data||{});
+  if(kind==='char')Object.assign(cloud,{id:cloud.id||row.id,remoteId:row.id,name:row.name,_cloudVersion:Number(row.version)||1});
+  else {delete cloud.inviteCode;delete cloud.inviteToken;delete cloud.codeExpiresAt;delete cloud.ownerId;delete cloud.remoteId;Object.assign(cloud,{id:cloud.id||row.id,remoteId:row.id,ownerId:row.owner_id,name:row.title,_cloudVersion:Number(row.version)||1});}
+  const a=kmsConflictComparable(kind,local),b=kmsConflictComparable(kind,cloud);
+  const keys=Array.from(new Set(Object.keys(a).concat(Object.keys(b))));
+  const diffs=keys.filter(key=>JSON.stringify(a[key])!==JSON.stringify(b[key]));
+  KMS_PENDING_CONFLICT={kind,id,version:Number(row.version)||1,local:JSON.parse(JSON.stringify(local)),cloud,table,ownerCol};
+  const labels={name:'Nome',classe:'Classe',origem:'Origem',trilha:'Trilha',nex:'NEX',atributos:'Atributos',pericias:'Perícias',inventario:'Inventário',rituais:'Rituais',habilidades:'Habilidades',membros:'Membros',jogadores:'Jogadores',bestiario:'Bestiário',sessoes:'Sessões',npc:'NPCs'};
+  const list=diffs.length?diffs.slice(0,18).map(key=>'<div class="panel" style="margin:8px 0;padding:10px"><b>'+esc(labels[key]||key)+'</b><div class="hint">Seu aparelho: '+kmsConflictValue(a[key])+'</div><div class="hint">Nuvem: '+kmsConflictValue(b[key])+'</div></div>').join(''):'<p class="hint">Não foram encontradas diferenças nos campos principais. A versão da nuvem, porém, é mais recente.</p>';
+  openModal('<div class="modal-head"><div><div class="eyebrow">SINCRONIZAÇÃO</div><h2>Conflito de edição</h2></div></div><p class="hint">Este '+(kind==='char'?'personagem':'registro da campanha')+' foi alterado em outro aparelho. Compare antes de escolher. Sua cópia local continua preservada.</p><div class="panel"><b>Versões</b><p class="hint">Sua cópia: '+kmsConflictValue(local._cloudVersion)+' · Nuvem: '+kmsConflictValue(row.version)+'</p></div><h3>Diferenças encontradas ('+diffs.length+')</h3><div style="max-height:42vh;overflow:auto">'+list+'</div><div class="mfoot"><button class="btn ghost" data-kan-action="sync-conflict-cloud">Usar versão da nuvem</button><button class="btn primary" data-kan-action="sync-conflict-local">Manter minha versão</button><button class="btn" data-kan-action="modal-close">Decidir depois</button></div>',true);
+}
+async function kmsResolveConflict(choice){
+  const pending=KMS_PENDING_CONFLICT;if(!pending)return;
+  const {kind,id,version,local,cloud,table,ownerCol}=pending;
+  const list=kind==='char'?DB.chars:DB.camps,index=list.findIndex(x=>String(x.remoteId)===id);
+  if(index<0)throw new Error('Registro local não encontrado.');
+  if(choice==='cloud'){
+    list[index]=kind==='char'?normChar(cloud):normCamp(cloud);
+    try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(_){}
+    KMS_PENDING_CONFLICT=null;closeModal();
+    if(kind==='char')renderChars();else renderCamps();
+    toast('Versão da nuvem carregada neste aparelho.');
+    return;
+  }
+  const userId=KMS_CURRENT_USER?.id;if(!userId)throw new Error('Entre novamente na sua conta.');
+  const source=JSON.parse(JSON.stringify(local));
+  const data=JSON.parse(JSON.stringify(source));delete data._cloudVersion;
+  const row=kind==='char'?{id,user_id:userId,name:source.name,data,updated_at:new Date().toISOString()}:(()=>{delete data.inviteCode;delete data.inviteToken;delete data.codeExpiresAt;delete data.ownerId;delete data.remoteId;return {id,owner_id:userId,title:source.name,data,updated_at:new Date().toISOString()};})();
+  const nextVersion=await kmsWriteVersioned(table,row,version,ownerCol,userId,kind);
+  source._cloudVersion=nextVersion;list[index]=kind==='char'?normChar(source):normCamp(source);
+  try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(_){}
+  KMS_PENDING_CONFLICT=null;closeModal();
+  const s=$('#saveState');if(s){s.textContent='sincronizado';s.className='savestate saved';}
+  if(kind==='char')renderChars();else renderCamps();
+  toast('Sua versão foi salva na nuvem.');
 }
 async function kmsLoadCloud(){
   if(!KMS_CURRENT_USER)return;
