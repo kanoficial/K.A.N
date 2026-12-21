@@ -119,7 +119,7 @@ assert.match(onlineSource, /async function kmsResolveConflict\(choice\)/);
 assert.match(onlineSource, /Usar versão da nuvem/);
 assert.match(onlineSource, /Manter minha versão/);
 assert.match(onlineSource, /Seus dados locais foram preservados/);
-const eventsSource = fs.readFileSync(path.join(root, 'assets/js/kan-events.js'), 'utf8');
+const eventsSource = fs.readFileSync('assets/js/kan-events.js', 'utf8');
 assert.match(eventsSource, /sync-conflict-cloud/);
 assert.match(eventsSource, /sync-conflict-local/);
 
