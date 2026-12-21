@@ -36,24 +36,24 @@ jobs:
 
           html = Path("index.html").read_text(encoding="utf-8")
           csp = re.search(
-              r'<meta[^>]+http-equiv=["\\']Content-Security-Policy["\\'][^>]+content=["\\']([^"\\']+)',
+              r"""<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]+content=["']([^"']+)""",
               html,
               re.I,
           )
           if not csp:
               raise SystemExit("CSP não encontrada no index.html")
-          script_policy = re.search(r"(?:^|;)\\s*script-src\\s+([^;]+)", csp.group(1))
+          script_policy = re.search(r"(?:^|;)\s*script-src\s+([^;]+)", csp.group(1))
           if not script_policy:
               raise SystemExit("Diretiva script-src não encontrada")
           if "'unsafe-inline'" in script_policy.group(1):
               raise SystemExit("script-src ainda permite unsafe-inline")
 
-          inline_events = re.findall(r"\\son[a-z]+\\s*=", html, re.I)
+          inline_events = re.findall(r"\son[a-z]+\s*=", html, re.I)
           if inline_events:
               raise SystemExit(f"Foram encontrados {len(inline_events)} atributos de evento inline")
 
           inline_scripts = re.findall(
-              r"<script\\b(?![^>]*\\bsrc=)(?![^>]*\\btype=[\"']application/ld\\+json[\"'])[^>]*>",
+              r"""<script\b(?![^>]*\bsrc=)(?![^>]*\btype=["']application/ld\+json["'])[^>]*>""",
               html,
               re.I,
           )
