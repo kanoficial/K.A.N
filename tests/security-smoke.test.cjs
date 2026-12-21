@@ -1,0 +1,50 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const source = fs.readFileSync('assets/js/kan-core.js', 'utf8');
+
+function extractFunction(name) {
+  const start = source.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, 'Função não encontrada: ' + name);
+  const brace = source.indexOf('{', start);
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  for (let i = brace; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '{') depth++;
+    if (ch === '}' && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error('Função sem fechamento: ' + name);
+}
+
+const sandbox = { URL, location: { href: 'https://kanoficial.github.io/K.A.N/' } };
+vm.createContext(sandbox);
+vm.runInContext(extractFunction('kanSafeImageUrl') + ';' + extractFunction('kanSafeColor'), sandbox);
+
+const safeImage = sandbox.kanSafeImageUrl;
+const safeColor = sandbox.kanSafeColor;
+
+assert.equal(safeImage('https://example.com/map.webp'), 'https://example.com/map.webp');
+assert.equal(safeImage('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
+assert.equal(safeImage('blob:https://example.com/abc'), 'blob:https://example.com/abc');
+assert.equal(safeImage('javascript:alert(1)'), '');
+assert.equal(safeImage('data:text/html;base64,AAAA'), '');
+assert.equal(safeImage('file:///etc/passwd'), '');
+assert.equal(safeColor('#a61f35'), '#a61f35');
+assert.equal(safeColor('rgba(10, 20, 30, .5)'), 'rgba(10, 20, 30, .5)');
+assert.equal(safeColor('url(javascript:alert(1))', '#a61f35'), '#a61f35');
+assert.equal(safeColor('expression(alert(1))', '#a61f35'), '#a61f35');
+
+console.log('Testes de segurança de URL de imagem e cor aprovados.');
