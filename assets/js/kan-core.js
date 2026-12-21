@@ -2601,7 +2601,7 @@ function boardRenderTokenControls(b){
     const id=selected.id;
     toolbar.querySelectorAll('[data-size-change],[data-token-remove],[data-token-meta]').forEach(btn=>{
       btn.onpointerdown=e=>{e.preventDefault();e.stopPropagation();};
-      btn.onclick=e=>{e.preventDefault();e.stopPropagation();if(btn.hasAttribute('data-token-remove'))boardRemoveToken(id);else if(btn.hasAttribute('data-token-meta'))boardEditTokenMeta(id);else boardChangeTokenSize(id,Number(btn.dataset.sizeChange));};
+      btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(btn.hasAttribute('data-token-remove'))boardRemoveToken(id);else if(btn.hasAttribute('data-token-meta'))boardEditTokenMeta(id);else boardChangeTokenSize(id,Number(btn.dataset.sizeChange));});
     });
   }
   const tokenRect=token.getBoundingClientRect(),stageRect=stage.getBoundingClientRect();
