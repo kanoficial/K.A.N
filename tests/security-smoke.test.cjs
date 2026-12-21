@@ -110,7 +110,7 @@ const conflict = authSandbox.kmsCloudConflict('char', 'char-123');
 assert.equal(conflict.code, 'KAN_SYNC_CONFLICT');
 assert.equal(conflict.kind, 'char');
 assert.equal(conflict.recordId, 'char-123');
-assert.match(conflict.message, /Seus dados locais foram preservados/);
+assert.match(conflict.message, /Sua cópia local continua preservada/);
 assert.match(onlineSource, /\.eq\('version',version\)/);
 assert.match(onlineSource, /select\('id,name,data,updated_at,version'\)/);
 assert.match(onlineSource, /select\('id,owner_id,title,data,updated_at,version'\)/);
