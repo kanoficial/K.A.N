@@ -29,12 +29,12 @@ function extractFunction(name) {
   throw new Error('Função sem fechamento: ' + name);
 }
 
-const sandbox = { URL, location: { href: 'https://kanoficial.github.io/K.A.N/' } };
+const sandbox = { URL, location: { href: 'https://kanoficial.github.io/K.A.N/' }, uid: () => 'test-id' };
 vm.createContext(sandbox);
-vm.runInContext(extractFunction('kanSafeImageUrl') + ';' + extractFunction('kanSafeColor'), sandbox);
+vm.runInContext(extractFunction('kanSafeImageUrl') + ';' + extractFunction('kanSafeColor') + ';' + extractFunction('kanCleanImportedData'), sandbox);
 
 const safeImage = sandbox.kanSafeImageUrl;
-const safeColor = sandbox.kanSafeColor;
+const safeColor = sandbox.kanSafeColor;\nconst cleanImported = sandbox.kanCleanImportedData;
 
 assert.equal(safeImage('https://example.com/map.webp'), 'https://example.com/map.webp');
 assert.equal(safeImage('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
@@ -45,6 +45,6 @@ assert.equal(safeImage('file:///etc/passwd'), '');
 assert.equal(safeColor('#a61f35'), '#a61f35');
 assert.equal(safeColor('rgba(10, 20, 30, .5)'), 'rgba(10, 20, 30, .5)');
 assert.equal(safeColor('url(javascript:alert(1))', '#a61f35'), '#a61f35');
-assert.equal(safeColor('expression(alert(1))', '#a61f35'), '#a61f35');
+assert.equal(safeColor('expression(alert(1))', '#a61f35'), '#a61f35');\n\nconst imported = cleanImported(JSON.parse('{"foto":"data:image/png;base64,AAAA","capa":"data:image/webp;base64,BBBB","imagem":"data:image/gif;base64,CCCC","mapa":"data:text/html;base64,DDDD","remoteId":"remote-123","ownerId":"owner-123","inviteCode":"1234","nested":{"__proto__":{"polluted":true},"id":"id ruim!"}}'));\nassert.equal(imported.foto, 'data:image/png;base64,AAAA');\nassert.equal(imported.capa, 'data:image/webp;base64,BBBB');\nassert.equal(imported.imagem, 'data:image/gif;base64,CCCC');\nassert.equal(imported.mapa, '');\nassert.equal('remoteId' in imported, false);\nassert.equal('ownerId' in imported, false);\nassert.equal('inviteCode' in imported, false);\nassert.equal(imported.nested.id, 'id_ruim_');\nassert.equal({}.polluted, undefined);
 
 console.log('Testes de segurança de URL de imagem e cor aprovados.');
