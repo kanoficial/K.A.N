@@ -1356,7 +1356,7 @@ function renderCharsGrid() {
   const count = $('#charsResultCount');
   if (count) count.textContent = `Mostrando ${list.length} de ${DB.chars.length} agente${DB.chars.length === 1 ? '' : 's'}`;
   if (!list.length) {
-    box.innerHTML = `<div class="empty"><b>${q || CHCLASS || CHCAMP ? 'Nenhum agente encontrado' : 'Nenhum agente registrado'}</b>${q || CHCLASS || CHCAMP ? 'Tente alterar ou limpar os filtros.' : 'Crie sua primeira ficha para começar a investigar.'}<div><button class="btn primary" onclick="${q || CHCLASS || CHCAMP ? "CHQ='';CHCLASS='';CHCAMP='';renderChars()" : 'createChar()'}">${q || CHCLASS || CHCAMP ? 'Limpar filtros' : '＋ Novo agente'}</button></div></div>`;
+    box.innerHTML = `<div class="empty"><b>${q || CHCLASS || CHCAMP ? 'Nenhum agente encontrado' : 'Nenhum agente registrado'}</b>${q || CHCLASS || CHCAMP ? 'Tente alterar ou limpar os filtros.' : 'Crie sua primeira ficha para começar a investigar.'}<div><button class="btn primary" data-kan-action="${q || CHCLASS || CHCAMP ? 'char-clear-filters' : 'char-create'}">${q || CHCLASS || CHCAMP ? 'Limpar filtros' : '＋ Novo agente'}</button></div></div>`;
     return;
   }
   box.innerHTML = `<div class="card-list">${list.map(function (c) {
@@ -3211,27 +3211,27 @@ function globalSearch(q) {
   const hits = [];
   DB.chars.forEach(function (c) {
     const hay = [c.name, c.player, c.classe, c.trilha, c.origem, c.elemento, c.aparencia].join(' ').toLowerCase();
-    if (!s || hay.indexOf(s) >= 0) hits.push({ t: c.name, sub: 'Agente · ' + c.classe + ' · NEX ' + c.nex + '%', act: "openChar('" + c.id + "')" });
+    if (!s || hay.indexOf(s) >= 0) hits.push({ t: c.name, sub: 'Agente · ' + c.classe + ' · NEX ' + c.nex + '%', kind: 'char', id: c.id });
   });
   DB.camps.forEach(function (k) {
     const hay = [k.name, k.mestre, k.sinopse, k.status].join(' ').toLowerCase();
-    if (!s || hay.indexOf(s) >= 0) hits.push({ t: k.name, sub: 'Campanha · ' + k.status, act: "openCamp('" + k.id + "')" });
+    if (!s || hay.indexOf(s) >= 0) hits.push({ t: k.name, sub: 'Campanha · ' + k.status, kind: 'camp', id: k.id });
     (k.npcs || []).forEach(function (n) {
       const h2 = [n.nome, n.papel, n.desc].join(' ').toLowerCase();
-      if (s && h2.indexOf(s) >= 0) hits.push({ t: n.nome, sub: 'NPC em ' + k.name, act: "openCamp('" + k.id + "')" });
+      if (s && h2.indexOf(s) >= 0) hits.push({ t: n.nome, sub: 'NPC em ' + k.name, kind: 'camp', id: k.id });
     });
     (k.sessoes || []).forEach(function (x) {
       const h3 = [x.titulo, x.resumo, 'sessão ' + x.num].join(' ').toLowerCase();
-      if (s && h3.indexOf(s) >= 0) hits.push({ t: 'Sessão ' + x.num + ': ' + (x.titulo || ''), sub: k.name, act: "openCamp('" + k.id + "')" });
+      if (s && h3.indexOf(s) >= 0) hits.push({ t: 'Sessão ' + x.num + ': ' + (x.titulo || ''), sub: k.name, kind: 'camp', id: k.id });
     });
     (k.bestiario || []).forEach(function (b) {
       const h4 = [b.nome, b.desc].join(' ').toLowerCase();
-      if (s && h4.indexOf(s) >= 0) hits.push({ t: b.nome, sub: 'Criatura em ' + k.name, act: "openCamp('" + k.id + "')" });
+      if (s && h4.indexOf(s) >= 0) hits.push({ t: b.nome, sub: 'Criatura em ' + k.name, kind: 'camp', id: k.id });
     });
   });
   const list = hits.slice(0, 25);
   box.innerHTML = list.length ? list.map(function (h) {
-    return `<div class="list-item" style="cursor:pointer" onclick="closeModal();${h.act}">
+    return `<div class="list-item" style="cursor:pointer" data-kan-action="search-result-open" data-kan-kind="${h.kind}" data-kan-id="${kanJsArg(h.id)}">
       <div class="li-body"><b>${esc(h.t)}</b><div class="li-sub">${esc(h.sub)}</div></div></div>`;
   }).join('') : `<p class="hint">${s ? 'Nada encontrado.' : 'Digite para buscar.'}</p>`;
 }
@@ -5516,6 +5516,7 @@ document.addEventListener('click', function (event) {
     case 'select-input-on-click': if (control.select) control.select(); break;
     case 'campaign-invite-copy-link': kmsCopyInviteText(document.getElementById('kmsInviteLink')?.value || ''); break;
     case 'campaign-invite-copy-code': kmsCopyInviteText(control.dataset.kanText || ''); break;
+    case 'search-result-open': closeModal(); if (control.dataset.kanKind === 'char') openChar(control.dataset.kanId); else if (control.dataset.kanKind === 'camp') openCamp(control.dataset.kanId); break;
     case 'board-close': closeBoard(); break;
   }
 });
