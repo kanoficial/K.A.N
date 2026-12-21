@@ -2758,7 +2758,12 @@ async function boardPersistRealtime(){
     const raw=CUR.camp?getCamp(CUR.camp):null;const state={scene_id:BOARD.activeSceneId||null,mesa2d:JSON.parse(JSON.stringify(boardData(raw)||{}))};
     const {error}=await kmsCloud.rpc('save_campaign_board_state',{p_campaign_id:k.remoteId,p_state:state});
     if(error)throw error;
-  }catch(e){console.warn('Falha ao sincronizar mesa:',e);boardSetStatus('Erro ao sincronizar mesa · '+(e.message||'verifique acesso'));}
+  }catch(e){
+    console.warn('Falha ao sincronizar mesa:',{message:e?.message,code:e?.code,details:e?.details,hint:e?.hint,error:e});
+    const detail=String(e?.message||'verifique acesso').trim();
+    const code=String(e?.code||'').trim();
+    boardSetStatus('Erro ao sincronizar mesa · '+detail+(code?' ('+code+')':''));
+  }
   finally{BOARD_RT_BUSY=false;if(BOARD_RT_PENDING){BOARD_RT_PENDING=false;clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),80);}}
 }
 function boardSave(){const k=boardCamp();if(!k)return;touchCamp(k);save();clearTimeout(BOARD_RT_TIMER);BOARD_RT_TIMER=setTimeout(()=>boardPersistRealtime(),180);}
