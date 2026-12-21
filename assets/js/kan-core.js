@@ -42,7 +42,7 @@ function kanCleanImportedData(value,depth,key){
     if(value.length>5000000)throw new Error('Campo do backup grande demais.');
     const k=key.toLowerCase().replace(/[_-]/g,'');
     if(['remoteid','ownerid','invitecode','invitetoken','codeexpiresat'].includes(k))return undefined;
-    if(['foto','capa','imagem','mapa','avatarurl'].includes(k)&&value)return /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(value)?value:'';
+    if(['foto','capa','imagem','mapa','avatarurl'].includes(k)&&value)return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(value)?value:'';
     if(k==='id'||k.endsWith('id'))return value.replace(/[^a-z0-9_-]/gi,'_').slice(0,80)||uid();
     return value;
   }
