@@ -34,9 +34,6 @@ function kanSafeColor(value,fallback){
   return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/i.test(v)?v:(fallback||'#a61f35');
 }
 
-function kanJsArg(value) {
-  return esc(JSON.stringify(String(value === null || value === undefined ? '' : value)));
-}
 function kanCleanImportedData(value,depth,key){
   depth=depth||0;key=key||'';
   if(depth>14)throw new Error('Estrutura de backup muito profunda.');
