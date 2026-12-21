@@ -587,7 +587,7 @@ function createChar() {
     <div class="msub">Um nome é suficiente para começar. O resto você preenche na ficha.</div>
     <div class="field"><label for="ncName">Nome do personagem</label><input id="ncName" placeholder="Ex.: Helena Vasques" autocomplete="off"></div>
     <div class="field" style="margin-top:12px"><label for="ncCamp">Campanha (opcional)</label>
-      <select id="ncCamp"><option value="">— Nenhuma —</option>${DB.camps.map(function (k) { return `<option value="${k.id}">${esc(k.name)}</option>`; }).join('')}</select>
+      <select id="ncCamp"><option value="">— Nenhuma —</option>${DB.camps.map(function (k) { return `<option value="${esc(k.id)}">${esc(k.name)}</option>`; }).join('')}</select>
     </div>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="char-confirm-create">Criar agente</button></div>`);
   const inp = $('#ncName');
@@ -952,13 +952,13 @@ function paneInv(c) {
       return `<div class="list-item">
         <div class="li-body">
           <div class="grid g3" style="gap:10px">
-            <div class="field"><label>Item</label><input data-list="inv" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome do item"></div>
-            <div class="field"><label>Qtd.</label><input type="number" min="0" data-list="inv" data-lid="${i.id}" data-k="qtd" value="${Number(i.qtd) || 0}"></div>
-            <div class="field"><label>Categoria / espaço</label><input data-list="inv" data-lid="${i.id}" data-k="cat" value="${esc(i.cat)}" placeholder="Ex.: ferramenta"></div>
+            <div class="field"><label>Item</label><input data-list="inv" data-lid="${esc(i.id)}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome do item"></div>
+            <div class="field"><label>Qtd.</label><input type="number" min="0" data-list="inv" data-lid="${esc(i.id)}" data-k="qtd" value="${Number(i.qtd) || 0}"></div>
+            <div class="field"><label>Categoria / espaço</label><input data-list="inv" data-lid="${esc(i.id)}" data-k="cat" value="${esc(i.cat)}" placeholder="Ex.: ferramenta"></div>
           </div>
-          <div class="grid g2" style="margin-top:8px"><div class="field"><label>Peso / espaços</label><input type="number" min="0" step="0.5" data-list="inv" data-lid="${i.id}" data-k="peso" value="${Number(i.peso)||0}"></div><label class="check-row"><input type="checkbox" data-list="inv" data-lid="${i.id}" data-k="equipado" ${i.equipado?'checked':''}> Equipado</label></div>
+          <div class="grid g2" style="margin-top:8px"><div class="field"><label>Peso / espaços</label><input type="number" min="0" step="0.5" data-list="inv" data-lid="${esc(i.id)}" data-k="peso" value="${Number(i.peso)||0}"></div><label class="check-row"><input type="checkbox" data-list="inv" data-lid="${esc(i.id)}" data-k="equipado" ${i.equipado?'checked':''}> Equipado</label></div>
           <div class="field" style="margin-top:10px"><label>Descrição</label>
-            <textarea data-list="inv" data-lid="${i.id}" data-k="desc" rows="2" placeholder="Detalhes, efeitos, onde está guardado…">${esc(i.desc)}</textarea></div>
+            <textarea data-list="inv" data-lid="${esc(i.id)}" data-k="desc" rows="2" placeholder="Detalhes, efeitos, onde está guardado…">${esc(i.desc)}</textarea></div>
         </div>
         <button class="btn sm danger" data-kan-action="item-delete" data-kan-list="inv" data-kan-id="${esc(i.id)}" aria-label="Remover ${esc(i.nome || 'item')}">×</button>
       </div>`;
@@ -996,11 +996,11 @@ function paneAtaques(c) {
   return `<div class="panel">
     <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><div><h2>Ações e testes</h2><p class="hint">Cadastre ações fictícias da ficha e faça rolagens rápidas. Os valores são editáveis e não substituem as regras da mesa.</p></div><button class="btn primary" data-kan-action="item-add-attacks">＋ Nova ação</button></div>
     ${(c.ataques||[]).length ? c.ataques.map(a=>`<div class="list-item" style="align-items:flex-start"><div class="li-body">
-      <div class="grid g3"><div class="field"><label>Nome da ação</label><input data-list="ataques" data-lid="${a.id}" data-k="nome" value="${esc(a.nome)}" placeholder="Ex.: ação especial"></div>
-      <div class="field"><label>Perícia / teste</label><select data-list="ataques" data-lid="${a.id}" data-k="pericia">${PERICIAS.map(p=>`<option ${a.pericia===p[0]?'selected':''}>${esc(p[0])}</option>`).join('')}</select></div>
-      <div class="field"><label>Bônus adicional</label><input type="number" data-list="ataques" data-lid="${a.id}" data-k="bonus" value="${Number(a.bonus)||0}"></div></div>
-      <div class="grid g3" style="margin-top:8px"><div class="field"><label>Dados de efeito (opcional)</label><input data-list="ataques" data-lid="${a.id}" data-k="dado" value="${esc(a.dado||'1d6')}" placeholder="Ex.: 2d6+2"></div><div class="field"><label>Faixa especial / crítico</label><input data-list="ataques" data-lid="${a.id}" data-k="critico" value="${esc(a.critico||'20')}"></div><div class="field"><label>Alcance (texto livre)</label><input data-list="ataques" data-lid="${a.id}" data-k="alcance" value="${esc(a.alcance||'')}"></div></div>
-      <div class="field" style="margin-top:8px"><label>Observações</label><textarea rows="2" data-list="ataques" data-lid="${a.id}" data-k="desc">${esc(a.desc||'')}</textarea></div>
+      <div class="grid g3"><div class="field"><label>Nome da ação</label><input data-list="ataques" data-lid="${esc(a.id)}" data-k="nome" value="${esc(a.nome)}" placeholder="Ex.: ação especial"></div>
+      <div class="field"><label>Perícia / teste</label><select data-list="ataques" data-lid="${esc(a.id)}" data-k="pericia">${PERICIAS.map(p=>`<option ${a.pericia===p[0]?'selected':''}>${esc(p[0])}</option>`).join('')}</select></div>
+      <div class="field"><label>Bônus adicional</label><input type="number" data-list="ataques" data-lid="${esc(a.id)}" data-k="bonus" value="${Number(a.bonus)||0}"></div></div>
+      <div class="grid g3" style="margin-top:8px"><div class="field"><label>Dados de efeito (opcional)</label><input data-list="ataques" data-lid="${esc(a.id)}" data-k="dado" value="${esc(a.dado||'1d6')}" placeholder="Ex.: 2d6+2"></div><div class="field"><label>Faixa especial / crítico</label><input data-list="ataques" data-lid="${esc(a.id)}" data-k="critico" value="${esc(a.critico||'20')}"></div><div class="field"><label>Alcance (texto livre)</label><input data-list="ataques" data-lid="${esc(a.id)}" data-k="alcance" value="${esc(a.alcance||'')}"></div></div>
+      <div class="field" style="margin-top:8px"><label>Observações</label><textarea rows="2" data-list="ataques" data-lid="${esc(a.id)}" data-k="desc">${esc(a.desc||'')}</textarea></div>
       <div class="row" style="gap:7px;margin-top:8px;flex-wrap:wrap"><button class="btn sm primary" data-kan-action="action-roll" data-kan-id="${esc(a.id)}">Rolar teste</button><button class="btn sm" data-kan-action="action-effect-roll" data-kan-id="${esc(a.id)}">Rolar dados de efeito</button></div>
     </div><button class="btn sm danger" data-kan-action="item-delete" data-kan-list="ataques" data-kan-id="${esc(a.id)}">×</button></div>`).join('') : `<div class="empty"><b>Nenhuma ação cadastrada</b>Adicione ações e testes personalizados para este agente.</div>`}
     <div id="actionRollOut"></div>
@@ -1034,15 +1034,15 @@ function paneRit(c) {
       return `<div class="list-item">
         <div class="li-body">
           <div class="grid g3" style="gap:10px">
-            <div class="field" style="grid-column:span 1"><label>Nome</label><input data-list="rit" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome do ritual"></div>
+            <div class="field" style="grid-column:span 1"><label>Nome</label><input data-list="rit" data-lid="${esc(i.id)}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome do ritual"></div>
             <div class="field"><label>Elemento</label>
-              <select data-list="rit" data-lid="${i.id}" data-k="elemento">
+              <select data-list="rit" data-lid="${esc(i.id)}" data-k="elemento">
                 ${ELEMENTOS.map(v => `<option value="${v}"${i.elemento === v ? ' selected' : ''}>${v}</option>`).join('')}
               </select></div>
-            <div class="field"><label>Custo de PE</label><input type="number" min="0" data-list="rit" data-lid="${i.id}" data-k="pe" value="${Number(i.pe) || 0}"></div>
+            <div class="field"><label>Custo de PE</label><input type="number" min="0" data-list="rit" data-lid="${esc(i.id)}" data-k="pe" value="${Number(i.pe) || 0}"></div>
           </div>
           <div class="field" style="margin-top:10px"><label>Descrição</label>
-            <textarea data-list="rit" data-lid="${i.id}" data-k="desc" rows="2" placeholder="Efeito, alcance, resistência…">${esc(i.desc)}</textarea></div>
+            <textarea data-list="rit" data-lid="${esc(i.id)}" data-k="desc" rows="2" placeholder="Efeito, alcance, resistência…">${esc(i.desc)}</textarea></div>
         </div>
         <button class="btn sm danger" data-kan-action="item-delete" data-kan-list="rit" data-kan-id="${esc(i.id)}" aria-label="Remover ${esc(i.nome || 'ritual')}">×</button>
       </div>`;
@@ -1061,8 +1061,8 @@ function paneHab(c) {
     ${antigas.map(function (i) {
       return `<div class="list-item">
         <div class="li-body">
-          <div class="field"><label>Nome</label><input data-list="rit" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome da habilidade"></div>
-          <div class="field" style="margin-top:10px"><label>Descrição</label><textarea data-list="rit" data-lid="${i.id}" data-k="desc" rows="2" placeholder="Efeito da habilidade…">${esc(i.desc)}</textarea></div>
+          <div class="field"><label>Nome</label><input data-list="rit" data-lid="${esc(i.id)}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome da habilidade"></div>
+          <div class="field" style="margin-top:10px"><label>Descrição</label><textarea data-list="rit" data-lid="${esc(i.id)}" data-k="desc" rows="2" placeholder="Efeito da habilidade…">${esc(i.desc)}</textarea></div>
           <div class="hint">Registro antigo</div>
         </div>
         <button class="btn sm danger" data-kan-action="item-delete" data-kan-list="rit" data-kan-id="${esc(i.id)}">×</button>
@@ -1071,9 +1071,9 @@ function paneHab(c) {
     ${c.hab.length ? c.hab.map(function (i) {
       return `<div class="list-item">
         <div class="li-body">
-          <div class="field"><label>Nome</label><input data-list="hab" data-lid="${i.id}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome da habilidade"></div>
+          <div class="field"><label>Nome</label><input data-list="hab" data-lid="${esc(i.id)}" data-k="nome" value="${esc(i.nome)}" placeholder="Nome da habilidade"></div>
           <div class="field" style="margin-top:10px"><label>Descrição</label>
-            <textarea data-list="hab" data-lid="${i.id}" data-k="desc" rows="2" placeholder="O que ela faz na mesa…">${esc(i.desc)}</textarea></div>
+            <textarea data-list="hab" data-lid="${esc(i.id)}" data-k="desc" rows="2" placeholder="O que ela faz na mesa…">${esc(i.desc)}</textarea></div>
         </div>
         <button class="btn sm danger" data-kan-action="item-delete" data-kan-list="hab" data-kan-id="${esc(i.id)}" aria-label="Remover ${esc(i.nome || 'habilidade')}">×</button>
       </div>`;
@@ -1618,13 +1618,13 @@ function campPaneSessoes(k) {
     ${list.length ? list.map(function (s) {
       return `<div class="list-item" style="flex-direction:column;align-items:stretch">
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
-          <div class="field" style="width:86px"><label>Nº</label><input type="number" min="1" data-list="sessoes" data-lid="${s.id}" data-k="num" value="${s.num}"></div>
-          <div class="field" style="width:150px"><label>Data</label><input type="date" data-list="sessoes" data-lid="${s.id}" data-k="data" value="${esc(s.data)}"></div>
-          <div class="field" style="flex:1;min-width:160px"><label>Título</label><input data-list="sessoes" data-lid="${s.id}" data-k="titulo" value="${esc(s.titulo)}" placeholder="O que aconteceu"></div>
+          <div class="field" style="width:86px"><label>Nº</label><input type="number" min="1" data-list="sessoes" data-lid="${esc(s.id)}" data-k="num" value="${s.num}"></div>
+          <div class="field" style="width:150px"><label>Data</label><input type="date" data-list="sessoes" data-lid="${esc(s.id)}" data-k="data" value="${esc(s.data)}"></div>
+          <div class="field" style="flex:1;min-width:160px"><label>Título</label><input data-list="sessoes" data-lid="${esc(s.id)}" data-k="titulo" value="${esc(s.titulo)}" placeholder="O que aconteceu"></div>
           <button class="btn sm danger" data-kan-action="camp-delete-session" data-kan-id="${kanJsArg(s.id)}" aria-label="Remover sessão">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Resumo / acontecimentos</label>
-          <textarea rows="3" data-list="sessoes" data-lid="${s.id}" data-k="resumo" placeholder="Investigação, combates, pistas...">${esc(s.resumo)}</textarea></div>
+          <textarea rows="3" data-list="sessoes" data-lid="${esc(s.id)}" data-k="resumo" placeholder="Investigação, combates, pistas...">${esc(s.resumo)}</textarea></div>
       </div>`;
     }).join('') : `<div class="empty"><b>Nenhuma sessão registrada</b>Comece pela primeira sessão da campanha.</div>`}
   </div>`;
@@ -1659,12 +1659,12 @@ function campPaneNpcs(k) {
     ${(k.npcs || []).length ? k.npcs.map(function (n) {
       return `<div class="list-item" style="flex-direction:column;align-items:stretch">
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
-          <div class="field" style="flex:1;min-width:150px"><label>Nome</label><input data-list="npcs" data-lid="${n.id}" data-k="nome" value="${esc(n.nome)}"></div>
-          <div class="field" style="flex:1;min-width:150px"><label>Papel</label><input data-list="npcs" data-lid="${n.id}" data-k="papel" value="${esc(n.papel)}" placeholder="Testemunha, cultista, contato..."></div>
+          <div class="field" style="flex:1;min-width:150px"><label>Nome</label><input data-list="npcs" data-lid="${esc(n.id)}" data-k="nome" value="${esc(n.nome)}"></div>
+          <div class="field" style="flex:1;min-width:150px"><label>Papel</label><input data-list="npcs" data-lid="${esc(n.id)}" data-k="papel" value="${esc(n.papel)}" placeholder="Testemunha, cultista, contato..."></div>
           <button class="btn sm danger" data-kan-action="camp-delete-npc" data-kan-id="${kanJsArg(n.id)}" aria-label="Remover NPC">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Descrição / o que sabe</label>
-          <textarea rows="2" data-list="npcs" data-lid="${n.id}" data-k="desc">${esc(n.desc)}</textarea></div>
+          <textarea rows="2" data-list="npcs" data-lid="${esc(n.id)}" data-k="desc">${esc(n.desc)}</textarea></div>
       </div>`;
     }).join('') : `<div class="empty"><b>Nenhum NPC</b>Registre quem os agentes vão encontrar.</div>`}
   </div>`;
@@ -1699,14 +1699,14 @@ function campPaneObj(k) {
       return `<div class="list-item" style="flex-direction:column;align-items:stretch">
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
           <div class="check-row" style="padding-bottom:8px">
-            <input type="checkbox" id="obj_${o.id}" data-list="objetivos" data-lid="${o.id}" data-k="feito" ${o.feito ? 'checked' : ''}>
-            <label for="obj_${o.id}" style="${o.feito ? 'text-decoration:line-through;color:var(--txt3)' : ''}">Concluído</label>
+            <input type="checkbox" id="obj_${esc(o.id)}" data-list="objetivos" data-lid="${esc(o.id)}" data-k="feito" ${o.feito ? 'checked' : ''}>
+            <label for="obj_${esc(o.id)}" style="${o.feito ? 'text-decoration:line-through;color:var(--txt3)' : ''}">Concluído</label>
           </div>
-          <div class="field" style="flex:1;min-width:170px"><label>Objetivo</label><input data-list="objetivos" data-lid="${o.id}" data-k="txt" value="${esc(o.txt)}"></div>
+          <div class="field" style="flex:1;min-width:170px"><label>Objetivo</label><input data-list="objetivos" data-lid="${esc(o.id)}" data-k="txt" value="${esc(o.txt)}"></div>
           <button class="btn sm danger" data-kan-action="camp-delete-object" data-kan-id="${kanJsArg(o.id)}" aria-label="Remover objetivo">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Detalhes</label>
-          <textarea rows="2" data-list="objetivos" data-lid="${o.id}" data-k="desc">${esc(o.desc)}</textarea></div>
+          <textarea rows="2" data-list="objetivos" data-lid="${esc(o.id)}" data-k="desc">${esc(o.desc)}</textarea></div>
       </div>`;
     }).join('') : `<div class="empty"><b>Nenhum objetivo</b>O que os agentes precisam descobrir ou impedir?</div>`}
   </div>`;
@@ -1738,13 +1738,13 @@ function campPaneBest(k) {
       return `<div class="crea-card">
         ${b.foto ? `<img src="${esc(kanSafeImageUrl(b.foto))}" alt="">` : ''}
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
-          <div class="field" style="flex:1;min-width:150px"><label>Nome da criatura</label><input data-list="bestiario" data-lid="${b.id}" data-k="nome" value="${esc(b.nome)}"></div>
-          <div class="field" style="width:76px"><label>VD</label><input data-list="bestiario" data-lid="${b.id}" data-k="vd" value="${esc(b.vd)}"></div>
-          <div class="field" style="width:90px"><label>PV</label><input data-list="bestiario" data-lid="${b.id}" data-k="pv" value="${esc(b.pv)}"></div>
-          <div class="field" style="width:90px"><label>Defesa</label><input data-list="bestiario" data-lid="${b.id}" data-k="def" value="${esc(b.def)}"></div>
+          <div class="field" style="flex:1;min-width:150px"><label>Nome da criatura</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="nome" value="${esc(b.nome)}"></div>
+          <div class="field" style="width:76px"><label>VD</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="vd" value="${esc(b.vd)}"></div>
+          <div class="field" style="width:90px"><label>PV</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="pv" value="${esc(b.pv)}"></div>
+          <div class="field" style="width:90px"><label>Defesa</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="def" value="${esc(b.def)}"></div>
           <button class="btn sm danger" data-kan-action="camp-delete-creature" data-kan-id="${kanJsArg(b.id)}" aria-label="Remover criatura">×</button>
         </div>
-        <div class="grid g3" style="margin-top:8px"><div class="field"><label>Deslocamento</label><input data-list="bestiario" data-lid="${b.id}" data-k="desloc" value="${esc(b.desloc||'')}"></div><div class="field"><label>Sentidos / percepção</label><input data-list="bestiario" data-lid="${b.id}" data-k="sentidos" value="${esc(b.sentidos||'')}"></div><div class="field"><label>Resistências</label><input data-list="bestiario" data-lid="${b.id}" data-k="resistencias" value="${esc(b.resistencias||'')}"></div></div><div class="field" style="margin-top:8px"><label>Ações e características (texto livre)</label><textarea rows="3" data-list="bestiario" data-lid="${b.id}" data-k="acoes">${esc(b.acoes||'')}</textarea></div><div class="field" style="margin-top:8px"><label>Descrição / notas</label><textarea rows="2" data-list="bestiario" data-lid="${b.id}" data-k="desc">${esc(b.desc)}</textarea></div>
+        <div class="grid g3" style="margin-top:8px"><div class="field"><label>Deslocamento</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="desloc" value="${esc(b.desloc||'')}"></div><div class="field"><label>Sentidos / percepção</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="sentidos" value="${esc(b.sentidos||'')}"></div><div class="field"><label>Resistências</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="resistencias" value="${esc(b.resistencias||'')}"></div></div><div class="field" style="margin-top:8px"><label>Ações e características (texto livre)</label><textarea rows="3" data-list="bestiario" data-lid="${esc(b.id)}" data-k="acoes">${esc(b.acoes||'')}</textarea></div><div class="field" style="margin-top:8px"><label>Descrição / notas</label><textarea rows="2" data-list="bestiario" data-lid="${esc(b.id)}" data-k="desc">${esc(b.desc)}</textarea></div>
         <div class="row" style="gap:8px;margin-top:8px">
           <label class="file-btn btn sm">${b.foto ? 'Trocar imagem' : 'Adicionar imagem'}<input type="file" accept="image/*" data-kan-change="photo-creature" data-kan-id="${kanJsArg(k.id)}" data-kan-key="${kanJsArg(b.id)}"></label>
           ${b.foto ? `<button class="btn sm ghost" data-kan-action="camp-creature-photo-remove" data-kan-id="${kanJsArg(k.id)}" data-kan-key="${kanJsArg(b.id)}">Remover imagem</button>` : ''}
@@ -2353,7 +2353,7 @@ function exportCharModal() {
   openModal(`<h2>Exportar ficha</h2>
     <div class="msub">Escolha o agente. O arquivo .json pode ser importado por outra pessoa.</div>
     <div class="field"><label for="exChar">Agente</label><select id="exChar">
-      ${DB.chars.map(function (c) { return `<option value="${c.id}">${esc(c.name)}</option>`; }).join('')}
+      ${DB.chars.map(function (c) { return `<option value="${esc(c.id)}">${esc(c.name)}</option>`; }).join('')}
     </select></div>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button>
       <button class="btn primary" data-kan-action="data-export-char-confirm">Baixar ficha</button></div>`);
