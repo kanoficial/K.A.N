@@ -98,6 +98,31 @@ assert.equal(imported.nested.id, 'id_ruim_');
 
 assert.equal({}.polluted, undefined);
 
+const tombstoneStorage = new Map();
+const tombstoneSandbox = {
+  KMS_CURRENT_USER: {id:'user-a', user_metadata:{kan_deleted_char_ids:['remote-a']}},
+  localStorage: {
+    getItem:key=>tombstoneStorage.has(key)?tombstoneStorage.get(key):null,
+    setItem:(key,value)=>tombstoneStorage.set(key,String(value))
+  }
+};
+vm.createContext(tombstoneSandbox);
+vm.runInContext(
+  extractOnlineFunction('kmsDeletedStorageKey') + ';' +
+  extractOnlineFunction('kmsDeletedIds'),
+  tombstoneSandbox
+);
+assert.equal(tombstoneSandbox.kmsDeletedStorageKey('char'), 'kan_deleted_char_ids:user-a');
+assert.equal(tombstoneSandbox.kmsDeletedStorageKey('camp', {id:'user-b'}), 'kan_deleted_campaign_ids:user-b');
+assert.equal(tombstoneSandbox.kmsDeletedStorageKey('char', 'Jogador'), 'kan_deleted_char_ids:local:jogador');
+assert.equal(tombstoneSandbox.kmsDeletedStorageKey('char', null), 'kan_deleted_char_ids');
+tombstoneStorage.set('kan_deleted_char_ids:user-a', JSON.stringify(['local:a']));
+tombstoneStorage.set('kan_deleted_char_ids:user-b', JSON.stringify(['local:b']));
+const userADeleted = Array.from(tombstoneSandbox.kmsDeletedIds('char'));
+assert.deepEqual(userADeleted.sort(), ['local:a','remote-a']);
+tombstoneSandbox.KMS_CURRENT_USER = {id:'user-b', user_metadata:{}};
+assert.deepEqual(Array.from(tombstoneSandbox.kmsDeletedIds('char')), ['local:b']);
+
 const authSandbox = {};
 vm.createContext(authSandbox);
 vm.runInContext(extractOnlineFunction('kmsFriendlyAuthError') + ';' + extractOnlineFunction('kmsCloudConflict'), authSandbox);
