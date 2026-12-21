@@ -112,3 +112,22 @@ jobs:
 
           print("Manifesto PWA e arquivos do app shell: verificações aprovadas.")
           PY
+
+      - name: Bloquear handlers inline criados por JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          files = [Path("index.html"), *Path("assets/js").glob("*.js")]
+          violations = []
+          for path in files:
+              source = path.read_text(encoding="utf-8")
+              if re.search(r"""setAttribute\s*\(\s*(['"])on[a-z]+\1""", source, re.I):
+                  violations.append(f"{path}: criação de atributo de evento inline")
+              if re.search(r"""javascript\s*:""", source, re.I):
+                  violations.append(f"{path}: URL javascript:")
+          if violations:
+              raise SystemExit("\n".join(violations))
+          print("Nenhum handler inline ou URL javascript: encontrado.")
+          PY
