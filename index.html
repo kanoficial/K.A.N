@@ -1565,7 +1565,7 @@ function paneIdent(c) {
         <div class="row" style="flex-wrap:nowrap">
           ${c.foto ? `<img class="avatar" src="${esc(c.foto)}" alt="">` : `<div class="avatar-ph">${esc((c.name || '?').slice(0, 1).toUpperCase())}</div>`}
           <label class="btn sm file-btn" style="margin-left:8px">Escolher foto
-            <input type="file" accept="image/*" onchange="pickPhoto(this,'char','${c.id}')" aria-label="Escolher foto do agente">
+            <input type="file" accept="image/*" data-kan-change="photo-char" data-kan-id="${kanJsArg(c.id)}" aria-label="Escolher foto do agente">
           </label>
           ${c.foto ? `<button class="btn sm ghost" data-kan-action="char-photo-remove" data-kan-id="${esc(c.id)}">Remover</button>` : ''}
         </div>
@@ -2079,7 +2079,7 @@ function renderCamps() {
       <div class="sub">${list.length} campanha${list.length === 1 ? '' : 's'} neste navegador</div></div>
     <div class="actions">
       <button class="btn primary" data-kan-action="camp-create">＋ Nova campanha</button>
-      <label class="file-btn btn">Importar campanha<input type="file" accept=".json,application/json" onchange="importCamp(this)"></label>
+      <label class="file-btn btn">Importar campanha<input type="file" accept=".json,application/json" data-kan-change="import-campaign"></label>
       <button class="btn ghost" data-kan-action="nav-data">Backup</button>
     </div>
   </div>
@@ -2285,7 +2285,7 @@ async function kmsRefreshCampaignMembers(){
   if(!rows.length){box.innerHTML='<div class="empty">Nenhum participante listado ainda.</div>';return;}
   box.innerHTML=rows.map(m=>{
     const name=m.display_name||'Jogador';
-    const avatar=m.avatar_url?'<img class="kms-member-avatar" src="'+esc(m.avatar_url)+'" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':'';
+    const avatar=m.avatar_url?'<img class="kms-member-avatar" src="'+esc(m.avatar_url)+'" alt="" data-kan-error="fallback-next-sibling">':'';
     const initial=esc(String(name).trim().slice(0,1).toUpperCase()||'J');
     return '<div class="list-item kms-member-row"><div class="kms-member-avatar-wrap">'+avatar+'<span class="kms-member-avatar-fallback" '+(m.avatar_url?'hidden':'')+'>'+initial+'</span></div><div class="li-body"><b>'+esc(name)+'</b><div class="li-sub">'+(m.role==='gm'?'Mestre':'Jogador')+(m.character_name?' · Agente: '+esc(m.character_name):' · Ainda não escolheu um agente')+'</div></div><span class="tag">'+(m.character_name?'Agente vinculado':'Participante')+'</span></div>';
   }).join('');
@@ -2341,7 +2341,7 @@ function campPaneInfo(k) {
       ${k.capa ? `<img class="cover" src="${esc(k.capa)}" alt="">
         <div class="actions" style="margin-bottom:12px"><button class="btn sm danger" data-kan-action="camp-photo-remove" data-kan-id="${kanJsArg(k.id)}">Remover capa</button></div>` : `<div class="cover-ph">${esc((k.name || '?').slice(0, 1).toUpperCase())}</div>`}
       <div class="row" style="gap:8px;flex-wrap:wrap">
-        <label class="file-btn btn sm">Trocar capa<input type="file" accept="image/*" onchange="pickPhoto(this,'camp','${k.id}')"></label>
+        <label class="file-btn btn sm">Trocar capa<input type="file" accept="image/*" data-kan-change="photo-campaign" data-kan-id="${kanJsArg(k.id)}"></label>
       </div>
       <div class="divider"></div>
       <h3>Agentes vinculados</h3>
@@ -2544,7 +2544,7 @@ function campPaneBest(k) {
         </div>
         <div class="grid g3" style="margin-top:8px"><div class="field"><label>Deslocamento</label><input data-list="bestiario" data-lid="${b.id}" data-k="desloc" value="${esc(b.desloc||'')}"></div><div class="field"><label>Sentidos / percepção</label><input data-list="bestiario" data-lid="${b.id}" data-k="sentidos" value="${esc(b.sentidos||'')}"></div><div class="field"><label>Resistências</label><input data-list="bestiario" data-lid="${b.id}" data-k="resistencias" value="${esc(b.resistencias||'')}"></div></div><div class="field" style="margin-top:8px"><label>Ações e características (texto livre)</label><textarea rows="3" data-list="bestiario" data-lid="${b.id}" data-k="acoes">${esc(b.acoes||'')}</textarea></div><div class="field" style="margin-top:8px"><label>Descrição / notas</label><textarea rows="2" data-list="bestiario" data-lid="${b.id}" data-k="desc">${esc(b.desc)}</textarea></div>
         <div class="row" style="gap:8px;margin-top:8px">
-          <label class="file-btn btn sm">${b.foto ? 'Trocar imagem' : 'Adicionar imagem'}<input type="file" accept="image/*" onchange="pickPhoto(this,'creature','${k.id}','${b.id}')"></label>
+          <label class="file-btn btn sm">${b.foto ? 'Trocar imagem' : 'Adicionar imagem'}<input type="file" accept="image/*" data-kan-change="photo-creature" data-kan-id="${kanJsArg(k.id)}" data-kan-key="${kanJsArg(b.id)}"></label>
           ${b.foto ? `<button class="btn sm ghost" data-kan-action="camp-creature-photo-remove" data-kan-id="${kanJsArg(k.id)}" data-kan-key="${kanJsArg(b.id)}">Remover imagem</button>` : ''}
         </div>
       </div>`;
@@ -3041,7 +3041,7 @@ function renderData() {
       <p class="hint">Baixa um arquivo .json com todas as fichas, campanhas e ferramentas. Guarde no Drive ou mande no grupo da mesa.</p>
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
         <button class="btn primary" data-kan-action="data-export-all">Exportar backup</button>
-        <label class="file-btn btn">Importar backup<input type="file" accept=".json,application/json" onchange="importAll(this)"></label>
+        <label class="file-btn btn">Importar backup<input type="file" accept=".json,application/json" data-kan-change="import-all"></label>
       </div>
       <div class="divider"></div>
       <div class="stat-row" style="margin:0">
@@ -4154,7 +4154,7 @@ function kmsOpenProfile(){
   const html='<div class="modal-head"><div><div class="eyebrow">CONTA K.A.N</div><h2>Meu perfil</h2></div><button class="btn ghost sm" type="button" data-kan-action="modal-close">×</button></div>'+
   '<div class="panel"><img id="profileAvatarPreview" class="profile-avatar-preview" src="'+esc(avatar)+'" alt="Foto de perfil" '+(avatar?'':'hidden')+'>'+
   '<div id="profileAvatarFallback" class="profile-avatar-preview" style="display:'+(avatar?'none':'flex')+';align-items:center;justify-content:center;font-size:30px;color:var(--txt3)">◉</div>'+
-  '<div class="profile-upload"><label class="btn sm" for="profileAvatarFile">Escolher foto</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="kmsProfileFileChanged(event)"></div>'+
+  '<div class="profile-upload"><label class="btn sm" for="profileAvatarFile">Escolher foto</label><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" data-kan-change="profile-file"></div>'+
   '<p class="profile-help">Imagem quadrada recomendada. A foto será reduzida para caber no perfil.</p>'+
   '<div class="field" style="margin-top:18px"><label for="profileDisplayName">Nome exibido</label><input id="profileDisplayName" maxlength="32" value="'+esc(name)+'" placeholder="Como você quer aparecer"></div>'+
   '<div class="field" style="margin-top:12px"><label for="profileBio">Sobre mim</label><textarea id="profileBio" maxlength="160" placeholder="Uma pequena descrição (opcional)">'+esc(bio)+'</textarea></div>'+
@@ -4602,7 +4602,7 @@ function boardRenderExtensions(){
     const type=m.type||'notes';
     let body='';
     if(type==='counter')body='<div class="row" style="align-items:center;gap:8px"><button class="btn sm" data-kan-action="board-extension-counter-minus" data-kan-id="'+kanJsArg(m.id)+'">−</button><strong style="font-size:22px;min-width:48px;text-align:center">'+(Number(m.count)||0)+'</strong><button class="btn sm primary" data-kan-action="board-extension-counter-plus" data-kan-id="'+kanJsArg(m.id)+'">＋</button><button class="btn sm" data-kan-action="board-extension-counter-reset" data-kan-id="'+kanJsArg(m.id)+'">Zerar</button></div>';
-    else if(type==='checklist')body='<div class="row" style="gap:6px"><input id="boardExtItem_'+esc(m.id)+'" class="input" maxlength="160" placeholder="Nova tarefa"><button class="btn sm primary" data-kan-action="board-extension-item-add" data-kan-id="'+kanJsArg(m.id)+'">Adicionar</button></div><div>'+(Array.isArray(m.items)?m.items.map(it=>'<div class="row" style="justify-content:space-between;gap:8px"><label><input type="checkbox" '+(it.done?'checked':'')+' onchange="boardToggleExtensionItem('+kanJsArg(m.id)+','+kanJsArg(it.id)+')"> '+esc(it.text)+'</label><button class="btn sm danger" data-kan-action="board-extension-item-delete" data-kan-id="'+kanJsArg(m.id)+'" data-kan-key="'+kanJsArg(it.id)+'">×</button></div>').join(''):'')+'</div>';
+    else if(type==='checklist')body='<div class="row" style="gap:6px"><input id="boardExtItem_'+esc(m.id)+'" class="input" maxlength="160" placeholder="Nova tarefa"><button class="btn sm primary" data-kan-action="board-extension-item-add" data-kan-id="'+kanJsArg(m.id)+'">Adicionar</button></div><div>'+(Array.isArray(m.items)?m.items.map(it=>'<div class="row" style="justify-content:space-between;gap:8px"><label><input type="checkbox" '+(it.done?'checked':'')+' data-kan-change="board-extension-item-toggle" data-kan-id="'+kanJsArg(m.id)+'" data-kan-key="'+kanJsArg(it.id)+'"> '+esc(it.text)+'</label><button class="btn sm danger" data-kan-action="board-extension-item-delete" data-kan-id="'+kanJsArg(m.id)+'" data-kan-key="'+kanJsArg(it.id)+'">×</button></div>').join(''):'')+'</div>';
     else body='<textarea id="boardExtNote_'+esc(m.id)+'" class="input" rows="4" maxlength="5000" placeholder="Escreva anotações para este módulo...">'+esc(m.content||'')+'</textarea><button class="btn sm primary" style="margin-top:6px" data-kan-action="board-extension-note-save" data-kan-id="'+kanJsArg(m.id)+'">Salvar anotações</button>';
     return '<div class="board-library-item"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(m.name)+'</b><span class="tag">Ativo · '+(type==='counter'?'Contador':type==='checklist'?'Lista':'Anotações')+'</span></div><p>'+esc(m.description||'Sem descrição.')+'</p>'+body+'<div class="row" style="gap:7px;margin-top:8px"><button class="btn sm" data-kan-action="board-toggle-extension" data-kan-id="'+kanJsArg(m.id)+'">Desativar</button><button class="btn sm danger" data-kan-action="board-extension-delete" data-kan-id="'+kanJsArg(m.id)+'">Excluir</button></div></div>';
   };
@@ -4755,7 +4755,7 @@ function threatIllustration(t){
 function img(t){return 'https://crisordemparanormal.com/img/creatures/'+t.slug+'-profile.webp';}
 function threatArt(t,detail){
  var cls=detail?'threat-detail-art':'threat-card-art';
- return '<div class="'+cls+' threat-photo"><img src="'+img(t)+'" alt="'+safe(t.nome)+'" loading="lazy" onerror="this.parentNode.classList.add(\'image-unavailable\');this.remove()"></div>';
+ return '<div class="'+cls+' threat-photo"><img src="'+img(t)+'" alt="'+safe(t.nome)+'" loading="lazy" data-kan-error="remove-unavailable-image"></div>';
 }
 function safe(v){return esc(String(v));}
 function threatElements(t){
@@ -5260,6 +5260,31 @@ window.openThreatSheet=function(id){
 
 
 <script>
+/* Delegação de uploads, importação e falhas de imagem. */
+document.addEventListener('change', function (event) {
+  const el = event.target;
+  if (!el) return;
+  const action = el.dataset && el.dataset.kanChange;
+  if (action === 'photo-char') pickPhoto(el,'char',el.dataset.kanId);
+  else if (action === 'photo-campaign') pickPhoto(el,'camp',el.dataset.kanId);
+  else if (action === 'photo-creature') pickPhoto(el,'creature',el.dataset.kanId,el.dataset.kanKey);
+  else if (action === 'import-campaign') importCamp(el);
+  else if (action === 'import-all') importAll(el);
+  else if (action === 'profile-file') kmsProfileFileChanged(event);
+  else if (action === 'board-extension-item-toggle') boardToggleExtensionItem(el.dataset.kanId,el.dataset.kanKey);
+});
+document.addEventListener('error', function (event) {
+  const el = event.target;
+  if (!el || !el.dataset) return;
+  if (el.dataset.kanError === 'fallback-next-sibling') {
+    el.hidden = true;
+    if (el.nextElementSibling) el.nextElementSibling.hidden = false;
+  } else if (el.dataset.kanError === 'remove-unavailable-image') {
+    if (el.parentNode) el.parentNode.classList.add('image-unavailable');
+    el.remove();
+  }
+}, true);
+
 /* Delegação dos campos de arquivos, filtros e formulários. */
 document.addEventListener('change', function (event) {
   const el = event.target;
