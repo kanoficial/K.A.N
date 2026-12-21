@@ -2659,7 +2659,7 @@ function boardRenderPlayers(){
   const ordered=Array.from(players.values()).sort((a,b)=>String(a.display_name||'Jogador').localeCompare(String(b.display_name||'Jogador'),'pt-BR'));
   const masterId=current?.ownerId?String(current.ownerId):null;
   count.textContent=String(ordered.length);
-  list.innerHTML=ordered.length?ordered.map(p=>'<div class="board-player"><span class="board-player-dot"></span><span class="board-player-name">'+esc(p.display_name||'Jogador')+(String(p.user_id)===masterId?' <span class="board-master-mark" title="Mestre da campanha">M</span>':'')+(String(p.user_id)===selfId?' (você)':'')+(p.local_only?' · aguardando conexão':'')+'</span></div>').join(''):'<div class="board-players-empty">Ninguém conectado ainda.</div>';
+  list.innerHTML=ordered.length?ordered.map(p=>'<div class="board-player"><span class="board-player-dot"></span><span class="board-player-name">'+esc(p.display_name||'Jogador')+(String(p.user_id)===masterId?' <span class="board-master-mark" title="Mestre da campanha">M</span>':'')+(String(p.user_id)===selfId?' (você)':'')+(p.local_only?' · aguardando conexão':'')+'</span></div>').join(''):(!KMS_CURRENT_USER?'<div class="board-players-empty">Entre na sua conta para ver quem está conectado.</div>':'<div class="board-players-empty">Ninguém conectado ainda.</div>');
 }
 async function boardStartRealtime(){
   const k=boardCamp();if(!k||!KMS_CURRENT_USER)return;
