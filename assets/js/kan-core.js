@@ -2668,7 +2668,14 @@ async function boardStartRealtime(){
   const campaignId=k.remoteId;
   BOARD_RT_LAST_REMOTE=0;
   const {error:accessError}=await kmsCloud.rpc('get_campaign_members',{p_campaign_id:campaignId});
-  if(accessError)throw new Error('Esta conta não está vinculada à campanha. Peça ao mestre um convite e entre usando esta conta.');
+  if(accessError){
+    console.warn('Falha ao confirmar acesso à campanha:',accessError);
+    const detail=String(accessError.message||'').trim();
+    if(/não tem acesso|não é mestre nem participante|not authorized/i.test(detail)){
+      throw new Error('Esta conta não está vinculada à campanha. Peça ao mestre um convite e entre usando esta conta.');
+    }
+    throw new Error('Não foi possível confirmar o acesso à campanha: '+(detail||'erro ao consultar participantes'));
+  }
   const applyRemote=row=>{
     if(!row||!row.state)return;
     const current=boardCamp();if(!current||current.remoteId!==campaignId)return;
