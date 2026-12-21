@@ -3,6 +3,30 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const source = fs.readFileSync('assets/js/kan-core.js', 'utf8');
+const onlineSource = fs.readFileSync('assets/js/kan-online.js', 'utf8');
+
+
+function extractOnlineFunction(name) {
+  const start = onlineSource.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, 'Função online não encontrada: ' + name);
+  const brace = onlineSource.indexOf('{', start);
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  for (let i = brace; i < onlineSource.length; i++) {
+    const ch = onlineSource[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === '{') depth++;
+    if (ch === '}' && --depth === 0) return onlineSource.slice(start, i + 1);
+  }
+  throw new Error('Função online sem fechamento: ' + name);
+}
 
 function extractFunction(name) {
   const start = source.indexOf('function ' + name + '(');
@@ -73,6 +97,15 @@ assert.equal('inviteCode' in imported, false);
 assert.equal(imported.nested.id, 'id_ruim_');
 
 assert.equal({}.polluted, undefined);
+
+const authSandbox = {};
+vm.createContext(authSandbox);
+vm.runInContext(extractOnlineFunction('kmsFriendlyAuthError'), authSandbox);
+assert.equal(authSandbox.kmsFriendlyAuthError({message:'Invalid login credentials'}), 'E-mail ou senha incorretos.');
+assert.equal(authSandbox.kmsFriendlyAuthError({message:'Failed to fetch'}), 'Não foi possível conectar ao servidor. Confira sua internet e tente de novo em instantes.');
+assert.equal(authSandbox.kmsFriendlyAuthError({message:'Too many requests'}), 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.');
+assert.equal(authSandbox.kmsFriendlyAuthError({message:'User already registered'}), 'Este e-mail já está cadastrado. Entre na sua conta.');
+assert.equal(authSandbox.kmsFriendlyAuthError({message:'Internal server detail'}), 'Não foi possível acessar sua conta. Confira os dados e tente novamente.');
 
 const existing = [{ id: 'same-campaign' }];
 const incoming = [
