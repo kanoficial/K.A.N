@@ -34,6 +34,23 @@ function kanSafeColor(value,fallback){
   return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/i.test(v)?v:(fallback||'#a61f35');
 }
 
+function kanResolveImportedCampaignIds(existingCamps,importedCamps){
+  const used=Object.create(null),idMap=Object.create(null);
+  (existingCamps||[]).forEach(k=>{if(k&&k.id)used[String(k.id)]=true;});
+  const campaigns=(importedCamps||[]).map(k=>{
+    const oldId=String(k&&k.id||'');
+    if(!oldId||used[oldId]){
+      let nextId='';
+      do{nextId=uid();}while(used[nextId]);
+      k.id=nextId;
+    }
+    used[String(k.id)]=true;
+    if(oldId&&!Object.prototype.hasOwnProperty.call(idMap,oldId))idMap[oldId]=String(k.id);
+    return k;
+  });
+  return {campaigns,idMap};
+}
+
 function kanCleanImportedData(value,depth,key){
   depth=depth||0;key=key||'';
   if(depth>14)throw new Error('Estrutura de backup muito profunda.');
@@ -2327,14 +2344,12 @@ function doImport(mode) {
   } else {
     const charIds = {};
     DB.chars.forEach(function (c) { charIds[c.id] = true; });
-    const campIds = {};
-    DB.camps.forEach(function (k) { campIds[k.id] = true; });
-    (d.camps || []).map(normCamp).forEach(function (k) {
-      if (campIds[k.id]) k.id = uid();
-      DB.camps.push(k);
-    });
+    const importedCampaigns = kanResolveImportedCampaignIds(DB.camps, (d.camps || []).map(normCamp));
+    importedCampaigns.campaigns.forEach(function (k) { DB.camps.push(k); });
     (d.chars || []).map(normChar).forEach(function (c) {
       if (charIds[c.id]) c.id = uid();
+      charIds[c.id] = true;
+      if (c.campId && importedCampaigns.idMap[c.campId]) c.campId = importedCampaigns.idMap[c.campId];
       if (c.campId && !getCamp(c.campId)) c.campId = null;
       DB.chars.push(c);
     });
