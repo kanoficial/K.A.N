@@ -308,8 +308,8 @@ async function kmsDeleteAccount(){
     try{
       localStorage.removeItem(KEY);
       localStorage.removeItem(KMS_SESSION_KEY);
-      localStorage.removeItem('kan_deleted_char_ids');
-      localStorage.removeItem('kan_deleted_campaign_ids');
+      localStorage.removeItem(kmsDeletedStorageKey('char',KMS_CURRENT_USER));
+      localStorage.removeItem(kmsDeletedStorageKey('camp',KMS_CURRENT_USER));
       const prefix='kan_private_board_notes_v2:'+KMS_CURRENT_USER.id+':';
       Object.keys(localStorage).filter(k=>k.startsWith(prefix)).forEach(k=>localStorage.removeItem(k));
     }catch(_){}
@@ -578,9 +578,17 @@ dupCamp=function(id){kmsDupCampOriginal(id);const k=DB.camps[DB.camps.length-1];
 
 
 /* Mantém exclusões sincronizadas entre sessões e dispositivos. */
+function kmsDeletedStorageKey(kind,user=KMS_CURRENT_USER){
+  const key=kind==='char'?'kan_deleted_char_ids':'kan_deleted_campaign_ids';
+  // Dados locais de cada conta ficam isolados no mesmo navegador.
+  // A chave antiga sem sufixo é reservada apenas ao modo sem conta.
+  if(user&&typeof user==='object'&&user.id)return key+':'+String(user.id);
+  if(typeof user==='string'&&user)return key+':local:'+user.toLowerCase();
+  return key;
+}
 function kmsDeletedIds(kind){
   const key=kind==='char'?'kan_deleted_char_ids':'kan_deleted_campaign_ids';
-  let localValues=[];try{localValues=JSON.parse(localStorage.getItem(key)||'[]');}catch(_){}
+  let localValues=[];try{localValues=JSON.parse(localStorage.getItem(kmsDeletedStorageKey(kind))||'[]');}catch(_){}
   const remoteValues=KMS_CURRENT_USER?.user_metadata?.[key];
   return new Set([...(Array.isArray(localValues)?localValues:[]),...(Array.isArray(remoteValues)?remoteValues:[])].map(String));
 }
@@ -588,8 +596,8 @@ async function kmsRememberDeleted(kind,id,remoteId,ownerId){
   const key=kind==='char'?'kan_deleted_char_ids':'kan_deleted_campaign_ids';
   const ids=kmsDeletedIds(kind);
   if(remoteId)ids.add(String(remoteId));else ids.add('local:'+String(id));
-  // Grava a exclusão no navegador antes de qualquer chamada de rede.
-  localStorage.setItem(key,JSON.stringify(Array.from(ids)));
+  // Grava a exclusão na área local desta conta antes de qualquer chamada de rede.
+  localStorage.setItem(kmsDeletedStorageKey(kind),JSON.stringify(Array.from(ids)));
   if(!KMS_CURRENT_USER)return;
   const metadata=Object.assign({},KMS_CURRENT_USER.user_metadata||{},{[key]:Array.from(ids)});
   const {data,error}=await kmsCloud.auth.updateUser({data:metadata});
