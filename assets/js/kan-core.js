@@ -489,7 +489,7 @@ function renderHome() {
       </section>
       <div class="kan-home-stats"><span><b>${n}</b> agentes</span><span><b>${m}</b> campanhas</span></div>
       <section class="kan-home-recent"><h2>Agentes recentes</h2>
-        ${recent.length?`<div class="card-list">${recent.map(function(c){return `<div class="card" data-kan-action="char-open" data-kan-id="${esc(c.id)}"><h3>${esc(c.name)}</h3><div class="meta"><span class="tag red">${esc(c.classe)}</span><span>NEX ${c.nex}%</span></div>${c.campId&&getCamp(c.campId)?`<div class="meta"><span>${esc(getCamp(c.campId).name)}</span></div>`:''}</div>`;}).join('')}</div>`:`<div class="empty"><b>Nenhum agente criado.</b><div>Crie uma ficha para começar.</div><button class="btn primary" data-kan-action="char-create">Criar ficha</button></div>`}
+        ${recent.length?`<div class="card-list">${recent.map(function(c){return `<div class="card" data-kan-action="char-open" data-kan-id="${esc(c.id)}"><h3>${esc(c.name)}</h3><div class="meta"><span class="tag red">${esc(c.classe)}</span><span>NEX ${clamp(Number(c.nex)||0,0,99)}%</span></div>${c.campId&&getCamp(c.campId)?`<div class="meta"><span>${esc(getCamp(c.campId).name)}</span></div>`:''}</div>`;}).join('')}</div>`:`<div class="empty"><b>Nenhum agente criado.</b><div>Crie uma ficha para começar.</div><button class="btn primary" data-kan-action="char-create">Criar ficha</button></div>`}
       </section><p class="hint" style="text-align:center;margin:30px 0 0">K.A.N é um projeto independente, feito por fã.</p>
     </div>`;
 }
@@ -568,7 +568,7 @@ function renderCharsGrid() {
         ${c.foto ? `<img class="avatar" src="${esc(kanSafeImageUrl(c.foto))}" alt="">` : `<div class="avatar-ph">${esc((c.name || '?').slice(0, 1).toUpperCase())}</div>`}
         <div style="min-width:0;flex:1">
           <h3 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</h3>
-          <div class="meta" style="margin-top:4px"><span class="tag red">${esc(c.classe)}</span><span>NEX ${c.nex}%</span></div>
+          <div class="meta" style="margin-top:4px"><span class="tag red">${esc(c.classe)}</span><span>NEX ${clamp(Number(c.nex)||0,0,99)}%</span></div>
         </div>
       </div>
       <div class="desc">${esc(c.aparencia || c.historia || 'Sem descrição.')}</div>
@@ -664,7 +664,7 @@ function renderSheet() {
       <h1>${esc(c.name)}</h1>
       <div class="row" style="margin-top:7px;gap:6px">
         <span class="tag red">${esc(c.classe)}</span>
-        <span class="tag" id="hdrNex">NEX ${c.nex}%</span>
+        <span class="tag" id="hdrNex">NEX ${clamp(Number(c.nex)||0,0,99)}%</span>
         ${c.elemento !== 'Nenhum' ? `<span class="tag warn">${esc(c.elemento)}</span>` : ''}
         ${camp ? `<span class="tag ok">◈ ${esc(camp.name)}</span>` : ''}
       </div>
@@ -777,15 +777,15 @@ function paneIdent(c) {
     <h3>Nível de exposição</h3>
     <div class="nex-wrap">
       <div class="nex-top">
-        <div class="nex-val" id="nexVal">${c.nex}<small>%</small></div>
+        <div class="nex-val" id="nexVal">${clamp(Number(c.nex)||0,0,99)}<small>%</small></div>
         <div class="row" style="gap:8px">
           <label class="hint" for="nexNum">Ajuste fino</label>
-          <input class="nex-input" id="nexNum" type="number" min="0" max="99" step="1" data-f="nex" value="${c.nex}" aria-label="NEX em porcentagem">
+          <input class="nex-input" id="nexNum" type="number" min="0" max="99" step="1" data-f="nex" value="${clamp(Number(c.nex)||0,0,99)}" aria-label="NEX em porcentagem">
         </div>
         <div class="spacer"></div>
         <span class="hint">Recalcula os máximos da ficha.</span>
       </div>
-      <input type="range" id="nexRange" min="0" max="99" step="1" value="${c.nex}" data-f="nex"
+      <input type="range" id="nexRange" min="0" max="99" step="1" value="${clamp(Number(c.nex)||0,0,99)}" data-f="nex"
         style="--pct:${(c.nex / 99 * 100).toFixed(1)}%" aria-label="NEX (0 a 99)">
       <div class="nex-marks">${[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99].map(n => `<span>${n}</span>`).join('')}</div>
     </div>
@@ -891,7 +891,7 @@ function paneAttr(c) {
       <div><div class="hint">SAN máxima</div><b id="attrSanMax">${c.res.sanMax}</b></div>
       <div><div class="hint">Determinação máxima</div><b id="attrDetMax">${c.res.detMax}</b></div>
       <div><div class="hint">Defesa</div><b id="attrDefesa">${c.res.defesa}</b></div>
-      <div><div class="hint">NEX</div><b id="attrNex">${c.nex}%</b></div>
+      <div><div class="hint">NEX</div><b id="attrNex">${clamp(Number(c.nex)||0,0,99)}%</b></div>
     </div>
   </div>`;
 }
@@ -1515,7 +1515,7 @@ function campPaneEscudo(k) {
   const elenco=DB.chars.filter(c=>c.campId===k.id);
   const privados=(k.handouts||[]).filter(h=>h.privado);
   return `<div class="grid g2"><div class="panel"><h2>Escudo do mestre · Agentes</h2><p class="hint">Visão rápida dos recursos dos personagens vinculados.</p>
-    ${elenco.length?elenco.map(c=>`<div class="list-item"><div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}%</div><div class="grid g3" style="margin-top:8px"><div><small>PV</small><b>${c.res.pv}/${c.res.pvMax}</b></div><div><small>PE</small><b>${c.res.pe}/${c.res.peMax}</b></div><div><small>SAN</small><b>${c.res.san}/${c.res.sanMax}</b></div></div>${c.condicoes?`<p class="hint warn">Condições: ${esc(c.condicoes)}</p>`:''}</div><button class="btn sm" data-kan-action="char-open" data-kan-id="${esc(c.id)}">Abrir ficha</button></div>`).join(''):`<div class="empty"><b>Nenhum agente vinculado</b>Adicione agentes na aba Agentes.</div>`}
+    ${elenco.length?elenco.map(c=>`<div class="list-item"><div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${clamp(Number(c.nex)||0,0,99)}%</div><div class="grid g3" style="margin-top:8px"><div><small>PV</small><b>${c.res.pv}/${c.res.pvMax}</b></div><div><small>PE</small><b>${c.res.pe}/${c.res.peMax}</b></div><div><small>SAN</small><b>${c.res.san}/${c.res.sanMax}</b></div></div>${c.condicoes?`<p class="hint warn">Condições: ${esc(c.condicoes)}</p>`:''}</div><button class="btn sm" data-kan-action="char-open" data-kan-id="${esc(c.id)}">Abrir ficha</button></div>`).join(''):`<div class="empty"><b>Nenhum agente vinculado</b>Adicione agentes na aba Agentes.</div>`}
     </div><div class="panel"><h2>Rolagem rápida</h2><p class="hint">Role dados sem sair do escudo do mestre.</p><div class="grid g2"><div class="field"><label>Quantidade</label><input id="gmDiceQty" type="number" min="1" max="30" value="1"></div><div class="field"><label>Faces</label><select id="gmDiceFaces"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option><option>100</option></select></div><div class="field"><label>Bônus</label><input id="gmDiceBonus" type="number" value="0"></div><div class="field" style="justify-content:end"><button class="btn primary" data-kan-action="gm-dice-roll">Rolar</button></div></div><div id="gmDiceOut" class="dice-out">O resultado aparecerá aqui.</div>
     <div class="divider"></div><h3>Materiais privados</h3>${privados.length?privados.map(h=>`<details class="list-item"><summary><b>${esc(h.titulo)}</b> · ${esc(h.tipo)}</summary><p style="white-space:pre-wrap">${esc(h.conteudo)}</p></details>`).join(''):`<p class="hint">Nenhum handout privado. Crie materiais na aba Mesa virtual.</p>`}</div></div>`;
 }
@@ -1548,7 +1548,7 @@ function campPaneInfo(k) {
       <div class="divider"></div>
       <h3>Agentes vinculados</h3>
       ${elenco.length ? `<div class="note-list">${elenco.map(function (c) {
-        return `<div class="list-item"><div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}%</div></div>
+        return `<div class="list-item"><div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${clamp(Number(c.nex)||0,0,99)}%</div></div>
           <button class="btn sm" data-kan-action="char-open" data-kan-id="${esc(c.id)}">Abrir</button></div>`;
       }).join('')}</div>` : `<p class="hint">Nenhum agente marcado ainda. Vá em <b>Agentes</b> para vincular.</p>`}
       <div class="divider"></div>
@@ -1571,7 +1571,7 @@ function campPaneElenco(k) {
     ${vinculados.length ? vinculados.map(function (c) {
       return `<div class="list-item">
         ${c.foto ? `<img class="avatar" src="${esc(kanSafeImageUrl(c.foto))}" alt="">` : `<div class="avatar-ph">${esc((c.name || '?').slice(0, 1).toUpperCase())}</div>`}
-        <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}% · ${esc(c.elemento)}</div></div>
+        <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${clamp(Number(c.nex)||0,0,99)}% · ${esc(c.elemento)}</div></div>
         <button class="btn sm" data-kan-action="char-open" data-kan-id="${esc(c.id)}">Ficha</button>
         <button class="btn sm ghost" data-kan-action="camp-unlink-char" data-kan-id="${kanJsArg(c.id)}">Desvincular</button>
       </div>`;
@@ -1580,7 +1580,7 @@ function campPaneElenco(k) {
     <h3>Adicionar do arquivo</h3>
     ${livres.length ? livres.map(function (c) {
       return `<div class="list-item">
-        <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}%${c.campId && getCamp(c.campId) ? ' · ' + esc(getCamp(c.campId).name) : ''}</div></div>
+        <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${clamp(Number(c.nex)||0,0,99)}%${c.campId && getCamp(c.campId) ? ' · ' + esc(getCamp(c.campId).name) : ''}</div></div>
         <button class="btn sm primary" data-kan-action="camp-link-char" data-kan-id="${kanJsArg(c.id)}">＋ Vincular</button>
       </div>`;
     }).join('') : `<p class="hint">Todos os agentes do arquivo já estão aqui.</p>`}
@@ -1618,7 +1618,7 @@ function campPaneSessoes(k) {
     ${list.length ? list.map(function (s) {
       return `<div class="list-item" style="flex-direction:column;align-items:stretch">
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
-          <div class="field" style="width:86px"><label>Nº</label><input type="number" min="1" data-list="sessoes" data-lid="${esc(s.id)}" data-k="num" value="${s.num}"></div>
+          <div class="field" style="width:86px"><label>Nº</label><input type="number" min="1" data-list="sessoes" data-lid="${esc(s.id)}" data-k="num" value="${Number(s.num)||1}"></div>
           <div class="field" style="width:150px"><label>Data</label><input type="date" data-list="sessoes" data-lid="${esc(s.id)}" data-k="data" value="${esc(s.data)}"></div>
           <div class="field" style="flex:1;min-width:160px"><label>Título</label><input data-list="sessoes" data-lid="${esc(s.id)}" data-k="titulo" value="${esc(s.titulo)}" placeholder="O que aconteceu"></div>
           <button class="btn sm danger" data-kan-action="camp-delete-session" data-kan-id="${kanJsArg(s.id)}" aria-label="Remover sessão">×</button>
@@ -2462,7 +2462,7 @@ function printSheet(id) {
   wrap.innerHTML = `
     <div class="panel">
       <h1>${esc(c.name)}</h1>
-      <p>${esc(c.classe)} · NEX ${c.nex}% · ${esc(c.origem)}${c.elemento !== 'Nenhum' ? ' · ' + esc(c.elemento) : ''}${camp ? ' · ' + esc(camp.name) : ''}</p>
+      <p>${esc(c.classe)} · NEX ${clamp(Number(c.nex)||0,0,99)}% · ${esc(c.origem)}${c.elemento !== 'Nenhum' ? ' · ' + esc(c.elemento) : ''}${camp ? ' · ' + esc(camp.name) : ''}</p>
       <p>Jogador: ${esc(c.player || '—')} · Trilha: ${esc(c.trilha || '—')} · Patente: ${esc(c.patente || '—')} · Idade: ${esc(c.idade || '—')}</p>
       ${c.aparencia ? `<p>Aparência: ${esc(c.aparencia)}</p>` : ''}
     </div>
@@ -2506,12 +2506,12 @@ function printCamp(id) {
     </div>
     <div class="panel">
       <h2>Agentes</h2>
-      ${elenco.length ? elenco.map(function (c) { return `<p><b>${esc(c.name)}</b> — ${esc(c.classe)}, NEX ${c.nex}%</p>`; }).join('') : '<p>—</p>'}
+      ${elenco.length ? elenco.map(function (c) { return `<p><b>${esc(c.name)}</b> — ${esc(c.classe)}, NEX ${clamp(Number(c.nex)||0,0,99)}%</p>`; }).join('') : '<p>—</p>'}
     </div>
     <div class="panel">
       <h2>Sessões</h2>
       ${(k.sessoes || []).length ? (k.sessoes || []).slice().sort(function (a, b) { return a.num - b.num; }).map(function (s) {
-        return `<p><b>#${s.num} ${esc(s.titulo)}</b> ${esc(s.data)}<br>${esc(s.resumo)}</p>`;
+        return `<p><b>#${Number(s.num)||1} ${esc(s.titulo)}</b> ${esc(s.data)}<br>${esc(s.resumo)}</p>`;
       }).join('') : '<p>—</p>'}
     </div>
     <div class="panel">
