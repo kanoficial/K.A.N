@@ -148,6 +148,8 @@ document.addEventListener('click', function (event) {
     case 'homebrew-public-submit': homebrewPublicSubmit(); break;
     case 'board-panel-combat': boardTogglePanel('combat'); break;
     case 'modal-close': closeModal(); break;
+    case 'sync-conflict-cloud': kmsResolveConflict('cloud').catch(e=>toast(e.message||'Falha ao carregar versão da nuvem.',true)); break;
+    case 'sync-conflict-local': kmsResolveConflict('local').catch(e=>toast(e.message||'Falha ao salvar sua versão.',true)); break;
     case 'nav-chars': go('chars'); break;
     case 'nav-camps': go('camps'); break;
     case 'nav-homebrew': go('homebrew'); break;
