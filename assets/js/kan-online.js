@@ -12,6 +12,23 @@ function kmsUuid(){
   if (crypto && crypto.randomUUID) return crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r=crypto.getRandomValues(new Uint8Array(1))[0]&15; return (c==='x'?r:(r&3|8)).toString(16); });
 }
+function kmsFriendlyAuthError(error){
+  const code=String(error?.code||'').toLowerCase();
+  const message=String(error?.message||error||'').toLowerCase();
+  if(code==='invalid_credentials'||message.includes('invalid login credentials')||message.includes('invalid email or password')){
+    return 'E-mail ou senha incorretos.';
+  }
+  if(message.includes('already registered')||message.includes('user already exists')){
+    return 'Este e-mail já está cadastrado. Entre na sua conta.';
+  }
+  if(message.includes('rate limit')||message.includes('too many requests')){
+    return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.';
+  }
+  if(message.includes('failed to fetch')||message.includes('network')||message.includes('fetch')||message.includes('timeout')||message.includes('demorou')){
+    return 'Não foi possível conectar ao servidor. Confira sua internet e tente de novo em instantes.';
+  }
+  return 'Não foi possível acessar sua conta. Confira os dados e tente novamente.';
+}
 function kmsEmail(){ return String($('#kmsEmail')?.value || '').trim().toLowerCase(); }
 function kmsDisplayName(){ const email=kmsEmail(); const raw=(email.split('@')[0]||'Jogador').replace(/[^\p{L}\p{N}_ -]/gu,'').trim().slice(0,24); return raw.length>=3?raw:'Jogador'; }
 function kmsUpdateSubmitState(){
@@ -101,7 +118,7 @@ async function kmsSubmitAuth(event){
       if(result.error) throw result.error;
     }
     if(result.data?.user) await kmsStartSession(result.data.user);
-  }catch(e){ error.textContent=e.message||'Não foi possível acessar sua conta.'; }
+  }catch(e){ error.textContent=kmsFriendlyAuthError(e); }
   finally{
     if(authTimeoutId!==null)window.clearTimeout(authTimeoutId);
     submit.textContent=KMS_AUTH_MODE==='login'?'Entrar':'Criar minha conta';
