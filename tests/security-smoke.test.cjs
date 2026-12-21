@@ -116,6 +116,10 @@ assert.equal(tombstoneSandbox.kmsDeletedStorageKey('char'), 'kan_deleted_char_id
 assert.equal(tombstoneSandbox.kmsDeletedStorageKey('camp', {id:'user-b'}), 'kan_deleted_campaign_ids:user-b');
 assert.equal(tombstoneSandbox.kmsDeletedStorageKey('char', 'Jogador'), 'kan_deleted_char_ids:local:jogador');
 assert.equal(tombstoneSandbox.kmsDeletedStorageKey('char', null), 'kan_deleted_char_ids');
+assert.match(source, /dados antigos salvos neste navegador\. Eles são seus e você deseja importá-los para esta conta\?/);
+assert.match(source, /Dados legados só são importados após confirmação explícita/);
+assert.match(onlineSource, /Nunca atribui dados legados a uma conta sem confirmação explícita/);
+assert.match(onlineSource, /dados antigos salvos neste navegador\. Eles são seus e você deseja importá-los para esta conta\?/);
 tombstoneStorage.set('kan_deleted_char_ids:user-a', JSON.stringify(['local:a']));
 tombstoneStorage.set('kan_deleted_char_ids:user-b', JSON.stringify(['local:b']));
 const userADeleted = Array.from(tombstoneSandbox.kmsDeletedIds('char'));
