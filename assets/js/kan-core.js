@@ -2730,7 +2730,7 @@ async function boardStartRealtime(){
     .on('broadcast',{event:'board_chat_message'},message=>{const p=message&&message.payload;if(!p||!p.id||!p.text)return;const current=boardCamp();if(!current||current.remoteId!==campaignId)return;const b=boardData(current);b.chatMessages=Array.isArray(b.chatMessages)?b.chatMessages:[];if(!b.chatMessages.some(m=>m.id===p.id)){b.chatMessages.push(p);b.chatMessages=b.chatMessages.slice(-150);try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}boardRenderChat();}})
     .on('postgres_changes',{event:'*',schema:'public',table:'campaign_board_state',filter:'campaign_id=eq.'+campaignId},payload=>{if(payload.new&&payload.new.updated_by===KMS_CURRENT_USER?.id)return;applyRemote(payload.new);})
     .on('presence',{event:'sync'},boardRenderPlayers)
-    .subscribe(async status=>{
+    .subscribe(async (status,channelError)=>{
       if(status==='SUBSCRIBED'){
         const meta=KMS_CURRENT_USER.user_metadata||{};
         const displayName=String(meta.display_name||meta.username||(KMS_CURRENT_USER.email||'Jogador').split('@')[0]).slice(0,32);
@@ -2746,7 +2746,9 @@ async function boardStartRealtime(){
           boardSetStatus('');
         }
       }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
-        boardSetStatus('Conexão da mesa interrompida · tentando reconectar');
+        const detail=String(channelError?.message||channelError||'').trim();
+        console.warn('Canal em tempo real da mesa:',{status,error:channelError});
+        boardSetStatus('Conexão da mesa interrompida ('+status+')'+(detail?' · '+detail:'')+' · tentando reconectar');
       }
     });
 }
