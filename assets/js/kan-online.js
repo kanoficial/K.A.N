@@ -133,7 +133,10 @@ async function kmsStartSession(user){
   try{
     if(!localStorage.getItem(KEY)){
       const old=localStorage.getItem('kamsamida_v1');
-      if(old) localStorage.setItem(KEY,old);
+      // Nunca atribui dados legados a uma conta sem confirmação explícita.
+      if(old&&confirm('Encontramos dados antigos salvos neste navegador. Eles são seus e você deseja importá-los para esta conta?')){
+        localStorage.setItem(KEY,old);
+      }
     }
     localStorage.setItem(KMS_SESSION_KEY,user.id);
   }catch(_){}
