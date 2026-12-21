@@ -501,8 +501,8 @@ function homebrewPublicRender(){const h=$('#homebrewPublicGrid');if(!h)return;co
 function homebrewPublicCreate(){if(!KMS_CURRENT_USER){toast('Entre na sua conta para publicar.',true);return}KAN_HOMEBREW_PUBLIC_FILE=null;openModal('<h2>Publicar monstro</h2><p class="hint">Sua criação ficará visível para todos os usuários do K.A.N</p><div class="kan-public-form-grid"><div class="field full"><label>Nome do monstro *</label><input id="hpName" maxlength="80"></div><div class="field"><label>VD</label><input id="hpVD" maxlength="80"></div><div class="field"><label>PV</label><input id="hpPV" maxlength="80"></div><div class="field"><label>Defesa</label><input id="hpDef" maxlength="80"></div><div class="field"><label>Deslocamento</label><input id="hpMove" maxlength="80"></div><div class="field"><label>Sentidos</label><input id="hpSenses" maxlength="80"></div><div class="field"><label>Resistências</label><input id="hpRes" maxlength="160"></div><div class="field full"><label>Descrição</label><textarea id="hpDesc" maxlength="1200"></textarea></div><div class="field full"><label>Ações e características</label><textarea id="hpActions" rows="5" maxlength="5000"></textarea></div><div class="field full"><label>Imagem (opcional)</label><div class="kan-public-upload"><label class="btn sm file-btn">Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" data-kan-change="homebrew-public-file"></label><p class="hint">JPG, PNG ou WEBP · até 5 MB.</p><img id="hpImagePreview" hidden alt="Prévia"></div></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" id="hpPublishBtn" data-kan-action="homebrew-public-submit">Publicar</button></div><div id="hpFormError" class="auth-error"></div>',true)}
 function homebrewPublicFileChanged(i){const f=i.files?.[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5242880){toast('Use JPG, PNG ou WEBP de até 5 MB.',true);i.value='';return}KAN_HOMEBREW_PUBLIC_FILE=f;if(KAN_HOMEBREW_PUBLIC_PREVIEW_URL)URL.revokeObjectURL(KAN_HOMEBREW_PUBLIC_PREVIEW_URL);KAN_HOMEBREW_PUBLIC_PREVIEW_URL=URL.createObjectURL(f);const p=$('#hpImagePreview');p.src=KAN_HOMEBREW_PUBLIC_PREVIEW_URL;p.hidden=false}
 async function homebrewPublicSubmit(){const u=KMS_CURRENT_USER,b=$('#hpPublishBtn'),e=$('#hpFormError');if(!u?.id){e.textContent='Entre na sua conta novamente.';return}const name=String($('#hpName').value||'').trim();if(name.length<2){e.textContent='Informe o nome do monstro.';return}b.disabled=true;b.textContent='Publicando…';e.textContent='';let path=null;try{if(KAN_HOMEBREW_PUBLIC_FILE){const f=KAN_HOMEBREW_PUBLIC_FILE,ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';path=u.id+'/'+kmsUuid()+'.'+ext;const up=await kmsCloud.storage.from('homebrew-images').upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error}const meta=kmsProfileMeta(u),raw=String(meta.display_name||u.email?.split('@')[0]||'Investigador').replace(/[<>]/g,'').trim().slice(0,32),author_name=raw.length>=3?raw:'Investigador';const monster_data={vd:$('#hpVD').value,pv:$('#hpPV').value,def:$('#hpDef').value,desloc:$('#hpMove').value,sentidos:$('#hpSenses').value,resistencias:$('#hpRes').value,acoes:$('#hpActions').value,desc:$('#hpDesc').value};const r=await kmsCloud.from('homebrew_public').insert({author_id:u.id,author_name,name,description:$('#hpDesc').value,monster_data,image_path:path});if(r.error)throw r.error;if(KAN_HOMEBREW_PUBLIC_PREVIEW_URL)URL.revokeObjectURL(KAN_HOMEBREW_PUBLIC_PREVIEW_URL);KAN_HOMEBREW_PUBLIC_PREVIEW_URL=null;KAN_HOMEBREW_PUBLIC_FILE=null;closeModal();toast('Monstro publicado para todos!');await homebrewPublicLoad()}catch(err){if(path)await kmsCloud.storage.from('homebrew-images').remove([path]).catch(()=>{});console.error(err);e.textContent=err.message||'Falha ao publicar.'}finally{if($('#hpPublishBtn')){b.disabled=false;b.textContent='Publicar'}}}
-function homebrewPublicOpen(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id);if(!x)return;const d=x.monster_data||{},im=homebrewPublicImage(x),own=KMS_CURRENT_USER&&x.author_id===KMS_CURRENT_USER.id,field=(n,v)=>v?'<div><small>'+n+'</small><b>'+esc(v)+'</b></div>':'';openModal('<h2>'+esc(x.name)+'</h2>'+(im?'<img class="kan-public-detail-image" src="'+esc(kanSafeImageUrl(im))+'" alt="Imagem">':'')+'<p class="hint">Criado por '+esc(x.author_name)+' · '+new Date(x.created_at).toLocaleDateString('pt-BR')+'</p><p class="kan-public-text">'+esc(x.description||'')+'</p><div class="kan-public-detail-grid">'+field('VD',d.vd)+field('PV',d.pv)+field('Defesa',d.def)+field('Deslocamento',d.desloc)+field('Sentidos',d.sentidos)+field('Resistências',d.resistencias)+'</div><h3>Ações e características</h3><p class="kan-public-text">'+esc(d.acoes||'Não informado.')+'</p><div class="mfoot"><button class="btn" data-kan-action="homebrew-public-add-modal" data-kan-id="'+kanJsArg(x.id)+'">＋ Adicionar à campanha</button>'+(own?'<button class="btn danger" data-kan-action="homebrew-public-delete" data-kan-id="'+kanJsArg(x.id)+'">Excluir minha criação</button>':'')+'</div>',true)}
-function homebrewPublicAddModal(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id);if(!x)return;if(!DB.camps.length){closeModal();go('camps');toast('Crie uma campanha primeiro.',true);return}const opts=DB.camps.map(k=>'<option value="'+esc(k.id)+'">'+esc(k.name)+'</option>').join('');openModal('<h2>Adicionar à campanha</h2><div class="field"><label>Campanha</label><select id="hpCampaignSelect">'+opts+'</select></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="homebrew-public-add-campaign" data-kan-id="'+kanJsArg(x.id)+'">Adicionar</button></div>')}
+function homebrewPublicOpen(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id);if(!x)return;const d=x.monster_data||{},im=homebrewPublicImage(x),own=KMS_CURRENT_USER&&x.author_id===KMS_CURRENT_USER.id,field=(n,v)=>v?'<div><small>'+n+'</small><b>'+esc(v)+'</b></div>':'';openModal('<h2>'+esc(x.name)+'</h2>'+(im?'<img class="kan-public-detail-image" src="'+esc(kanSafeImageUrl(im))+'" alt="Imagem">':'')+'<p class="hint">Criado por '+esc(x.author_name)+' · '+new Date(x.created_at).toLocaleDateString('pt-BR')+'</p><p class="kan-public-text">'+esc(x.description||'')+'</p><div class="kan-public-detail-grid">'+field('VD',d.vd)+field('PV',d.pv)+field('Defesa',d.def)+field('Deslocamento',d.desloc)+field('Sentidos',d.sentidos)+field('Resistências',d.resistencias)+'</div><h3>Ações e características</h3><p class="kan-public-text">'+esc(d.acoes||'Não informado.')+'</p><div class="mfoot"><button class="btn" data-kan-action="homebrew-public-add-modal" data-kan-id="'+esc(x.id)+'">＋ Adicionar à campanha</button>'+(own?'<button class="btn danger" data-kan-action="homebrew-public-delete" data-kan-id="'+esc(x.id)+'">Excluir minha criação</button>':'')+'</div>',true)}
+function homebrewPublicAddModal(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id);if(!x)return;if(!DB.camps.length){closeModal();go('camps');toast('Crie uma campanha primeiro.',true);return}const opts=DB.camps.map(k=>'<option value="'+esc(k.id)+'">'+esc(k.name)+'</option>').join('');openModal('<h2>Adicionar à campanha</h2><div class="field"><label>Campanha</label><select id="hpCampaignSelect">'+opts+'</select></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="homebrew-public-add-campaign" data-kan-id="'+esc(x.id)+'">Adicionar</button></div>')}
 function homebrewPublicAddToCampaign(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id),k=getCamp($('#hpCampaignSelect')?.value);if(!x||!k)return;const d=x.monster_data||{};k.bestiario=Array.isArray(k.bestiario)?k.bestiario:[];k.bestiario.push({id:uid(),nome:x.name,vd:d.vd||'',pv:d.pv||'',def:d.def||'',desloc:d.desloc||'',sentidos:d.sentidos||'',resistencias:d.resistencias||'',acoes:d.acoes||'',desc:x.description||'',foto:homebrewPublicImage(x),homebrewPublicId:x.id});touchCamp(k);closeModal();toast('Monstro adicionado ao bestiário!');if(CUR.camp===k.id&&CTAB==='bestiario')renderCampBody()}
 async function homebrewPublicDelete(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id);if(!x||x.author_id!==KMS_CURRENT_USER?.id)return;if(!confirm('Excluir sua criação do Homebrew Público?'))return;try{const r=await kmsCloud.from('homebrew_public').delete().eq('id',id);if(r.error)throw r.error;/* Mantém a imagem no Storage: cópias já adicionadas a campanhas continuam exibindo a foto. */closeModal();toast('Criação excluída.');await homebrewPublicLoad()}catch(e){toast(e.message||'Não foi possível excluir.',true)}}
 
@@ -629,7 +629,7 @@ function delChar(id) {
   openModal(`<h2>Excluir agente</h2>
     <div class="msub">"${esc(c.name)}" será removido permanentemente deste navegador. Não há como desfazer.</div>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button>
-    <button class="btn danger" data-kan-action="char-delete-confirm" data-kan-id="${kanJsArg(id)}">Excluir definitivamente</button></div>`);
+    <button class="btn danger" data-kan-action="char-delete-confirm" data-kan-id="${esc(id)}">Excluir definitivamente</button></div>`);
 }
 function doDelChar(id) {
   DB.chars = DB.chars.filter(function (c) { return c.id !== id; });
@@ -767,7 +767,7 @@ function paneIdent(c) {
         <div class="row" style="flex-wrap:nowrap">
           ${c.foto ? `<img class="avatar" src="${esc(kanSafeImageUrl(c.foto))}" alt="">` : `<div class="avatar-ph">${esc((c.name || '?').slice(0, 1).toUpperCase())}</div>`}
           <label class="btn sm file-btn" style="margin-left:8px">Escolher foto
-            <input type="file" accept="image/*" data-kan-change="photo-char" data-kan-id="${kanJsArg(c.id)}" aria-label="Escolher foto do agente">
+            <input type="file" accept="image/*" data-kan-change="photo-char" data-kan-id="${esc(c.id)}" aria-label="Escolher foto do agente">
           </label>
           ${c.foto ? `<button class="btn sm ghost" data-kan-action="char-photo-remove" data-kan-id="${esc(c.id)}">Remover</button>` : ''}
         </div>
@@ -1287,7 +1287,7 @@ function renderCamps() {
   </div>
   ${list.length ? `<div class="card-list">${list.map(function (k) {
     const elenco = DB.chars.filter(function (c) { return c.campId === k.id; }).length;
-    return `<div class="card" data-kan-action="camp-open" data-kan-id="${kanJsArg(k.id)}">
+    return `<div class="card" data-kan-action="camp-open" data-kan-id="${esc(k.id)}">
       ${k.capa ? `<img class="cover" src="${esc(kanSafeImageUrl(k.capa))}" alt="">` : `<div class="cover-ph">${esc((k.name || '?').slice(0, 1).toUpperCase())}</div>`}
       <h3>${esc(k.name)}</h3>
       <div class="meta" style="margin-top:4px">
@@ -1297,9 +1297,9 @@ function renderCamps() {
       <div class="desc">${esc(k.sinopse || 'Sem sinopse.')}</div>
       <div class="meta"><span>${elenco} agente${elenco === 1 ? '' : 's'}</span><span>${(k.sessoes || []).length} sessão(ões)</span><span>${(k.bestiario || []).length} criatura(s)</span></div>
       <div class="card-foot">
-        <button class="btn sm" data-kan-action="camp-open-stop" data-kan-id="${kanJsArg(k.id)}">Abrir</button>
-        <button class="btn sm" data-kan-action="camp-duplicate-stop" data-kan-id="${kanJsArg(k.id)}">Duplicar</button>
-        <button class="btn sm danger" data-kan-action="camp-delete-stop" data-kan-id="${kanJsArg(k.id)}">Excluir</button>
+        <button class="btn sm" data-kan-action="camp-open-stop" data-kan-id="${esc(k.id)}">Abrir</button>
+        <button class="btn sm" data-kan-action="camp-duplicate-stop" data-kan-id="${esc(k.id)}">Duplicar</button>
+        <button class="btn sm danger" data-kan-action="camp-delete-stop" data-kan-id="${esc(k.id)}">Excluir</button>
       </div>
     </div>`;
   }).join('')}</div>` : `<div class="empty"><b>Nenhuma campanha ainda</b>Organize sessões, NPCs, objetivos e o bestiário da sua mesa.<div><button class="btn primary" data-kan-action="camp-create">＋ Nova campanha</button></div></div>`}`;
@@ -1351,7 +1351,7 @@ function delCamp(id) {
   openModal(`<h2>Excluir campanha</h2>
     <div class="msub">"${esc(k.name)}" e suas sessões, NPCs e bestiário serão removidos deste navegador.${n ? ' ' + n + ' ficha(s) de agente vinculada(s) continuam salvas, mas ficam sem campanha.' : ''} Não há como desfazer.</div>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button>
-    <button class="btn danger" data-kan-action="camp-delete-confirm" data-kan-id="${kanJsArg(id)}">Excluir definitivamente</button></div>`);
+    <button class="btn danger" data-kan-action="camp-delete-confirm" data-kan-id="${esc(id)}">Excluir definitivamente</button></div>`);
 }
 function doDelCamp(id) {
   DB.chars.forEach(function (c) { if (c.campId === id) c.campId = null; });
@@ -1385,16 +1385,16 @@ function renderCamp() {
     </div>
     <div class="actions">
       <button class="btn sm" data-kan-action="nav-camps">← Campanhas</button>
-      <button class="btn sm" data-kan-action="camp-export" data-kan-id="${kanJsArg(k.id)}">Compartilhar</button>
-      <button class="btn sm" data-kan-action="camp-print" data-kan-id="${kanJsArg(k.id)}">Imprimir</button>
-      <button class="btn sm danger" data-kan-action="camp-delete" data-kan-id="${kanJsArg(k.id)}">Excluir</button>
+      <button class="btn sm" data-kan-action="camp-export" data-kan-id="${esc(k.id)}">Compartilhar</button>
+      <button class="btn sm" data-kan-action="camp-print" data-kan-id="${esc(k.id)}">Imprimir</button>
+      <button class="btn sm danger" data-kan-action="camp-delete" data-kan-id="${esc(k.id)}">Excluir</button>
     </div>
   </div>
   <div class="camp-tabs-nav">
     <button id="campTabsLeft" class="camp-tabs-arrow" type="button" aria-label="Voltar opções da campanha" data-kan-action="camp-tabs-left" style="display:none">‹</button>
     <div class="tabs" role="tablist">
       ${CAMP_TABS.map(function (t) {
-        return `<button role="tab" aria-selected="${CTAB === t[0]}" class="${CTAB === t[0] ? 'on' : ''}" data-kan-action="camp-tab" data-kan-tab="${kanJsArg(t[0])}">${t[1]}</button>`;
+        return `<button role="tab" aria-selected="${CTAB === t[0]}" class="${CTAB === t[0] ? 'on' : ''}" data-kan-action="camp-tab" data-kan-tab="${esc(t[0])}">${t[1]}</button>`;
       }).join('')}
     </div>
     <button id="campTabsRight" class="camp-tabs-arrow" type="button" aria-label="Avançar opções da campanha" data-kan-action="camp-tabs-right">›</button>
@@ -1541,9 +1541,9 @@ function campPaneInfo(k) {
     <div class="panel">
       <h2>Capa e resumo</h2>
       ${k.capa ? `<img class="cover" src="${esc(kanSafeImageUrl(k.capa))}" alt="">
-        <div class="actions" style="margin-bottom:12px"><button class="btn sm danger" data-kan-action="camp-photo-remove" data-kan-id="${kanJsArg(k.id)}">Remover capa</button></div>` : `<div class="cover-ph">${esc((k.name || '?').slice(0, 1).toUpperCase())}</div>`}
+        <div class="actions" style="margin-bottom:12px"><button class="btn sm danger" data-kan-action="camp-photo-remove" data-kan-id="${esc(k.id)}">Remover capa</button></div>` : `<div class="cover-ph">${esc((k.name || '?').slice(0, 1).toUpperCase())}</div>`}
       <div class="row" style="gap:8px;flex-wrap:wrap">
-        <label class="file-btn btn sm">Trocar capa<input type="file" accept="image/*" data-kan-change="photo-campaign" data-kan-id="${kanJsArg(k.id)}"></label>
+        <label class="file-btn btn sm">Trocar capa<input type="file" accept="image/*" data-kan-change="photo-campaign" data-kan-id="${esc(k.id)}"></label>
       </div>
       <div class="divider"></div>
       <h3>Agentes vinculados</h3>
@@ -1573,7 +1573,7 @@ function campPaneElenco(k) {
         ${c.foto ? `<img class="avatar" src="${esc(kanSafeImageUrl(c.foto))}" alt="">` : `<div class="avatar-ph">${esc((c.name || '?').slice(0, 1).toUpperCase())}</div>`}
         <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${clamp(Number(c.nex)||0,0,99)}% · ${esc(c.elemento)}</div></div>
         <button class="btn sm" data-kan-action="char-open" data-kan-id="${esc(c.id)}">Ficha</button>
-        <button class="btn sm ghost" data-kan-action="camp-unlink-char" data-kan-id="${kanJsArg(c.id)}">Desvincular</button>
+        <button class="btn sm ghost" data-kan-action="camp-unlink-char" data-kan-id="${esc(c.id)}">Desvincular</button>
       </div>`;
     }).join('') : `<p class="hint">Nenhum agente nesta campanha ainda.</p>`}
     <div class="divider"></div>
@@ -1581,7 +1581,7 @@ function campPaneElenco(k) {
     ${livres.length ? livres.map(function (c) {
       return `<div class="list-item">
         <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${clamp(Number(c.nex)||0,0,99)}%${c.campId && getCamp(c.campId) ? ' · ' + esc(getCamp(c.campId).name) : ''}</div></div>
-        <button class="btn sm primary" data-kan-action="camp-link-char" data-kan-id="${kanJsArg(c.id)}">＋ Vincular</button>
+        <button class="btn sm primary" data-kan-action="camp-link-char" data-kan-id="${esc(c.id)}">＋ Vincular</button>
       </div>`;
     }).join('') : `<p class="hint">Todos os agentes do arquivo já estão aqui.</p>`}
     <div class="mfoot" style="justify-content:flex-start"><button class="btn sm" data-kan-action="char-create">＋ Criar novo agente</button></div>
@@ -1621,7 +1621,7 @@ function campPaneSessoes(k) {
           <div class="field" style="width:86px"><label>Nº</label><input type="number" min="1" data-list="sessoes" data-lid="${esc(s.id)}" data-k="num" value="${Number(s.num)||1}"></div>
           <div class="field" style="width:150px"><label>Data</label><input type="date" data-list="sessoes" data-lid="${esc(s.id)}" data-k="data" value="${esc(s.data)}"></div>
           <div class="field" style="flex:1;min-width:160px"><label>Título</label><input data-list="sessoes" data-lid="${esc(s.id)}" data-k="titulo" value="${esc(s.titulo)}" placeholder="O que aconteceu"></div>
-          <button class="btn sm danger" data-kan-action="camp-delete-session" data-kan-id="${kanJsArg(s.id)}" aria-label="Remover sessão">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-session" data-kan-id="${esc(s.id)}" aria-label="Remover sessão">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Resumo / acontecimentos</label>
           <textarea rows="3" data-list="sessoes" data-lid="${esc(s.id)}" data-k="resumo" placeholder="Investigação, combates, pistas...">${esc(s.resumo)}</textarea></div>
@@ -1661,7 +1661,7 @@ function campPaneNpcs(k) {
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
           <div class="field" style="flex:1;min-width:150px"><label>Nome</label><input data-list="npcs" data-lid="${esc(n.id)}" data-k="nome" value="${esc(n.nome)}"></div>
           <div class="field" style="flex:1;min-width:150px"><label>Papel</label><input data-list="npcs" data-lid="${esc(n.id)}" data-k="papel" value="${esc(n.papel)}" placeholder="Testemunha, cultista, contato..."></div>
-          <button class="btn sm danger" data-kan-action="camp-delete-npc" data-kan-id="${kanJsArg(n.id)}" aria-label="Remover NPC">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-npc" data-kan-id="${esc(n.id)}" aria-label="Remover NPC">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Descrição / o que sabe</label>
           <textarea rows="2" data-list="npcs" data-lid="${esc(n.id)}" data-k="desc">${esc(n.desc)}</textarea></div>
@@ -1703,7 +1703,7 @@ function campPaneObj(k) {
             <label for="obj_${esc(o.id)}" style="${o.feito ? 'text-decoration:line-through;color:var(--txt3)' : ''}">Concluído</label>
           </div>
           <div class="field" style="flex:1;min-width:170px"><label>Objetivo</label><input data-list="objetivos" data-lid="${esc(o.id)}" data-k="txt" value="${esc(o.txt)}"></div>
-          <button class="btn sm danger" data-kan-action="camp-delete-object" data-kan-id="${kanJsArg(o.id)}" aria-label="Remover objetivo">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-object" data-kan-id="${esc(o.id)}" aria-label="Remover objetivo">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Detalhes</label>
           <textarea rows="2" data-list="objetivos" data-lid="${esc(o.id)}" data-k="desc">${esc(o.desc)}</textarea></div>
@@ -1742,12 +1742,12 @@ function campPaneBest(k) {
           <div class="field" style="width:76px"><label>VD</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="vd" value="${esc(b.vd)}"></div>
           <div class="field" style="width:90px"><label>PV</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="pv" value="${esc(b.pv)}"></div>
           <div class="field" style="width:90px"><label>Defesa</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="def" value="${esc(b.def)}"></div>
-          <button class="btn sm danger" data-kan-action="camp-delete-creature" data-kan-id="${kanJsArg(b.id)}" aria-label="Remover criatura">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-creature" data-kan-id="${esc(b.id)}" aria-label="Remover criatura">×</button>
         </div>
         <div class="grid g3" style="margin-top:8px"><div class="field"><label>Deslocamento</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="desloc" value="${esc(b.desloc||'')}"></div><div class="field"><label>Sentidos / percepção</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="sentidos" value="${esc(b.sentidos||'')}"></div><div class="field"><label>Resistências</label><input data-list="bestiario" data-lid="${esc(b.id)}" data-k="resistencias" value="${esc(b.resistencias||'')}"></div></div><div class="field" style="margin-top:8px"><label>Ações e características (texto livre)</label><textarea rows="3" data-list="bestiario" data-lid="${esc(b.id)}" data-k="acoes">${esc(b.acoes||'')}</textarea></div><div class="field" style="margin-top:8px"><label>Descrição / notas</label><textarea rows="2" data-list="bestiario" data-lid="${esc(b.id)}" data-k="desc">${esc(b.desc)}</textarea></div>
         <div class="row" style="gap:8px;margin-top:8px">
-          <label class="file-btn btn sm">${b.foto ? 'Trocar imagem' : 'Adicionar imagem'}<input type="file" accept="image/*" data-kan-change="photo-creature" data-kan-id="${kanJsArg(k.id)}" data-kan-key="${kanJsArg(b.id)}"></label>
-          ${b.foto ? `<button class="btn sm ghost" data-kan-action="camp-creature-photo-remove" data-kan-id="${kanJsArg(k.id)}" data-kan-key="${kanJsArg(b.id)}">Remover imagem</button>` : ''}
+          <label class="file-btn btn sm">${b.foto ? 'Trocar imagem' : 'Adicionar imagem'}<input type="file" accept="image/*" data-kan-change="photo-creature" data-kan-id="${esc(k.id)}" data-kan-key="${esc(b.id)}"></label>
+          ${b.foto ? `<button class="btn sm ghost" data-kan-action="camp-creature-photo-remove" data-kan-id="${esc(k.id)}" data-kan-key="${esc(b.id)}">Remover imagem</button>` : ''}
         </div>
       </div>`;
     }).join('') : `<div class="empty"><b>Bestiário vazio</b>As criaturas que os agentes já enfrentaram (ou vão enfrentar).</div>`}
@@ -1770,11 +1770,11 @@ function delCria(id) {
 
 function campPaneHomebrew(k) {
   return `<div class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>Biblioteca Homebrew</h2><p class="hint">Crie conteúdos próprios da campanha: habilidades, rituais, itens e regras da casa.</p></div><button class="btn primary" data-kan-action="homebrew-add">＋ Criar conteúdo</button></div>
-  ${(k.homebrew||[]).length ? k.homebrew.map(h=>`<div class="list-item" style="align-items:flex-start"><div class="li-body"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(h.nome||'Sem título')}</b><span class="tag">${esc(h.tipo)}</span></div><div class="hint">${h.custo?'Custo: '+esc(h.custo)+' · ':''}${h.requisito?'Requisito: '+esc(h.requisito):''}</div><p style="white-space:pre-wrap;margin:8px 0 0">${esc(h.descricao)}</p></div><div class="row"><button class="btn sm" data-kan-action="camp-edit-homebrew" data-kan-id="${kanJsArg(h.id)}">Editar</button><button class="btn sm danger" data-kan-action="camp-delete-homebrew" data-kan-id="${kanJsArg(h.id)}">Excluir</button></div></div>`).join('') : `<div class="empty"><b>Nenhum conteúdo próprio</b>Cadastre regras e opções criadas pelo seu grupo.</div>`}</div>`;
+  ${(k.homebrew||[]).length ? k.homebrew.map(h=>`<div class="list-item" style="align-items:flex-start"><div class="li-body"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(h.nome||'Sem título')}</b><span class="tag">${esc(h.tipo)}</span></div><div class="hint">${h.custo?'Custo: '+esc(h.custo)+' · ':''}${h.requisito?'Requisito: '+esc(h.requisito):''}</div><p style="white-space:pre-wrap;margin:8px 0 0">${esc(h.descricao)}</p></div><div class="row"><button class="btn sm" data-kan-action="camp-edit-homebrew" data-kan-id="${esc(h.id)}">Editar</button><button class="btn sm danger" data-kan-action="camp-delete-homebrew" data-kan-id="${esc(h.id)}">Excluir</button></div></div>`).join('') : `<div class="empty"><b>Nenhum conteúdo próprio</b>Cadastre regras e opções criadas pelo seu grupo.</div>`}</div>`;
 }
 function homebrewModal(item) {
   const h=item||{id:uid(),tipo:'Habilidade',nome:'',custo:'',requisito:'',descricao:''};
-  openModal(`<h2>${item?'Editar conteúdo':'Novo conteúdo Homebrew'}</h2><div class="grid g2"><div class="field"><label>Tipo</label><select id="hbTipo">${['Habilidade','Ritual','Item','Regra','Origem','Trilha','Outro'].map(x=>`<option ${h.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Nome</label><input id="hbNome" value="${esc(h.nome)}"></div><div class="field"><label>Custo</label><input id="hbCusto" value="${esc(h.custo)}" placeholder="Opcional"></div><div class="field"><label>Requisitos</label><input id="hbReq" value="${esc(h.requisito)}" placeholder="Opcional"></div><div class="field" style="grid-column:1/-1"><label>Descrição e regras</label><textarea id="hbDesc" rows="6">${esc(h.descricao)}</textarea></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="camp-save-homebrew" data-kan-id="${kanJsArg(h.id)}">Salvar</button></div>`,true);
+  openModal(`<h2>${item?'Editar conteúdo':'Novo conteúdo Homebrew'}</h2><div class="grid g2"><div class="field"><label>Tipo</label><select id="hbTipo">${['Habilidade','Ritual','Item','Regra','Origem','Trilha','Outro'].map(x=>`<option ${h.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Nome</label><input id="hbNome" value="${esc(h.nome)}"></div><div class="field"><label>Custo</label><input id="hbCusto" value="${esc(h.custo)}" placeholder="Opcional"></div><div class="field"><label>Requisitos</label><input id="hbReq" value="${esc(h.requisito)}" placeholder="Opcional"></div><div class="field" style="grid-column:1/-1"><label>Descrição e regras</label><textarea id="hbDesc" rows="6">${esc(h.descricao)}</textarea></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="camp-save-homebrew" data-kan-id="${esc(h.id)}">Salvar</button></div>`,true);
 }
 function addHomebrew(){homebrewModal(null);}
 function editHomebrew(id){const k=getCamp(CUR.camp),h=k&&(k.homebrew||[]).find(x=>x.id===id);if(h)homebrewModal(h);}
@@ -1855,7 +1855,7 @@ async function refreshCampDiceHistory(campId){
   if($('#campDiceHistory')&&CUR.camp===campId&&CTAB==='dados')$('#campDiceHistory').innerHTML=renderCampDiceRows([...(data||[]),...local]);
 }
 function campPaneDiceHistory(k){
-  return '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Histórico de dados</h2><p class="hint">Rolagens desta campanha, com o nick de quem rolou e o resultado. Compartilhado com os participantes conectados.</p></div><button class="btn sm" data-kan-action="camp-dice-history-refresh" data-kan-id="'+kanJsArg(k.id)+'">↻ Atualizar</button></div><div class="divider"></div><div id="campDiceHistory">'+renderCampDiceRows((k.historicoDados||[]).slice().reverse())+'</div></div>';
+  return '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Histórico de dados</h2><p class="hint">Rolagens desta campanha, com o nick de quem rolou e o resultado. Compartilhado com os participantes conectados.</p></div><button class="btn sm" data-kan-action="camp-dice-history-refresh" data-kan-id="'+esc(k.id)+'">↻ Atualizar</button></div><div class="divider"></div><div id="campDiceHistory">'+renderCampDiceRows((k.historicoDados||[]).slice().reverse())+'</div></div>';
 }
 
 function campPaneNotas(k) {
@@ -1874,16 +1874,16 @@ function campPaneMesa(k) {
       <div><h2 style="margin-bottom:4px">Cenas e mapas</h2><p class="hint">Adicione imagens de mapas, locais e ambientes. As imagens ficam guardadas no arquivo desta campanha.</p></div>
       <div class="row" style="gap:7px;flex-wrap:wrap"><button class="btn primary" data-kan-action="board-open">▦ Mesa Virtual</button><button class="btn" data-kan-action="scene-add">＋ Nova cena</button></div>
     </div>
-    ${scenes.length ? `<div class="grid g2" style="margin-top:14px">${scenes.map(x => `<article class="panel" style="padding:12px;cursor:pointer" data-kan-action="board-open-scene" data-kan-id="${kanJsArg(x.id)}" title="Clique para abrir a mesa 2D desta cena">
+    ${scenes.length ? `<div class="grid g2" style="margin-top:14px">${scenes.map(x => `<article class="panel" style="padding:12px;cursor:pointer" data-kan-action="board-open-scene" data-kan-id="${esc(x.id)}" title="Clique para abrir a mesa 2D desta cena">
       ${x.imagem ? `<img src="${esc(kanSafeImageUrl(x.imagem))}" alt="${esc(x.nome)}" style="width:100%;max-height:260px;object-fit:contain;background:#08070a;border-radius:9px;border:1px solid var(--line)">` : `<div class="empty" style="padding:28px">Sem imagem</div>`}
       <h3 style="margin:12px 0 5px">${esc(x.nome)}</h3><p class="hint" style="white-space:pre-wrap">${esc(x.descricao)}</p>
       ${x.notas ? `<details style="margin-top:8px"><summary>Notas do mestre</summary><p class="hint" style="white-space:pre-wrap;margin-top:8px">${esc(x.notas)}</p></details>` : ''}
-      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm primary" data-kan-action="board-open-scene-stop" data-kan-id="${kanJsArg(x.id)}">Abrir mesa 2D</button><button class="btn sm" data-kan-action="scene-edit-stop" data-kan-id="${kanJsArg(x.id)}">Editar</button><button class="btn sm danger" data-kan-action="scene-delete-stop" data-kan-id="${kanJsArg(x.id)}">Excluir</button></div>
+      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm primary" data-kan-action="board-open-scene-stop" data-kan-id="${esc(x.id)}">Abrir mesa 2D</button><button class="btn sm" data-kan-action="scene-edit-stop" data-kan-id="${esc(x.id)}">Editar</button><button class="btn sm danger" data-kan-action="scene-delete-stop" data-kan-id="${esc(x.id)}">Excluir</button></div>
     </article>`).join('')}</div>` : `<div class="empty" style="margin-top:14px"><b>Nenhuma cena criada</b>Adicione o primeiro mapa ou local da campanha.</div>`}
   </div>
   <div class="panel">
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">Handouts, pistas e documentos</h2><p class="hint">Guarde textos para entregar aos jogadores. Marque como privado para identificar material exclusivo do mestre.</p></div><button class="btn primary" data-kan-action="handout-add">＋ Novo material</button></div>
-    ${docs.length ? docs.map(x => `<div class="list-item"><div class="li-body"><b>${esc(x.titulo)} ${x.privado ? '<span class="tag red">Privado do mestre</span>' : '<span class="tag ok">Para jogadores</span>'}</b><div class="li-sub">${esc(x.tipo)}</div><div class="li-desc">${esc(x.conteudo)}</div></div><div class="row" style="gap:6px"><button class="btn sm" data-kan-action="handout-edit" data-kan-id="${kanJsArg(x.id)}">Editar</button><button class="btn sm danger" data-kan-action="handout-delete" data-kan-id="${kanJsArg(x.id)}">Excluir</button></div></div>`).join('') : `<div class="empty" style="margin-top:14px"><b>Nenhum material adicionado</b>Crie pistas, cartas, relatórios e documentos.</div>`}
+    ${docs.length ? docs.map(x => `<div class="list-item"><div class="li-body"><b>${esc(x.titulo)} ${x.privado ? '<span class="tag red">Privado do mestre</span>' : '<span class="tag ok">Para jogadores</span>'}</b><div class="li-sub">${esc(x.tipo)}</div><div class="li-desc">${esc(x.conteudo)}</div></div><div class="row" style="gap:6px"><button class="btn sm" data-kan-action="handout-edit" data-kan-id="${esc(x.id)}">Editar</button><button class="btn sm danger" data-kan-action="handout-delete" data-kan-id="${esc(x.id)}">Excluir</button></div></div>`).join('') : `<div class="empty" style="margin-top:14px"><b>Nenhum material adicionado</b>Crie pistas, cartas, relatórios e documentos.</div>`}
   </div>`;
 }
 function addScene() { sceneModal(null); }
@@ -1897,7 +1897,7 @@ function sceneModal(x) {
     <div class="field" style="grid-column:1/-1"><label>Descrição visível</label><textarea id="sceneDesc" placeholder="Descreva o local...">${esc(v.descricao)}</textarea></div>
     <div class="field" style="grid-column:1/-1"><label>Notas do mestre</label><textarea id="sceneNotes" placeholder="Segredos, eventos, armadilhas...">${esc(v.notas)}</textarea></div>
   </div><p class="hint" style="margin-top:8px">Dica: use imagens JPG ou PNG. O K.A.N reduz imagens grandes para economizar espaço.</p>
-  <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="scene-save" data-kan-id="${kanJsArg(v.id)}">Salvar cena</button></div>` , true);
+  <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="scene-save" data-kan-id="${esc(v.id)}">Salvar cena</button></div>` , true);
   window.__sceneEditing = { id:v.id, imagem:v.imagem };
 }
 function kanProcessImage(file,maxSide,quality,done,maxBytes){
@@ -1943,7 +1943,7 @@ function saveScene(id) {
 function deleteScene(id){const k=getCamp(CUR.camp);if(!k)return;k.cenas=(k.cenas||[]).filter(x=>x.id!==id);touchCamp(k);renderCampBody();toast('Cena removida.');}
 function addHandout(){handoutModal(null);}
 function editHandout(id){const k=getCamp(CUR.camp),x=(k.handouts||[]).find(v=>v.id===id);if(x)handoutModal(x);}
-function handoutModal(x){const v=x||{id:uid(),titulo:'',tipo:'Pista',conteudo:'',privado:false};openModal(`<h2>${x?'Editar material':'Novo material'}</h2><div class="grid g2"><div class="field"><label>Título</label><input id="hoTitle" value="${esc(v.titulo)}" placeholder="Ex.: Relatório confidencial"></div><div class="field"><label>Tipo</label><select id="hoType">${['Pista','Documento','Carta','Fotografia (descrição)','Mensagem','Outro'].map(t=>`<option ${v.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field" style="grid-column:1/-1"><label>Conteúdo</label><textarea id="hoContent" style="min-height:180px" placeholder="Escreva o material...">${esc(v.conteudo)}</textarea></div></div><label class="check-row" style="margin-top:10px"><input id="hoPrivate" type="checkbox" ${v.privado?'checked':''}> Material privado do mestre</label><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="handout-save" data-kan-id="${kanJsArg(v.id)}">Salvar</button></div>`,true);}
+function handoutModal(x){const v=x||{id:uid(),titulo:'',tipo:'Pista',conteudo:'',privado:false};openModal(`<h2>${x?'Editar material':'Novo material'}</h2><div class="grid g2"><div class="field"><label>Título</label><input id="hoTitle" value="${esc(v.titulo)}" placeholder="Ex.: Relatório confidencial"></div><div class="field"><label>Tipo</label><select id="hoType">${['Pista','Documento','Carta','Fotografia (descrição)','Mensagem','Outro'].map(t=>`<option ${v.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field" style="grid-column:1/-1"><label>Conteúdo</label><textarea id="hoContent" style="min-height:180px" placeholder="Escreva o material...">${esc(v.conteudo)}</textarea></div></div><label class="check-row" style="margin-top:10px"><input id="hoPrivate" type="checkbox" ${v.privado?'checked':''}> Material privado do mestre</label><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="handout-save" data-kan-id="${esc(v.id)}">Salvar</button></div>`,true);}
 function saveHandout(id){const k=getCamp(CUR.camp);if(!k)return;let x=(k.handouts||[]).find(v=>v.id===id);if(!x){x={id:id};k.handouts=k.handouts||[];k.handouts.push(x);}x.titulo=$('#hoTitle').value.trim()||'Sem título';x.tipo=$('#hoType').value;x.conteudo=$('#hoContent').value;x.privado=$('#hoPrivate').checked;touchCamp(k);closeModal();renderCampBody();toast('Material salvo.');}
 function deleteHandout(id){const k=getCamp(CUR.camp);if(!k)return;k.handouts=(k.handouts||[]).filter(x=>x.id!==id);touchCamp(k);renderCampBody();toast('Material removido.');}
 function exportCamp(id){const k=getCamp(id);if(!k)return;const chars=DB.chars.filter(c=>c.campId===id);const payload={app:'kamsamida',kind:'campaign',v:2,exported:new Date().toISOString(),campaign:k,chars:chars};const name=(k.name||'campanha').replace(/[^\wÀ-ÿ- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase();if(download('kamsamida-campanha-'+name+'.json',JSON.stringify(payload,null,2)))toast('Campanha pronta para compartilhar.');}
@@ -2074,7 +2074,7 @@ function renderTools() {
       <div class="divider"></div>
       ${init.length ? init.map(function (r, i) {
         return `<div class="init-row ${i === 0 ? 'first' : ''}"><b>${i + 1}.</b><span style="flex:1">${esc(r.nome)}</span><b>${r.v}</b>
-          <button class="btn sm ghost" data-kan-action="initiative-delete" data-kan-id="${kanJsArg(r.id)}" aria-label="Remover">×</button></div>`;
+          <button class="btn sm ghost" data-kan-action="initiative-delete" data-kan-id="${esc(r.id)}" aria-label="Remover">×</button></div>`;
       }).join('') : `<p class="hint">Ninguém na ordem ainda.</p>`}
       <div class="row" style="gap:8px;margin-top:10px">
         <button class="btn sm" data-kan-action="initiative-roll">Rolar 1d20 para todos</button>
@@ -2191,7 +2191,7 @@ function gerarNomesModal() {
   openModal(`<h2>Nomes de NPCs</h2>
     <div class="msub">Clique em um nome para copiar.</div>
     ${list.map(function (n) { return `<div class="list-item"><div class="li-body"><b>${esc(n)}</b></div>
-      <button class="btn sm" data-kan-action="copy-text" data-kan-text="${kanJsArg(esc(n))}">Copiar</button></div>`; }).join('')}
+      <button class="btn sm" data-kan-action="copy-text" data-kan-text="${esc(n)}">Copiar</button></div>`; }).join('')}
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Fechar</button>
       <button class="btn primary" data-kan-action="names-open">Gerar outros</button></div>`);
 }
@@ -2433,7 +2433,7 @@ function globalSearch(q) {
   });
   const list = hits.slice(0, 25);
   box.innerHTML = list.length ? list.map(function (h) {
-    return `<div class="list-item" style="cursor:pointer" data-kan-action="search-result-open" data-kan-kind="${h.kind}" data-kan-id="${kanJsArg(h.id)}">
+    return `<div class="list-item" style="cursor:pointer" data-kan-action="search-result-open" data-kan-kind="${h.kind}" data-kan-id="${esc(h.id)}">
       <div class="li-body"><b>${esc(h.t)}</b><div class="li-sub">${esc(h.sub)}</div></div></div>`;
   }).join('') : `<p class="hint">${s ? 'Nada encontrado.' : 'Digite para buscar.'}</p>`;
 }
@@ -2577,7 +2577,7 @@ function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.i
 function boardCombat(){const b=boardData();if(!b)return null;b.combat=Object.assign({round:1,turn:0,entries:[]},b.combat||{});if(!Array.isArray(b.combat.entries))b.combat.entries=[];return b.combat;}
 function boardRenderCombat(){const p=$('#boardCombatPanel');if(!p||p.hidden)return;const k=boardCamp(),c=boardCombat();if(!k||!c)return;const linked=DB.chars.filter(x=>x.campId===k.id);p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Combate e iniciativa</h3><button class="btn sm" data-kan-action="board-panel-combat">Fechar</button></div><span class="tag">Rodada '+(Number(c.round)||1)+'</span> <span class="tag">Participantes: '+c.entries.length+'</span><div class="field"><label>Agente</label><select id="boardCombatAgent"><option value="">Escolha um agente</option>'+linked.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div><button class="btn sm" data-kan-action="board-combat-add-agent">＋ Agente</button><button class="btn sm" data-kan-action="board-combat-add-npc">＋ NPC/inimigo</button><button class="btn sm primary" data-kan-action="board-combat-roll-all">Rolar iniciativa</button><button class="btn sm primary" data-kan-action="board-combat-next">Próximo turno</button><button class="btn sm" data-kan-action="board-combat-reset">Limpar combate</button><div class="divider"></div>'+(c.entries.length?c.entries.map((e,i)=>'<div class="board-combat-row '+(i===Number(c.turn)?'active':'')+'"><b>'+esc(e.name)+'</b> · Iniciativa '+(Number(e.init)||0)+'<br><small>'+esc(e.kind||'Participante')+(e.hp!==null&&e.hp!==undefined?' · PV '+e.hp+'/'+(e.maxHp||e.hp):'')+'</small><br><button class="btn sm" data-kan-action="board-combat-edit" data-kan-index="'+i+'">Editar PV</button><button class="btn sm danger" data-kan-action="board-combat-remove" data-kan-index="'+i+'">Remover</button></div>').join(''):'<p class="hint">Adicione participantes para organizar o combate.</p>');}
 function boardRenderChat(){const p=$('#boardChatPanel');if(!p||p.hidden)return;const b=boardData();if(!b)return;const msgs=Array.isArray(b.chatMessages)?b.chatMessages:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Chat da mesa</h3><button class="btn sm" data-kan-action="board-panel-chat">Fechar</button></div><div class="board-chat-log" id="boardChatLog">'+(msgs.length?msgs.map(m=>'<div class="board-chat-msg"><b>'+esc(m.name||'Jogador')+'</b> <small>'+new Date(m.at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.text||'')+'</div></div>').join(''):'<p class="hint">Nenhuma mensagem ainda.</p>')+'</div><form class="board-chat-form" ><input id="boardChatInput" maxlength="1000" placeholder="Escreva uma mensagem…"><button class="btn sm primary" type="submit">Enviar</button></form>';const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}
-function boardRenderLibrary(){const p=$('#boardLibraryPanel');if(!p||p.hidden)return;const k=boardCamp();if(!k)return;const a=Array.isArray(k.homebrew)?k.homebrew:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▤ Biblioteca da campanha</h3><button class="btn sm" data-kan-action="board-panel-library">Fechar</button></div><p class="hint">Conteúdos Homebrew disponíveis durante a sessão.</p><button class="btn sm primary" data-kan-action="board-homebrew-add">＋ Criar conteúdo</button><div class="divider"></div>'+(a.length?a.map(x=>'<div class="board-library-item"><b>'+esc(x.nome||'Sem título')+'</b> · '+esc(x.tipo||'Conteúdo')+'<p>'+esc(x.descricao||'')+'</p><button class="btn sm" data-kan-action="board-homebrew-edit" data-kan-id="'+kanJsArg(x.id)+'">Editar</button></div>').join(''):'<p class="hint">Ainda não há conteúdos Homebrew nesta campanha.</p>');}
+function boardRenderLibrary(){const p=$('#boardLibraryPanel');if(!p||p.hidden)return;const k=boardCamp();if(!k)return;const a=Array.isArray(k.homebrew)?k.homebrew:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▤ Biblioteca da campanha</h3><button class="btn sm" data-kan-action="board-panel-library">Fechar</button></div><p class="hint">Conteúdos Homebrew disponíveis durante a sessão.</p><button class="btn sm primary" data-kan-action="board-homebrew-add">＋ Criar conteúdo</button><div class="divider"></div>'+(a.length?a.map(x=>'<div class="board-library-item"><b>'+esc(x.nome||'Sem título')+'</b> · '+esc(x.tipo||'Conteúdo')+'<p>'+esc(x.descricao||'')+'</p><button class="btn sm" data-kan-action="board-homebrew-edit" data-kan-id="'+esc(x.id)+'">Editar</button></div>').join(''):'<p class="hint">Ainda não há conteúdos Homebrew nesta campanha.</p>');}
 function boardCombatAddAgent(){const k=boardCamp(),c=boardCombat(),s=$('#boardCombatAgent'),a=s&&DB.chars.find(x=>x.id===s.value);if(!k||!c||!a)return;if(c.entries.some(x=>x.agentId===a.id))return toast('Agente já adicionado.',true);c.entries.push({id:uid(),agentId:a.id,name:a.name,kind:'Agente',init:0,hp:Number(a.res.pv)||null,maxHp:Number(a.res.pvMax)||null});boardSave();boardRenderCombat();}
 function boardCombatAddNPC(){const c=boardCombat();if(!c)return;const n=prompt('Nome do NPC ou inimigo:','Criatura');if(n===null||!n.trim())return;const v=prompt('Bônus de iniciativa:','0');if(v===null)return;const bonus=Number(v);if(!Number.isFinite(bonus))return toast('Bônus inválido.',true);const h=prompt('PV máximo (opcional):','');if(h===null)return;const hp=h.trim()===''?null:Number(h);if(hp!==null&&(!Number.isFinite(hp)||hp<0))return toast('PV inválidos.',true);c.entries.push({id:uid(),name:n.trim().slice(0,60),kind:'NPC/inimigo',bonus,init:bonus,hp,maxHp:hp});boardSave();boardRenderCombat();}
 function boardCombatRollAll(){const c=boardCombat();if(!c||!c.entries.length)return toast('Adicione participantes primeiro.',true);c.entries.forEach(e=>{let b=Number(e.bonus)||0;if(e.agentId){const a=DB.chars.find(x=>x.id===e.agentId);if(a)b=Number(a.attrs.agi)||0;}e.init=1+Math.floor(Math.random()*20)+b;});c.entries.sort((a,b)=>Number(b.init)-Number(a.init));c.turn=0;c.round=1;boardSave();boardRenderCombat();}
