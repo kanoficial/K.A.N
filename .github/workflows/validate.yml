@@ -33,6 +33,8 @@ jobs:
           node --check assets/js/kan-online.js
           node --check assets/js/kan-threats.js
           node --check assets/js/kan-events.js
+          node --check assets/js/kan-pwa.js
+          node --check sw.js
 
       - name: Verificar proteções básicas do HTML
         run: |
