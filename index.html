@@ -1296,7 +1296,7 @@ let KAN_HOMEBREW_PUBLIC_CACHE=[],KAN_HOMEBREW_PUBLIC_FILE=null,KAN_HOMEBREW_PUBL
 function homebrewPublicImage(x){try{return x&&x.image_path?kmsCloud.storage.from('homebrew-images').getPublicUrl(x.image_path).data.publicUrl:''}catch(_){return ''}}
 async function homebrewPublicLoad(){const h=$('#homebrewPublicGrid');if(h)h.innerHTML='<div class="empty">Carregando…</div>';try{const r=await kmsCloud.from('homebrew_public').select('*').order('created_at',{ascending:false}).limit(60);if(r.error)throw r.error;KAN_HOMEBREW_PUBLIC_CACHE=r.data||[];homebrewPublicRender()}catch(e){console.error(e);if(h)h.innerHTML='<div class="empty">Não foi possível carregar o Homebrew Público.</div>'}}
 function homebrewPublicRender(){const h=$('#homebrewPublicGrid');if(!h)return;const q=String($('#homebrewPublicSearch')?.value||'').toLowerCase();const a=KAN_HOMEBREW_PUBLIC_CACHE.filter(x=>(x.name+' '+x.author_name).toLowerCase().includes(q));if(!a.length){h.innerHTML='<div class="empty"><b>Biblioteca vazia.</b>Publique o primeiro monstro da comunidade!</div>';return}h.innerHTML=a.map(x=>{const d=x.monster_data||{},im=homebrewPublicImage(x);return '<article class="kan-public-card" onclick="homebrewPublicOpen(this.dataset.id)" data-id="'+esc(x.id)+'">'+(im?'<img src="'+esc(kanSafeImageUrl(im))+'" alt="Imagem de '+esc(x.name)+'">':'<div class="kan-public-placeholder">◈</div>')+'<div class="kan-public-card-body"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||'Criatura da comunidade')+'</p><div class="kan-public-meta"><span>VD '+esc(d.vd||'—')+' · PV '+esc(d.pv||'—')+'</span><span>por '+esc(x.author_name)+'</span></div></div></article>'}).join('')}
-function homebrewPublicCreate(){if(!KMS_CURRENT_USER){toast('Entre na sua conta para publicar.',true);return}KAN_HOMEBREW_PUBLIC_FILE=null;openModal('<h2>Publicar monstro</h2><p class="hint">Sua criação ficará visível para todos os usuários do K.A.N</p><div class="kan-public-form-grid"><div class="field full"><label>Nome do monstro *</label><input id="hpName" maxlength="80"></div><div class="field"><label>VD</label><input id="hpVD" maxlength="80"></div><div class="field"><label>PV</label><input id="hpPV" maxlength="80"></div><div class="field"><label>Defesa</label><input id="hpDef" maxlength="80"></div><div class="field"><label>Deslocamento</label><input id="hpMove" maxlength="80"></div><div class="field"><label>Sentidos</label><input id="hpSenses" maxlength="80"></div><div class="field"><label>Resistências</label><input id="hpRes" maxlength="160"></div><div class="field full"><label>Descrição</label><textarea id="hpDesc" maxlength="1200"></textarea></div><div class="field full"><label>Ações e características</label><textarea id="hpActions" rows="5" maxlength="5000"></textarea></div><div class="field full"><label>Imagem (opcional)</label><div class="kan-public-upload"><label class="btn sm file-btn">Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" onchange="homebrewPublicFileChanged(this)"></label><p class="hint">JPG, PNG ou WEBP · até 5 MB.</p><img id="hpImagePreview" hidden alt="Prévia"></div></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" id="hpPublishBtn" onclick="homebrewPublicSubmit()">Publicar</button></div><div id="hpFormError" class="auth-error"></div>',true)}
+function homebrewPublicCreate(){if(!KMS_CURRENT_USER){toast('Entre na sua conta para publicar.',true);return}KAN_HOMEBREW_PUBLIC_FILE=null;openModal('<h2>Publicar monstro</h2><p class="hint">Sua criação ficará visível para todos os usuários do K.A.N</p><div class="kan-public-form-grid"><div class="field full"><label>Nome do monstro *</label><input id="hpName" maxlength="80"></div><div class="field"><label>VD</label><input id="hpVD" maxlength="80"></div><div class="field"><label>PV</label><input id="hpPV" maxlength="80"></div><div class="field"><label>Defesa</label><input id="hpDef" maxlength="80"></div><div class="field"><label>Deslocamento</label><input id="hpMove" maxlength="80"></div><div class="field"><label>Sentidos</label><input id="hpSenses" maxlength="80"></div><div class="field"><label>Resistências</label><input id="hpRes" maxlength="160"></div><div class="field full"><label>Descrição</label><textarea id="hpDesc" maxlength="1200"></textarea></div><div class="field full"><label>Ações e características</label><textarea id="hpActions" rows="5" maxlength="5000"></textarea></div><div class="field full"><label>Imagem (opcional)</label><div class="kan-public-upload"><label class="btn sm file-btn">Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" onchange="homebrewPublicFileChanged(this)"></label><p class="hint">JPG, PNG ou WEBP · até 5 MB.</p><img id="hpImagePreview" hidden alt="Prévia"></div></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" id="hpPublishBtn" data-kan-action="homebrew-public-submit">Publicar</button></div><div id="hpFormError" class="auth-error"></div>',true)}
 function homebrewPublicFileChanged(i){const f=i.files?.[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5242880){toast('Use JPG, PNG ou WEBP de até 5 MB.',true);i.value='';return}KAN_HOMEBREW_PUBLIC_FILE=f;if(KAN_HOMEBREW_PUBLIC_PREVIEW_URL)URL.revokeObjectURL(KAN_HOMEBREW_PUBLIC_PREVIEW_URL);KAN_HOMEBREW_PUBLIC_PREVIEW_URL=URL.createObjectURL(f);const p=$('#hpImagePreview');p.src=KAN_HOMEBREW_PUBLIC_PREVIEW_URL;p.hidden=false}
 async function homebrewPublicSubmit(){const u=KMS_CURRENT_USER,b=$('#hpPublishBtn'),e=$('#hpFormError');if(!u?.id){e.textContent='Entre na sua conta novamente.';return}const name=String($('#hpName').value||'').trim();if(name.length<2){e.textContent='Informe o nome do monstro.';return}b.disabled=true;b.textContent='Publicando…';e.textContent='';let path=null;try{if(KAN_HOMEBREW_PUBLIC_FILE){const f=KAN_HOMEBREW_PUBLIC_FILE,ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';path=u.id+'/'+kmsUuid()+'.'+ext;const up=await kmsCloud.storage.from('homebrew-images').upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error}const meta=kmsProfileMeta(u),raw=String(meta.display_name||u.email?.split('@')[0]||'Investigador').replace(/[<>]/g,'').trim().slice(0,32),author_name=raw.length>=3?raw:'Investigador';const monster_data={vd:$('#hpVD').value,pv:$('#hpPV').value,def:$('#hpDef').value,desloc:$('#hpMove').value,sentidos:$('#hpSenses').value,resistencias:$('#hpRes').value,acoes:$('#hpActions').value,desc:$('#hpDesc').value};const r=await kmsCloud.from('homebrew_public').insert({author_id:u.id,author_name,name,description:$('#hpDesc').value,monster_data,image_path:path});if(r.error)throw r.error;if(KAN_HOMEBREW_PUBLIC_PREVIEW_URL)URL.revokeObjectURL(KAN_HOMEBREW_PUBLIC_PREVIEW_URL);KAN_HOMEBREW_PUBLIC_PREVIEW_URL=null;KAN_HOMEBREW_PUBLIC_FILE=null;closeModal();toast('Monstro publicado para todos!');await homebrewPublicLoad()}catch(err){if(path)await kmsCloud.storage.from('homebrew-images').remove([path]).catch(()=>{});console.error(err);e.textContent=err.message||'Falha ao publicar.'}finally{if($('#hpPublishBtn')){b.disabled=false;b.textContent='Publicar'}}}
 function homebrewPublicOpen(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id);if(!x)return;const d=x.monster_data||{},im=homebrewPublicImage(x),own=KMS_CURRENT_USER&&x.author_id===KMS_CURRENT_USER.id,field=(n,v)=>v?'<div><small>'+n+'</small><b>'+esc(v)+'</b></div>':'';openModal('<h2>'+esc(x.name)+'</h2>'+(im?'<img class="kan-public-detail-image" src="'+esc(kanSafeImageUrl(im))+'" alt="Imagem">':'')+'<p class="hint">Criado por '+esc(x.author_name)+' · '+new Date(x.created_at).toLocaleDateString('pt-BR')+'</p><p class="kan-public-text">'+esc(x.description||'')+'</p><div class="kan-public-detail-grid">'+field('VD',d.vd)+field('PV',d.pv)+field('Defesa',d.def)+field('Deslocamento',d.desloc)+field('Sentidos',d.sentidos)+field('Resistências',d.resistencias)+'</div><h3>Ações e características</h3><p class="kan-public-text">'+esc(d.acoes||'Não informado.')+'</p><div class="mfoot"><button class="btn" onclick="homebrewPublicAddModal('+kanJsArg(x.id)+')">＋ Adicionar à campanha</button>'+(own?'<button class="btn danger" onclick="homebrewPublicDelete('+kanJsArg(x.id)+')">Excluir minha criação</button>':'')+'</div>',true)}
@@ -1387,7 +1387,7 @@ function createChar() {
     <div class="field" style="margin-top:12px"><label for="ncCamp">Campanha (opcional)</label>
       <select id="ncCamp"><option value="">— Nenhuma —</option>${DB.camps.map(function (k) { return `<option value="${k.id}">${esc(k.name)}</option>`; }).join('')}</select>
     </div>
-    <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" onclick="doCreateChar()">Criar agente</button></div>`);
+    <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="char-confirm-create">Criar agente</button></div>`);
   const inp = $('#ncName');
   if (inp) {
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doCreateChar(); });
@@ -1633,8 +1633,8 @@ function paneRec(c) {
       <div class="field"><label for="fCond">Condições</label><input id="fCond" data-f="condicoes" value="${esc(c.condicoes)}" placeholder="Ex.: sangrando, atordoado"></div>
     </div>
     <div class="row" style="margin-top:14px">
-      <button class="btn" onclick="descanso()">↻ Descanso (restaura tudo)</button>
-      <button class="btn ghost" onclick="resetRec()">Recalcular pelos atributos</button>
+      <button class="btn" data-kan-action="char-rest">↻ Descanso (restaura tudo)</button>
+      <button class="btn ghost" data-kan-action="char-reset-rec">Recalcular pelos atributos</button>
     </div>
     <p class="hint warn">PE e SAN são recursos separados. PD (Pontos de Determinação) também fica separado e só é usado quando a mesa adota essa regra opcional. Fórmulas personalizadas da campanha podem substituir PV, PE, SAN, PD e Defesa.</p>
   </div>`;
@@ -1761,7 +1761,7 @@ function paneInv(c) {
         <button class="btn sm danger" onclick="delItem('inv',${kanJsArg(i.id)})" aria-label="Remover ${esc(i.nome || 'item')}">×</button>
       </div>`;
     }).join('') : '<div class="empty" style="padding:26px"><b>Inventário vazio</b>Adicione armas, kits e achados da investigação.</div>'}
-    <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('inv')">＋ Adicionar item</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-kan-action="item-add-inventory">＋ Adicionar item</button></div>
     <p class="hint">Carga registrada: <b id="loadSummary">${c.inv.reduce((n,i)=>n+(Number(i.peso)||0)*(Number(i.qtd)||1),0).toFixed(1)}</b> / ${Number(c.equipamento.cargaMax)||0} espaços.</p>
     <div class="divider"></div>
     <h2>Equipamentos, proteção e resistências</h2>`;
@@ -1792,7 +1792,7 @@ function paneEquip(c) {
 /* ---------- AÇÕES E TESTES DE COMBATE ---------- */
 function paneAtaques(c) {
   return `<div class="panel">
-    <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><div><h2>Ações e testes</h2><p class="hint">Cadastre ações fictícias da ficha e faça rolagens rápidas. Os valores são editáveis e não substituem as regras da mesa.</p></div><button class="btn primary" onclick="addItem('ataques')">＋ Nova ação</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><div><h2>Ações e testes</h2><p class="hint">Cadastre ações fictícias da ficha e faça rolagens rápidas. Os valores são editáveis e não substituem as regras da mesa.</p></div><button class="btn primary" data-kan-action="item-add-attacks">＋ Nova ação</button></div>
     ${(c.ataques||[]).length ? c.ataques.map(a=>`<div class="list-item" style="align-items:flex-start"><div class="li-body">
       <div class="grid g3"><div class="field"><label>Nome da ação</label><input data-list="ataques" data-lid="${a.id}" data-k="nome" value="${esc(a.nome)}" placeholder="Ex.: ação especial"></div>
       <div class="field"><label>Perícia / teste</label><select data-list="ataques" data-lid="${a.id}" data-k="pericia">${PERICIAS.map(p=>`<option ${a.pericia===p[0]?'selected':''}>${esc(p[0])}</option>`).join('')}</select></div>
@@ -1845,7 +1845,7 @@ function paneRit(c) {
         <button class="btn sm danger" onclick="delItem('rit',${kanJsArg(i.id)})" aria-label="Remover ${esc(i.nome || 'ritual')}">×</button>
       </div>`;
     }).join('') : '<div class="empty" style="padding:26px"><b>Nenhum ritual cadastrado</b>Adicione os rituais conhecidos pelo agente.</div>'}
-    <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('rit')">＋ Adicionar ritual</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-kan-action="item-add-rituals">＋ Adicionar ritual</button></div>
     <p class="hint">Registre elemento, custo de PE e descrição de cada ritual.</p>
   </div>`;
 }
@@ -1877,7 +1877,7 @@ function paneHab(c) {
       </div>`;
     }).join('') : ''}
     ${!antigas.length && !c.hab.length ? '<div class="empty" style="padding:26px"><b>Nenhuma habilidade cadastrada</b>Adicione habilidades de classe, origem ou elemento.</div>' : ''}
-    <div class="row" style="margin-top:12px"><button class="btn" onclick="addItem('hab')">＋ Adicionar habilidade</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-kan-action="item-add-abilities">＋ Adicionar habilidade</button></div>
   </div>`;
 }
 
@@ -2409,7 +2409,7 @@ function campPaneSessoes(k) {
   return `<div class="panel">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap">
       <h2 style="margin:0">Sessões</h2>
-      <button class="btn sm primary" onclick="addSessao()">＋ Registrar sessão</button>
+      <button class="btn sm primary" data-kan-action="camp-add-session">＋ Registrar sessão</button>
     </div>
     <p class="hint">Próxima sessão sugerida: <b>#${prox}</b>. Salvas automaticamente.</p>
     <div class="divider"></div>
@@ -2451,7 +2451,7 @@ function campPaneNpcs(k) {
     <div class="row" style="justify-content:space-between;flex-wrap:wrap">
       <h2 style="margin:0">NPCs importantes</h2>
       <div class="actions"><button class="btn sm ghost" data-kan-action="names-open">Gerar nomes</button>
-      <button class="btn sm primary" onclick="addNpc()">＋ Adicionar NPC</button></div>
+      <button class="btn sm primary" data-kan-action="camp-add-npc">＋ Adicionar NPC</button></div>
     </div>
     <div class="divider"></div>
     ${(k.npcs || []).length ? k.npcs.map(function (n) {
@@ -2488,7 +2488,7 @@ function campPaneObj(k) {
   return `<div class="panel">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap">
       <h2 style="margin:0">Missões e objetivos</h2>
-      <button class="btn sm primary" onclick="addObj()">＋ Adicionar objetivo</button>
+      <button class="btn sm primary" data-kan-action="camp-add-object">＋ Adicionar objetivo</button>
     </div>
     ${list.length ? `<div class="progress" aria-label="Progresso dos objetivos"><i style="width:${pct(done, list.length)}%"></i></div>
       <p class="hint">${done} de ${list.length} concluído(s).</p>` : ''}
@@ -2528,7 +2528,7 @@ function campPaneBest(k) {
   return `<div class="panel">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap">
       <h2 style="margin:0">Bestiário</h2>
-      <button class="btn sm primary" onclick="addCria()">＋ Adicionar criatura</button>
+      <button class="btn sm primary" data-kan-action="camp-add-creature">＋ Adicionar criatura</button>
     </div>
     <p class="hint">Fichas de criaturas ficam dentro da campanha. VD, PV e Defesa são texto livre: use os valores do seu livro ou da sua mesa.</p>
     <div class="divider"></div>
@@ -2567,7 +2567,7 @@ function delCria(id) {
 }
 
 function campPaneHomebrew(k) {
-  return `<div class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>Biblioteca Homebrew</h2><p class="hint">Crie conteúdos próprios da campanha: habilidades, rituais, itens e regras da casa.</p></div><button class="btn primary" onclick="addHomebrew()">＋ Criar conteúdo</button></div>
+  return `<div class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>Biblioteca Homebrew</h2><p class="hint">Crie conteúdos próprios da campanha: habilidades, rituais, itens e regras da casa.</p></div><button class="btn primary" data-kan-action="homebrew-add">＋ Criar conteúdo</button></div>
   ${(k.homebrew||[]).length ? k.homebrew.map(h=>`<div class="list-item" style="align-items:flex-start"><div class="li-body"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(h.nome||'Sem título')}</b><span class="tag">${esc(h.tipo)}</span></div><div class="hint">${h.custo?'Custo: '+esc(h.custo)+' · ':''}${h.requisito?'Requisito: '+esc(h.requisito):''}</div><p style="white-space:pre-wrap;margin:8px 0 0">${esc(h.descricao)}</p></div><div class="row"><button class="btn sm" onclick="editHomebrew(${kanJsArg(h.id)})">Editar</button><button class="btn sm danger" onclick="delHomebrew(${kanJsArg(h.id)})">Excluir</button></div></div>`).join('') : `<div class="empty"><b>Nenhum conteúdo próprio</b>Cadastre regras e opções criadas pelo seu grupo.</div>`}</div>`;
 }
 function homebrewModal(item) {
@@ -2670,7 +2670,7 @@ function campPaneMesa(k) {
   <div class="panel">
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><h2 style="margin-bottom:4px">Cenas e mapas</h2><p class="hint">Adicione imagens de mapas, locais e ambientes. As imagens ficam guardadas no arquivo desta campanha.</p></div>
-      <div class="row" style="gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="openBoard()">▦ Mesa Virtual</button><button class="btn" onclick="addScene()">＋ Nova cena</button></div>
+      <div class="row" style="gap:7px;flex-wrap:wrap"><button class="btn primary" data-kan-action="board-open">▦ Mesa Virtual</button><button class="btn" data-kan-action="scene-add">＋ Nova cena</button></div>
     </div>
     ${scenes.length ? `<div class="grid g2" style="margin-top:14px">${scenes.map(x => `<article class="panel" style="padding:12px;cursor:pointer" onclick="openBoard(${kanJsArg(x.id)})" title="Clique para abrir a mesa 2D desta cena">
       ${x.imagem ? `<img src="${esc(x.imagem)}" alt="${esc(x.nome)}" style="width:100%;max-height:260px;object-fit:contain;background:#08070a;border-radius:9px;border:1px solid var(--line)">` : `<div class="empty" style="padding:28px">Sem imagem</div>`}
@@ -2680,7 +2680,7 @@ function campPaneMesa(k) {
     </article>`).join('')}</div>` : `<div class="empty" style="margin-top:14px"><b>Nenhuma cena criada</b>Adicione o primeiro mapa ou local da campanha.</div>`}
   </div>
   <div class="panel">
-    <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">Handouts, pistas e documentos</h2><p class="hint">Guarde textos para entregar aos jogadores. Marque como privado para identificar material exclusivo do mestre.</p></div><button class="btn primary" onclick="addHandout()">＋ Novo material</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">Handouts, pistas e documentos</h2><p class="hint">Guarde textos para entregar aos jogadores. Marque como privado para identificar material exclusivo do mestre.</p></div><button class="btn primary" data-kan-action="handout-add">＋ Novo material</button></div>
     ${docs.length ? docs.map(x => `<div class="list-item"><div class="li-body"><b>${esc(x.titulo)} ${x.privado ? '<span class="tag red">Privado do mestre</span>' : '<span class="tag ok">Para jogadores</span>'}</b><div class="li-sub">${esc(x.tipo)}</div><div class="li-desc">${esc(x.conteudo)}</div></div><div class="row" style="gap:6px"><button class="btn sm" onclick="editHandout(${kanJsArg(x.id)})">Editar</button><button class="btn sm danger" onclick="deleteHandout(${kanJsArg(x.id)})">Excluir</button></div></div>`).join('') : `<div class="empty" style="margin-top:14px"><b>Nenhum material adicionado</b>Crie pistas, cartas, relatórios e documentos.</div>`}
   </div>`;
 }
@@ -2858,7 +2858,7 @@ function renderTools() {
           <option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option><option>100</option>
         </select></div>
         <div class="field" style="width:120px"><label for="dBonus">Bônus / penalidade</label><input id="dBonus" type="number" value="0"></div>
-        <button class="btn primary" onclick="rollDice()">Rolar dados</button>
+        <button class="btn primary" data-kan-action="dice-roll">Rolar dados</button>
       </div>
       <div class="dice-out" id="diceOut">O resultado aparecerá aqui.</div>
     </div>
@@ -2867,7 +2867,7 @@ function renderTools() {
       <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
         <div class="field" style="flex:1;min-width:150px"><label for="iName">Nome</label><input id="iName" placeholder="Agente, NPC, criatura"></div>
         <div class="field" style="width:90px"><label for="iVal">Iniciativa</label><input id="iVal" type="number" value="0"></div>
-        <button class="btn primary" onclick="addInit()">Adicionar</button>
+        <button class="btn primary" data-kan-action="initiative-add">Adicionar</button>
       </div>
       <div class="divider"></div>
       ${init.length ? init.map(function (r, i) {
@@ -2875,16 +2875,16 @@ function renderTools() {
           <button class="btn sm ghost" onclick="delInit(${kanJsArg(r.id)})" aria-label="Remover">×</button></div>`;
       }).join('') : `<p class="hint">Ninguém na ordem ainda.</p>`}
       <div class="row" style="gap:8px;margin-top:10px">
-        <button class="btn sm" onclick="rollInit()">Rolar 1d20 para todos</button>
-        <button class="btn sm ghost" onclick="clearInit()">Limpar</button>
+        <button class="btn sm" data-kan-action="initiative-roll">Rolar 1d20 para todos</button>
+        <button class="btn sm ghost" data-kan-action="initiative-clear">Limpar</button>
       </div>
     </div>
     <div class="panel">
       <h2>Cronômetro da mesa</h2>
       <div class="clock" id="clock">00:00</div>
       <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">
-        <button class="btn primary" id="clockBtn" onclick="toggleClock()">Iniciar</button>
-        <button class="btn ghost" onclick="resetClock()">Zerar</button>
+        <button class="btn primary" id="clockBtn" data-kan-action="clock-toggle">Iniciar</button>
+        <button class="btn ghost" data-kan-action="clock-reset">Zerar</button>
       </div>
       <div class="divider"></div>
       <h3>Gerador de nomes</h3>
@@ -2896,8 +2896,8 @@ function renderTools() {
       <p class="hint">Salvas neste navegador. ${DB.meta.tools.notesAt ? 'Última edição: ' + fmtDate(DB.meta.tools.notesAt) : ''}</p>
       <div class="field" style="margin-top:10px"><textarea id="quickNotes" rows="12" placeholder="Pistas, nomes, valores...">${esc(DB.meta.tools.notes || '')}</textarea></div>
       <div class="row" style="gap:8px;margin-top:10px">
-        <button class="btn primary" onclick="saveQuickNotes()">Salvar anotações</button>
-        <button class="btn ghost" onclick="clearQuickNotes()">Limpar</button>
+        <button class="btn primary" data-kan-action="notes-save">Salvar anotações</button>
+        <button class="btn ghost" data-kan-action="notes-clear">Limpar</button>
       </div>
     </div>
   </div>`;
@@ -3040,7 +3040,7 @@ function renderData() {
       <h2>Backup completo</h2>
       <p class="hint">Baixa um arquivo .json com todas as fichas, campanhas e ferramentas. Guarde no Drive ou mande no grupo da mesa.</p>
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn primary" onclick="exportAll()">Exportar backup</button>
+        <button class="btn primary" data-kan-action="data-export-all">Exportar backup</button>
         <label class="file-btn btn">Importar backup<input type="file" accept=".json,application/json" onchange="importAll(this)"></label>
       </div>
       <div class="divider"></div>
@@ -3053,13 +3053,13 @@ function renderData() {
       <h2>Fichas e impressão</h2>
       <p class="hint">Exporte uma ficha só para passar a um amigo, ou imprima para levar para a mesa.</p>
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn" onclick="exportCharModal()">Exportar uma ficha</button>
-        <button class="btn" onclick="printCurrent()">Imprimir ficha aberta</button>
+        <button class="btn" data-kan-action="data-export-char">Exportar uma ficha</button>
+        <button class="btn" data-kan-action="data-print-current">Imprimir ficha aberta</button>
       </div>
       <div class="divider"></div>
       <h2 style="color:var(--red2)">Zona de risco</h2>
       <p class="hint">Apaga tudo deste navegador. Não há como desfazer sem um backup.</p>
-      <button class="btn danger" style="margin-top:10px" onclick="wipeAll()">Apagar todos os dados</button>
+      <button class="btn danger" style="margin-top:10px" data-kan-action="data-wipe-open">Apagar todos os dados</button>
     </div>
   </div>
   <div class="panel">
@@ -3110,8 +3110,8 @@ function importAll(input) {
       <p class="hint">Escolha como importar. "Mesclar" mantém o que já existe e adiciona o que vier do arquivo.</p>
       <div class="mfoot">
         <button class="btn ghost" data-kan-action="modal-close">Cancelar</button>
-        <button class="btn" onclick="doImport('merge')">Mesclar</button>
-        <button class="btn danger" onclick="doImport('replace')">Substituir tudo</button>
+        <button class="btn" data-kan-action="data-import-merge">Mesclar</button>
+        <button class="btn danger" data-kan-action="data-import-replace">Substituir tudo</button>
       </div>`);
     window.__pendingImport = d;
     input.value = '';
@@ -3154,7 +3154,7 @@ function exportCharModal() {
       ${DB.chars.map(function (c) { return `<option value="${c.id}">${esc(c.name)}</option>`; }).join('')}
     </select></div>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button>
-      <button class="btn primary" onclick="doExportChar()">Baixar ficha</button></div>`);
+      <button class="btn primary" data-kan-action="data-export-char-confirm">Baixar ficha</button></div>`);
 }
 function doExportChar() {
   const sel = $('#exChar');
@@ -3172,13 +3172,13 @@ function wipeAll() {
     <div class="msub">Todas as fichas, campanhas e anotações deste navegador serão apagadas. Isso não pode ser desfeito.</div>
     <p class="hint warn">Se você ainda não exportou um backup, cancele e faça isso primeiro.</p>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button>
-      <button class="btn danger" onclick="wipeConfirm()">Continuar</button></div>`);
+      <button class="btn danger" data-kan-action="data-wipe-confirm">Continuar</button></div>`);
 }
 function wipeConfirm() {
   openModal(`<h2>Tem certeza?</h2>
     <div class="msub">Última confirmação: apagar tudo agora.</div>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Não, cancelar</button>
-      <button class="btn danger" onclick="doWipe()">Sim, apagar tudo</button></div>`);
+      <button class="btn danger" data-kan-action="data-wipe-confirmed">Sim, apagar tudo</button></div>`);
 }
 function doWipe() {
   DB = { chars: [], camps: [], meta: { v: 1, tools: { dice: [], init: [], initByCamp: {}, notes: '', notesAt: 0 } } };
@@ -3373,7 +3373,7 @@ function boardToggleFog(){
 }
 function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.id===id);if(!t)return;const s=prompt('Condição ou estado visual do token (ex.: Ferido, Caído). Vazio remove:',t.statusLabel||'');if(s===null)return;const pv=prompt('PV atual (vazio remove a barra de vida):',t.pvMax>0?String(t.pv):'');if(pv===null)return;if(pv.trim()===''){delete t.pv;delete t.pvMax;}else{const max=prompt('PV máximo:',String(t.pvMax||Math.max(1,Number(pv)||1)));if(max===null)return;const m=Number(max),v=Number(pv);if(!Number.isFinite(m)||m<=0||!Number.isFinite(v))return toast('Valores de PV inválidos.',true);t.pvMax=m;t.pv=Math.max(0,Math.min(m,v));}t.statusLabel=s.trim().slice(0,28);if(!t.statusLabel)delete t.statusLabel;boardSave();boardRender();}
 function boardCombat(){const b=boardData();if(!b)return null;b.combat=Object.assign({round:1,turn:0,entries:[]},b.combat||{});if(!Array.isArray(b.combat.entries))b.combat.entries=[];return b.combat;}
-function boardRenderCombat(){const p=$('#boardCombatPanel');if(!p||p.hidden)return;const k=boardCamp(),c=boardCombat();if(!k||!c)return;const linked=DB.chars.filter(x=>x.campId===k.id);p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Combate e iniciativa</h3><button class="btn sm" onclick="boardTogglePanel(&#39;combat&#39;)">Fechar</button></div><span class="tag">Rodada '+(Number(c.round)||1)+'</span> <span class="tag">Participantes: '+c.entries.length+'</span><div class="field"><label>Agente</label><select id="boardCombatAgent"><option value="">Escolha um agente</option>'+linked.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div><button class="btn sm" onclick="boardCombatAddAgent()">＋ Agente</button><button class="btn sm" onclick="boardCombatAddNPC()">＋ NPC/inimigo</button><button class="btn sm primary" onclick="boardCombatRollAll()">Rolar iniciativa</button><button class="btn sm primary" onclick="boardCombatNext()">Próximo turno</button><button class="btn sm" onclick="boardCombatReset()">Limpar combate</button><div class="divider"></div>'+(c.entries.length?c.entries.map((e,i)=>'<div class="board-combat-row '+(i===Number(c.turn)?'active':'')+'"><b>'+esc(e.name)+'</b> · Iniciativa '+(Number(e.init)||0)+'<br><small>'+esc(e.kind||'Participante')+(e.hp!==null&&e.hp!==undefined?' · PV '+e.hp+'/'+(e.maxHp||e.hp):'')+'</small><br><button class="btn sm" onclick="boardCombatEdit('+i+')">Editar PV</button><button class="btn sm danger" onclick="boardCombatRemove('+i+')">Remover</button></div>').join(''):'<p class="hint">Adicione participantes para organizar o combate.</p>');}
+function boardRenderCombat(){const p=$('#boardCombatPanel');if(!p||p.hidden)return;const k=boardCamp(),c=boardCombat();if(!k||!c)return;const linked=DB.chars.filter(x=>x.campId===k.id);p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Combate e iniciativa</h3><button class="btn sm" data-kan-action="board-panel-combat">Fechar</button></div><span class="tag">Rodada '+(Number(c.round)||1)+'</span> <span class="tag">Participantes: '+c.entries.length+'</span><div class="field"><label>Agente</label><select id="boardCombatAgent"><option value="">Escolha um agente</option>'+linked.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div><button class="btn sm" onclick="boardCombatAddAgent()">＋ Agente</button><button class="btn sm" onclick="boardCombatAddNPC()">＋ NPC/inimigo</button><button class="btn sm primary" onclick="boardCombatRollAll()">Rolar iniciativa</button><button class="btn sm primary" onclick="boardCombatNext()">Próximo turno</button><button class="btn sm" onclick="boardCombatReset()">Limpar combate</button><div class="divider"></div>'+(c.entries.length?c.entries.map((e,i)=>'<div class="board-combat-row '+(i===Number(c.turn)?'active':'')+'"><b>'+esc(e.name)+'</b> · Iniciativa '+(Number(e.init)||0)+'<br><small>'+esc(e.kind||'Participante')+(e.hp!==null&&e.hp!==undefined?' · PV '+e.hp+'/'+(e.maxHp||e.hp):'')+'</small><br><button class="btn sm" onclick="boardCombatEdit('+i+')">Editar PV</button><button class="btn sm danger" onclick="boardCombatRemove('+i+')">Remover</button></div>').join(''):'<p class="hint">Adicione participantes para organizar o combate.</p>');}
 function boardRenderChat(){const p=$('#boardChatPanel');if(!p||p.hidden)return;const b=boardData();if(!b)return;const msgs=Array.isArray(b.chatMessages)?b.chatMessages:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Chat da mesa</h3><button class="btn sm" onclick="boardTogglePanel(&#39;chat&#39;)">Fechar</button></div><div class="board-chat-log" id="boardChatLog">'+(msgs.length?msgs.map(m=>'<div class="board-chat-msg"><b>'+esc(m.name||'Jogador')+'</b> <small>'+new Date(m.at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.text||'')+'</div></div>').join(''):'<p class="hint">Nenhuma mensagem ainda.</p>')+'</div><form class="board-chat-form" onsubmit="event.preventDefault();boardChatSend()"><input id="boardChatInput" maxlength="1000" placeholder="Escreva uma mensagem…"><button class="btn sm primary" type="submit">Enviar</button></form>';const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}
 function boardRenderLibrary(){const p=$('#boardLibraryPanel');if(!p||p.hidden)return;const k=boardCamp();if(!k)return;const a=Array.isArray(k.homebrew)?k.homebrew:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▤ Biblioteca da campanha</h3><button class="btn sm" onclick="boardTogglePanel(&#39;library&#39;)">Fechar</button></div><p class="hint">Conteúdos Homebrew disponíveis durante a sessão.</p><button class="btn sm primary" onclick="addHomebrew();setTimeout(boardRenderLibrary,100)">＋ Criar conteúdo</button><div class="divider"></div>'+(a.length?a.map(x=>'<div class="board-library-item"><b>'+esc(x.nome||'Sem título')+'</b> · '+esc(x.tipo||'Conteúdo')+'<p>'+esc(x.descricao||'')+'</p><button class="btn sm" onclick="editHomebrew('+kanJsArg(x.id)+')">Editar</button></div>').join(''):'<p class="hint">Ainda não há conteúdos Homebrew nesta campanha.</p>');}
 function boardCombatAddAgent(){const k=boardCamp(),c=boardCombat(),s=$('#boardCombatAgent'),a=s&&DB.chars.find(x=>x.id===s.value);if(!k||!c||!a)return;if(c.entries.some(x=>x.agentId===a.id))return toast('Agente já adicionado.',true);c.entries.push({id:uid(),agentId:a.id,name:a.name,kind:'Agente',init:0,hp:Number(a.res.pv)||null,maxHp:Number(a.res.pvMax)||null});boardSave();boardRenderCombat();}
@@ -5275,6 +5275,40 @@ document.addEventListener('click', function (event) {
     case 'nav-toggle': document.querySelector('nav.main')?.classList.toggle('open'); break;
     case 'homebrew-create': homebrewPublicCreate(); break;
     case 'modal-backdrop': if (event.target === control) closeModal(); break;
+    case 'char-confirm-create': doCreateChar(); break;
+    case 'char-rest': descanso(); break;
+    case 'char-reset-rec': resetRec(); break;
+    case 'item-add-inventory': addItem('inv'); break;
+    case 'item-add-attacks': addItem('ataques'); break;
+    case 'item-add-rituals': addItem('rit'); break;
+    case 'item-add-abilities': addItem('hab'); break;
+    case 'camp-add-session': addSessao(); break;
+    case 'camp-add-npc': addNpc(); break;
+    case 'camp-add-object': addObj(); break;
+    case 'camp-add-creature': addCria(); break;
+    case 'homebrew-add': addHomebrew(); break;
+    case 'board-open': openBoard(); break;
+    case 'scene-add': addScene(); break;
+    case 'handout-add': addHandout(); break;
+    case 'dice-roll': rollDice(); break;
+    case 'initiative-add': addInit(); break;
+    case 'initiative-roll': rollInit(); break;
+    case 'initiative-clear': clearInit(); break;
+    case 'clock-toggle': toggleClock(); break;
+    case 'clock-reset': resetClock(); break;
+    case 'notes-save': saveQuickNotes(); break;
+    case 'notes-clear': clearQuickNotes(); break;
+    case 'data-export-all': exportAll(); break;
+    case 'data-export-char': exportCharModal(); break;
+    case 'data-print-current': printCurrent(); break;
+    case 'data-wipe-open': wipeAll(); break;
+    case 'data-import-merge': doImport('merge'); break;
+    case 'data-import-replace': doImport('replace'); break;
+    case 'data-export-char-confirm': doExportChar(); break;
+    case 'data-wipe-confirm': wipeConfirm(); break;
+    case 'data-wipe-confirmed': doWipe(); break;
+    case 'homebrew-public-submit': homebrewPublicSubmit(); break;
+    case 'board-panel-combat': boardTogglePanel('combat'); break;
     case 'modal-close': closeModal(); break;
     case 'nav-chars': go('chars'); break;
     case 'nav-camps': go('camps'); break;
