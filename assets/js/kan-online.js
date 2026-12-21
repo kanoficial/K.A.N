@@ -465,7 +465,7 @@ renderCamp=function(){
   kmsRenderCampOriginal();
   const k=getCamp(CUR.camp);const actions=$('#v-camp .sheet-head .actions');
   if(k&&actions&&!$('#kmsShareCampaignBtn')){
-    const b=document.createElement('button');b.id='kmsShareCampaignBtn';b.className='btn sm primary';b.textContent='Código campanha';b.onclick=()=>kmsShareCampaign(k.id);actions.insertBefore(b,actions.firstChild);
+    const b=document.createElement('button');b.id='kmsShareCampaignBtn';b.className='btn sm primary';b.textContent='Código campanha';b.addEventListener('click',()=>kmsShareCampaign(k.id));actions.insertBefore(b,actions.firstChild);
   }
 };
 const kmsDoDelCampOriginal=doDelCamp;
