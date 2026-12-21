@@ -761,7 +761,7 @@ function paneIdent(c) {
       <div class="field"><label for="fCamp">Campanha vinculada</label>
         <select id="fCamp" data-f="campId">
           <option value="">— Nenhuma —</option>
-          ${DB.camps.map(function (k) { return `<option value="${k.id}"${c.campId === k.id ? ' selected' : ''}>${esc(k.name)}</option>`; }).join('')}
+          ${DB.camps.map(function (k) { return `<option value="${esc(k.id)}"${c.campId === k.id ? ' selected' : ''}>${esc(k.name)}</option>`; }).join('')}
         </select></div>
       <div class="field"><label>Foto</label>
         <div class="row" style="flex-wrap:nowrap">
