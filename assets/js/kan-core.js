@@ -2332,7 +2332,15 @@ function importAll(input) {
     window.__pendingImport = d;
     input.value = '';
   };
-  reader.readAsText(file);
+  reader.onerror = function () {
+    toast('Não foi possível ler o arquivo de backup.', true);
+    input.value = '';
+  };
+  try { reader.readAsText(file); }
+  catch (_) {
+    toast('Não foi possível abrir o arquivo de backup.', true);
+    input.value = '';
+  }
 }
 function doImport(mode) {
   const d = window.__pendingImport;
