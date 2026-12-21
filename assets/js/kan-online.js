@@ -334,9 +334,27 @@ function save(){
   if(KMS_CURRENT_USER) kmsQueueCloudSync();
   return ok;
 }
+function kmsCloudConflict(kind,id){
+  const error=new Error('Conflito de sincronização: este '+(kind==='char'?'personagem':'registro da campanha')+' foi alterado em outro aparelho. Seus dados locais foram preservados. Atualize a nuvem antes de tentar novamente.');
+  error.code='KAN_SYNC_CONFLICT';error.kind=kind;error.recordId=id;return error;
+}
 function kmsQueueCloudSync(){
   clearTimeout(kmsCloudTimer);
-  kmsCloudTimer=setTimeout(()=>kmsSyncCloud().catch(e=>{console.error(e);const s=$('#saveState');if(s){s.textContent='erro na nuvem';s.className='savestate dirty';}}),900);
+  kmsCloudTimer=setTimeout(()=>kmsSyncCloud().catch(e=>{console.error(e);const s=$('#saveState');if(s){s.textContent=e.code==='KAN_SYNC_CONFLICT'?'conflito na nuvem':'erro na nuvem';s.className='savestate dirty';}if(e.code==='KAN_SYNC_CONFLICT')toast(e.message,true);}),900);
+}
+async function kmsWriteVersioned(table,row,version,ownerColumn,ownerId,kind){
+  const query=kmsCloud.from(table);
+  if(version==null){
+    const inserted=await query.insert(row).select('id,version').single();
+    if(inserted.error)throw inserted.error;
+    return inserted.data.version;
+  }
+  let update=query.update(Object.assign({},row,{version:version+1})).eq('id',row.id).eq('version',version);
+  if(ownerColumn)update=update.eq(ownerColumn,ownerId);
+  const result=await update.select('id,version').maybeSingle();
+  if(result.error)throw result.error;
+  if(!result.data)throw kmsCloudConflict(kind,row.id);
+  return result.data.version;
 }
 function kmsSyncCloud(){
   if(!KMS_CURRENT_USER)return Promise.resolve();
@@ -348,8 +366,8 @@ function kmsSyncCloud(){
       if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
       if((c.remoteId&&deletedChars.has(String(c.remoteId)))||deletedChars.has('local:'+String(c.id)))continue;
       if(!c.remoteId)c.remoteId=kmsUuid();
-      const {error}=await kmsCloud.from('characters').upsert({id:c.remoteId,user_id:userId,name:c.name,data:c,updated_at:new Date().toISOString()},{onConflict:'id'});
-      if(error)throw error;
+      const cloudData=JSON.parse(JSON.stringify(c));delete cloudData._cloudVersion;
+      c._cloudVersion=await kmsWriteVersioned('characters',{id:c.remoteId,user_id:userId,name:c.name,data:cloudData,updated_at:new Date().toISOString()},Number.isFinite(Number(c._cloudVersion))?Number(c._cloudVersion):null,'user_id',userId,'char');
     }
     for(const k of DB.camps){
       if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
@@ -357,9 +375,8 @@ function kmsSyncCloud(){
       if(k.ownerId && k.ownerId!==userId)continue;
       if(!k.remoteId)k.remoteId=kmsUuid();
       const cloudData=JSON.parse(JSON.stringify(k));
-      delete cloudData.inviteCode;delete cloudData.inviteToken;delete cloudData.codeExpiresAt;delete cloudData.ownerId;delete cloudData.remoteId;
-      const {error}=await kmsCloud.from('campaigns').upsert({id:k.remoteId,owner_id:userId,title:k.name,data:cloudData,updated_at:new Date().toISOString()},{onConflict:'id'});
-      if(error)throw error;
+      delete cloudData.inviteCode;delete cloudData.inviteToken;delete cloudData.codeExpiresAt;delete cloudData.ownerId;delete cloudData.remoteId;delete cloudData._cloudVersion;
+      k._cloudVersion=await kmsWriteVersioned('campaigns',{id:k.remoteId,owner_id:userId,title:k.name,data:cloudData,updated_at:new Date().toISOString()},Number.isFinite(Number(k._cloudVersion))?Number(k._cloudVersion):null,'owner_id',userId,'camp');
       k.ownerId=userId;
     }
     if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
