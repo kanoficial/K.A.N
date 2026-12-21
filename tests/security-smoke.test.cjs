@@ -100,12 +100,20 @@ assert.equal({}.polluted, undefined);
 
 const authSandbox = {};
 vm.createContext(authSandbox);
-vm.runInContext(extractOnlineFunction('kmsFriendlyAuthError'), authSandbox);
+vm.runInContext(extractOnlineFunction('kmsFriendlyAuthError') + ';' + extractOnlineFunction('kmsCloudConflict'), authSandbox);
 assert.equal(authSandbox.kmsFriendlyAuthError({message:'Invalid login credentials'}), 'E-mail ou senha incorretos.');
 assert.equal(authSandbox.kmsFriendlyAuthError({message:'Failed to fetch'}), 'Não foi possível conectar ao servidor. Confira sua internet e tente de novo em instantes.');
 assert.equal(authSandbox.kmsFriendlyAuthError({message:'Too many requests'}), 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.');
 assert.equal(authSandbox.kmsFriendlyAuthError({message:'User already registered'}), 'Este e-mail já está cadastrado. Entre na sua conta.');
 assert.equal(authSandbox.kmsFriendlyAuthError({message:'Internal server detail'}), 'Não foi possível acessar sua conta. Confira os dados e tente novamente.');
+const conflict = authSandbox.kmsCloudConflict('char', 'char-123');
+assert.equal(conflict.code, 'KAN_SYNC_CONFLICT');
+assert.equal(conflict.kind, 'char');
+assert.equal(conflict.recordId, 'char-123');
+assert.match(conflict.message, /Seus dados locais foram preservados/);
+assert.match(onlineSource, /\.eq\('version',version\)/);
+assert.match(onlineSource, /select\('id,name,data,updated_at,version'\)/);
+assert.match(onlineSource, /select\('id,owner_id,title,data,updated_at,version'\)/);
 
 const existing = [{ id: 'same-campaign' }];
 const incoming = [
