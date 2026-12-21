@@ -791,10 +791,10 @@ footer b{color:var(--txt2)}
     <section class="board-extra-panel" id="boardExtensionsPanel" hidden></section>
   </div>
   <div class="board-help">Arraste os tokens para mover. Clique duas vezes para editar e clique com o botão direito para remover. Use a roda do mouse para zoom. Imagens do mapa: arraste, duplo clique para redimensionar/girar e botão direito para remover. A régua mede em metros (configurável em “Metros por quadrado”). Ajuste o tamanho dos quadrados em “Tamanho da grade”. Para remover o mapa, use “Remover mapa”.</div>
-  <input id="boardMapFile" type="file" accept="image/*" hidden onchange="boardMapSelected(this)">
-  <input id="boardTokenFile" type="file" accept="image/*" hidden onchange="boardTokenSelected(this)">
-  <input id="boardRectTokenFile" type="file" accept="image/*" hidden onchange="boardRectTokenSelected(this)">
-  <input id="boardObjectFile" type="file" accept="image/*" hidden onchange="boardObjectSelected(this)">
+  <input id="boardMapFile" type="file" accept="image/*" hidden data-kan-change="board-map-file">
+  <input id="boardTokenFile" type="file" accept="image/*" hidden data-kan-change="board-token-file">
+  <input id="boardRectTokenFile" type="file" accept="image/*" hidden data-kan-change="board-rect-token-file">
+  <input id="boardObjectFile" type="file" accept="image/*" hidden data-kan-change="board-object-file">
 </div>
 <script>
 /* =========================================================
@@ -1296,7 +1296,7 @@ let KAN_HOMEBREW_PUBLIC_CACHE=[],KAN_HOMEBREW_PUBLIC_FILE=null,KAN_HOMEBREW_PUBL
 function homebrewPublicImage(x){try{return x&&x.image_path?kmsCloud.storage.from('homebrew-images').getPublicUrl(x.image_path).data.publicUrl:''}catch(_){return ''}}
 async function homebrewPublicLoad(){const h=$('#homebrewPublicGrid');if(h)h.innerHTML='<div class="empty">Carregando…</div>';try{const r=await kmsCloud.from('homebrew_public').select('*').order('created_at',{ascending:false}).limit(60);if(r.error)throw r.error;KAN_HOMEBREW_PUBLIC_CACHE=r.data||[];homebrewPublicRender()}catch(e){console.error(e);if(h)h.innerHTML='<div class="empty">Não foi possível carregar o Homebrew Público.</div>'}}
 function homebrewPublicRender(){const h=$('#homebrewPublicGrid');if(!h)return;const q=String($('#homebrewPublicSearch')?.value||'').toLowerCase();const a=KAN_HOMEBREW_PUBLIC_CACHE.filter(x=>(x.name+' '+x.author_name).toLowerCase().includes(q));if(!a.length){h.innerHTML='<div class="empty"><b>Biblioteca vazia.</b>Publique o primeiro monstro da comunidade!</div>';return}h.innerHTML=a.map(x=>{const d=x.monster_data||{},im=homebrewPublicImage(x);return '<article class="kan-public-card" data-kan-action="homebrew-public-open" data-kan-id="'+esc(x.id)+'" data-id="'+esc(x.id)+'">'+(im?'<img src="'+esc(kanSafeImageUrl(im))+'" alt="Imagem de '+esc(x.name)+'">':'<div class="kan-public-placeholder">◈</div>')+'<div class="kan-public-card-body"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||'Criatura da comunidade')+'</p><div class="kan-public-meta"><span>VD '+esc(d.vd||'—')+' · PV '+esc(d.pv||'—')+'</span><span>por '+esc(x.author_name)+'</span></div></div></article>'}).join('')}
-function homebrewPublicCreate(){if(!KMS_CURRENT_USER){toast('Entre na sua conta para publicar.',true);return}KAN_HOMEBREW_PUBLIC_FILE=null;openModal('<h2>Publicar monstro</h2><p class="hint">Sua criação ficará visível para todos os usuários do K.A.N</p><div class="kan-public-form-grid"><div class="field full"><label>Nome do monstro *</label><input id="hpName" maxlength="80"></div><div class="field"><label>VD</label><input id="hpVD" maxlength="80"></div><div class="field"><label>PV</label><input id="hpPV" maxlength="80"></div><div class="field"><label>Defesa</label><input id="hpDef" maxlength="80"></div><div class="field"><label>Deslocamento</label><input id="hpMove" maxlength="80"></div><div class="field"><label>Sentidos</label><input id="hpSenses" maxlength="80"></div><div class="field"><label>Resistências</label><input id="hpRes" maxlength="160"></div><div class="field full"><label>Descrição</label><textarea id="hpDesc" maxlength="1200"></textarea></div><div class="field full"><label>Ações e características</label><textarea id="hpActions" rows="5" maxlength="5000"></textarea></div><div class="field full"><label>Imagem (opcional)</label><div class="kan-public-upload"><label class="btn sm file-btn">Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" onchange="homebrewPublicFileChanged(this)"></label><p class="hint">JPG, PNG ou WEBP · até 5 MB.</p><img id="hpImagePreview" hidden alt="Prévia"></div></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" id="hpPublishBtn" data-kan-action="homebrew-public-submit">Publicar</button></div><div id="hpFormError" class="auth-error"></div>',true)}
+function homebrewPublicCreate(){if(!KMS_CURRENT_USER){toast('Entre na sua conta para publicar.',true);return}KAN_HOMEBREW_PUBLIC_FILE=null;openModal('<h2>Publicar monstro</h2><p class="hint">Sua criação ficará visível para todos os usuários do K.A.N</p><div class="kan-public-form-grid"><div class="field full"><label>Nome do monstro *</label><input id="hpName" maxlength="80"></div><div class="field"><label>VD</label><input id="hpVD" maxlength="80"></div><div class="field"><label>PV</label><input id="hpPV" maxlength="80"></div><div class="field"><label>Defesa</label><input id="hpDef" maxlength="80"></div><div class="field"><label>Deslocamento</label><input id="hpMove" maxlength="80"></div><div class="field"><label>Sentidos</label><input id="hpSenses" maxlength="80"></div><div class="field"><label>Resistências</label><input id="hpRes" maxlength="160"></div><div class="field full"><label>Descrição</label><textarea id="hpDesc" maxlength="1200"></textarea></div><div class="field full"><label>Ações e características</label><textarea id="hpActions" rows="5" maxlength="5000"></textarea></div><div class="field full"><label>Imagem (opcional)</label><div class="kan-public-upload"><label class="btn sm file-btn">Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" data-kan-change="homebrew-public-file"></label><p class="hint">JPG, PNG ou WEBP · até 5 MB.</p><img id="hpImagePreview" hidden alt="Prévia"></div></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" id="hpPublishBtn" data-kan-action="homebrew-public-submit">Publicar</button></div><div id="hpFormError" class="auth-error"></div>',true)}
 function homebrewPublicFileChanged(i){const f=i.files?.[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5242880){toast('Use JPG, PNG ou WEBP de até 5 MB.',true);i.value='';return}KAN_HOMEBREW_PUBLIC_FILE=f;if(KAN_HOMEBREW_PUBLIC_PREVIEW_URL)URL.revokeObjectURL(KAN_HOMEBREW_PUBLIC_PREVIEW_URL);KAN_HOMEBREW_PUBLIC_PREVIEW_URL=URL.createObjectURL(f);const p=$('#hpImagePreview');p.src=KAN_HOMEBREW_PUBLIC_PREVIEW_URL;p.hidden=false}
 async function homebrewPublicSubmit(){const u=KMS_CURRENT_USER,b=$('#hpPublishBtn'),e=$('#hpFormError');if(!u?.id){e.textContent='Entre na sua conta novamente.';return}const name=String($('#hpName').value||'').trim();if(name.length<2){e.textContent='Informe o nome do monstro.';return}b.disabled=true;b.textContent='Publicando…';e.textContent='';let path=null;try{if(KAN_HOMEBREW_PUBLIC_FILE){const f=KAN_HOMEBREW_PUBLIC_FILE,ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';path=u.id+'/'+kmsUuid()+'.'+ext;const up=await kmsCloud.storage.from('homebrew-images').upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error}const meta=kmsProfileMeta(u),raw=String(meta.display_name||u.email?.split('@')[0]||'Investigador').replace(/[<>]/g,'').trim().slice(0,32),author_name=raw.length>=3?raw:'Investigador';const monster_data={vd:$('#hpVD').value,pv:$('#hpPV').value,def:$('#hpDef').value,desloc:$('#hpMove').value,sentidos:$('#hpSenses').value,resistencias:$('#hpRes').value,acoes:$('#hpActions').value,desc:$('#hpDesc').value};const r=await kmsCloud.from('homebrew_public').insert({author_id:u.id,author_name,name,description:$('#hpDesc').value,monster_data,image_path:path});if(r.error)throw r.error;if(KAN_HOMEBREW_PUBLIC_PREVIEW_URL)URL.revokeObjectURL(KAN_HOMEBREW_PUBLIC_PREVIEW_URL);KAN_HOMEBREW_PUBLIC_PREVIEW_URL=null;KAN_HOMEBREW_PUBLIC_FILE=null;closeModal();toast('Monstro publicado para todos!');await homebrewPublicLoad()}catch(err){if(path)await kmsCloud.storage.from('homebrew-images').remove([path]).catch(()=>{});console.error(err);e.textContent=err.message||'Falha ao publicar.'}finally{if($('#hpPublishBtn')){b.disabled=false;b.textContent='Publicar'}}}
 function homebrewPublicOpen(id){const x=KAN_HOMEBREW_PUBLIC_CACHE.find(v=>v.id===id);if(!x)return;const d=x.monster_data||{},im=homebrewPublicImage(x),own=KMS_CURRENT_USER&&x.author_id===KMS_CURRENT_USER.id,field=(n,v)=>v?'<div><small>'+n+'</small><b>'+esc(v)+'</b></div>':'';openModal('<h2>'+esc(x.name)+'</h2>'+(im?'<img class="kan-public-detail-image" src="'+esc(kanSafeImageUrl(im))+'" alt="Imagem">':'')+'<p class="hint">Criado por '+esc(x.author_name)+' · '+new Date(x.created_at).toLocaleDateString('pt-BR')+'</p><p class="kan-public-text">'+esc(x.description||'')+'</p><div class="kan-public-detail-grid">'+field('VD',d.vd)+field('PV',d.pv)+field('Defesa',d.def)+field('Deslocamento',d.desloc)+field('Sentidos',d.sentidos)+field('Resistências',d.resistencias)+'</div><h3>Ações e características</h3><p class="kan-public-text">'+esc(d.acoes||'Não informado.')+'</p><div class="mfoot"><button class="btn" data-kan-action="homebrew-public-add-modal" data-kan-id="'+kanJsArg(x.id)+'">＋ Adicionar à campanha</button>'+(own?'<button class="btn danger" data-kan-action="homebrew-public-delete" data-kan-id="'+kanJsArg(x.id)+'">Excluir minha criação</button>':'')+'</div>',true)}
@@ -1315,18 +1315,18 @@ function renderChars() {
     <div class="grid g3" style="align-items:end">
       <div class="field">
         <label for="chQ">Buscar agente</label>
-        <input id="chQ" placeholder="Nome, jogador ou trilha…" value="${esc(CHQ)}" oninput="CHQ=this.value;renderCharsGrid()">
+        <input id="chQ" placeholder="Nome, jogador ou trilha…" value="${esc(CHQ)}" data-kan-input="char-search">
       </div>
       <div class="field">
         <label for="chClass">Filtrar por classe</label>
-        <select id="chClass" onchange="CHCLASS=this.value;renderCharsGrid()">
+        <select id="chClass" data-kan-change="char-class-filter">
           <option value="">Todas as classes</option>
           ${CLASSES.map(v => `<option value="${esc(v)}"${CHCLASS === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
         </select>
       </div>
       <div class="field">
         <label for="chCamp">Filtrar por campanha</label>
-        <select id="chCamp" onchange="CHCAMP=this.value;renderCharsGrid()">
+        <select id="chCamp" data-kan-change="char-campaign-filter">
           <option value="">Todas as campanhas</option>
           <option value="__none"${CHCAMP === '__none' ? ' selected' : ''}>Sem campanha</option>
           ${DB.camps.map(k => `<option value="${esc(k.id)}"${CHCAMP === k.id ? ' selected' : ''}>${esc(k.name)}</option>`).join('')}
@@ -1544,7 +1544,7 @@ function paneIdent(c) {
       <div class="field"><label for="fPlayer">Jogador</label>
         <input id="fPlayer" data-f="player" value="${esc(c.player)}" placeholder="Quem interpreta"></div>
       <div class="field"><label for="fClasse">Classe</label>
-        <select id="fClasse" data-f="classe" onchange="updateClassDescription(this.value)">${CLASSES.map(v => `<option value="${v}"${c.classe === v ? ' selected' : ''}>${v}</option>`).join('')}</select>
+        <select id="fClasse" data-f="classe" data-kan-change="character-class-description">${CLASSES.map(v => `<option value="${v}"${c.classe === v ? ' selected' : ''}>${v}</option>`).join('')}</select>
         <div id="classDescription">${classGuideHtml(c.classe)}</div></div>
       <div class="field"><label for="fOrigem">Origem</label>
         <select id="fOrigem" data-f="origem">${ORIGENS.map(v => `<option value="${v}"${c.origem === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
@@ -2197,7 +2197,7 @@ function renderCamp() {
     </div>
     <button id="campTabsRight" class="camp-tabs-arrow" type="button" aria-label="Avançar opções da campanha" data-kan-action="camp-tabs-right">›</button>
   </div>
-  <div class="camp-tabs-slider"><input id="campTabsSlider" type="range" min="0" max="1000" value="0" step="1" aria-label="Deslizar abas da campanha" oninput="campTabsSlide(this.value)"></div>
+  <div class="camp-tabs-slider"><input id="campTabsSlider" type="range" min="0" max="1000" value="0" step="1" aria-label="Deslizar abas da campanha" data-kan-input="campaign-tabs-slider"></div>
   <div id="campBody"></div>`;
   const tabStrip=$('#v-camp .tabs');
   if(tabStrip){
@@ -3374,7 +3374,7 @@ function boardToggleFog(){
 function boardEditTokenMeta(id){const b=boardData(),t=(b.tokens||[]).find(x=>x.id===id);if(!t)return;const s=prompt('Condição ou estado visual do token (ex.: Ferido, Caído). Vazio remove:',t.statusLabel||'');if(s===null)return;const pv=prompt('PV atual (vazio remove a barra de vida):',t.pvMax>0?String(t.pv):'');if(pv===null)return;if(pv.trim()===''){delete t.pv;delete t.pvMax;}else{const max=prompt('PV máximo:',String(t.pvMax||Math.max(1,Number(pv)||1)));if(max===null)return;const m=Number(max),v=Number(pv);if(!Number.isFinite(m)||m<=0||!Number.isFinite(v))return toast('Valores de PV inválidos.',true);t.pvMax=m;t.pv=Math.max(0,Math.min(m,v));}t.statusLabel=s.trim().slice(0,28);if(!t.statusLabel)delete t.statusLabel;boardSave();boardRender();}
 function boardCombat(){const b=boardData();if(!b)return null;b.combat=Object.assign({round:1,turn:0,entries:[]},b.combat||{});if(!Array.isArray(b.combat.entries))b.combat.entries=[];return b.combat;}
 function boardRenderCombat(){const p=$('#boardCombatPanel');if(!p||p.hidden)return;const k=boardCamp(),c=boardCombat();if(!k||!c)return;const linked=DB.chars.filter(x=>x.campId===k.id);p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Combate e iniciativa</h3><button class="btn sm" data-kan-action="board-panel-combat">Fechar</button></div><span class="tag">Rodada '+(Number(c.round)||1)+'</span> <span class="tag">Participantes: '+c.entries.length+'</span><div class="field"><label>Agente</label><select id="boardCombatAgent"><option value="">Escolha um agente</option>'+linked.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</select></div><button class="btn sm" data-kan-action="board-combat-add-agent">＋ Agente</button><button class="btn sm" data-kan-action="board-combat-add-npc">＋ NPC/inimigo</button><button class="btn sm primary" data-kan-action="board-combat-roll-all">Rolar iniciativa</button><button class="btn sm primary" data-kan-action="board-combat-next">Próximo turno</button><button class="btn sm" data-kan-action="board-combat-reset">Limpar combate</button><div class="divider"></div>'+(c.entries.length?c.entries.map((e,i)=>'<div class="board-combat-row '+(i===Number(c.turn)?'active':'')+'"><b>'+esc(e.name)+'</b> · Iniciativa '+(Number(e.init)||0)+'<br><small>'+esc(e.kind||'Participante')+(e.hp!==null&&e.hp!==undefined?' · PV '+e.hp+'/'+(e.maxHp||e.hp):'')+'</small><br><button class="btn sm" data-kan-action="board-combat-edit" data-kan-index="'+i+'">Editar PV</button><button class="btn sm danger" data-kan-action="board-combat-remove" data-kan-index="'+i+'">Remover</button></div>').join(''):'<p class="hint">Adicione participantes para organizar o combate.</p>');}
-function boardRenderChat(){const p=$('#boardChatPanel');if(!p||p.hidden)return;const b=boardData();if(!b)return;const msgs=Array.isArray(b.chatMessages)?b.chatMessages:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Chat da mesa</h3><button class="btn sm" data-kan-action="board-panel-chat">Fechar</button></div><div class="board-chat-log" id="boardChatLog">'+(msgs.length?msgs.map(m=>'<div class="board-chat-msg"><b>'+esc(m.name||'Jogador')+'</b> <small>'+new Date(m.at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.text||'')+'</div></div>').join(''):'<p class="hint">Nenhuma mensagem ainda.</p>')+'</div><form class="board-chat-form" onsubmit="event.preventDefault();boardChatSend()"><input id="boardChatInput" maxlength="1000" placeholder="Escreva uma mensagem…"><button class="btn sm primary" type="submit">Enviar</button></form>';const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}
+function boardRenderChat(){const p=$('#boardChatPanel');if(!p||p.hidden)return;const b=boardData();if(!b)return;const msgs=Array.isArray(b.chatMessages)?b.chatMessages:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>Chat da mesa</h3><button class="btn sm" data-kan-action="board-panel-chat">Fechar</button></div><div class="board-chat-log" id="boardChatLog">'+(msgs.length?msgs.map(m=>'<div class="board-chat-msg"><b>'+esc(m.name||'Jogador')+'</b> <small>'+new Date(m.at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.text||'')+'</div></div>').join(''):'<p class="hint">Nenhuma mensagem ainda.</p>')+'</div><form class="board-chat-form" ><input id="boardChatInput" maxlength="1000" placeholder="Escreva uma mensagem…"><button class="btn sm primary" type="submit">Enviar</button></form>';const log=$('#boardChatLog');if(log)log.scrollTop=log.scrollHeight;}
 function boardRenderLibrary(){const p=$('#boardLibraryPanel');if(!p||p.hidden)return;const k=boardCamp();if(!k)return;const a=Array.isArray(k.homebrew)?k.homebrew:[];p.innerHTML='<div class="row" style="justify-content:space-between"><h3>▤ Biblioteca da campanha</h3><button class="btn sm" data-kan-action="board-panel-library">Fechar</button></div><p class="hint">Conteúdos Homebrew disponíveis durante a sessão.</p><button class="btn sm primary" data-kan-action="board-homebrew-add">＋ Criar conteúdo</button><div class="divider"></div>'+(a.length?a.map(x=>'<div class="board-library-item"><b>'+esc(x.nome||'Sem título')+'</b> · '+esc(x.tipo||'Conteúdo')+'<p>'+esc(x.descricao||'')+'</p><button class="btn sm" data-kan-action="board-homebrew-edit" data-kan-id="'+kanJsArg(x.id)+'">Editar</button></div>').join(''):'<p class="hint">Ainda não há conteúdos Homebrew nesta campanha.</p>');}
 function boardCombatAddAgent(){const k=boardCamp(),c=boardCombat(),s=$('#boardCombatAgent'),a=s&&DB.chars.find(x=>x.id===s.value);if(!k||!c||!a)return;if(c.entries.some(x=>x.agentId===a.id))return toast('Agente já adicionado.',true);c.entries.push({id:uid(),agentId:a.id,name:a.name,kind:'Agente',init:0,hp:Number(a.res.pv)||null,maxHp:Number(a.res.pvMax)||null});boardSave();boardRenderCombat();}
 function boardCombatAddNPC(){const c=boardCombat();if(!c)return;const n=prompt('Nome do NPC ou inimigo:','Criatura');if(n===null||!n.trim())return;const v=prompt('Bônus de iniciativa:','0');if(v===null)return;const bonus=Number(v);if(!Number.isFinite(bonus))return toast('Bônus inválido.',true);const h=prompt('PV máximo (opcional):','');if(h===null)return;const hp=h.trim()===''?null:Number(h);if(hp!==null&&(!Number.isFinite(hp)||hp<0))return toast('PV inválidos.',true);c.entries.push({id:uid(),name:n.trim().slice(0,60),kind:'NPC/inimigo',bonus,init:bonus,hp,maxHp:hp});boardSave();boardRenderCombat();}
@@ -5260,6 +5260,33 @@ window.openThreatSheet=function(id){
 
 
 <script>
+/* Delegação dos campos de arquivos, filtros e formulários. */
+document.addEventListener('change', function (event) {
+  const el = event.target;
+  if (!el) return;
+  const action = el.dataset && el.dataset.kanChange;
+  if (action === 'board-map-file') boardMapSelected(el);
+  else if (action === 'board-token-file') boardTokenSelected(el);
+  else if (action === 'board-rect-token-file') boardRectTokenSelected(el);
+  else if (action === 'board-object-file') boardObjectSelected(el);
+  else if (action === 'homebrew-public-file') homebrewPublicFileChanged(el);
+  else if (action === 'char-class-filter') { CHCLASS = el.value; renderCharsGrid(); }
+  else if (action === 'char-campaign-filter') { CHCAMP = el.value; renderCharsGrid(); }
+  else if (action === 'character-class-description') updateClassDescription(el.value);
+});
+document.addEventListener('input', function (event) {
+  const el = event.target;
+  if (!el) return;
+  if (el.matches('[data-kan-input="char-search"]')) { CHQ = el.value; renderCharsGrid(); }
+  else if (el.matches('[data-kan-input="campaign-tabs-slider"]')) campTabsSlide(el.value);
+});
+document.addEventListener('submit', function (event) {
+  if (event.target && event.target.matches('.board-chat-form')) {
+    event.preventDefault();
+    boardChatSend();
+  }
+});
+
 /* Eventos delegados dos campos de autenticação e busca pública. */
 document.addEventListener('submit', function (event) {
   if (event.target && event.target.id === 'authForm') {
