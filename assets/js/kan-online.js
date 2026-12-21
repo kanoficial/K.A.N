@@ -394,8 +394,8 @@ async function kmsLoadCloud(){
   await kmsCloudSyncQueue.catch(()=>{});
   if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
   const [cr,kr]=await Promise.all([
-    kmsCloud.from('characters').select('id,name,data,updated_at').eq('user_id',userId),
-    kmsCloud.from('campaigns').select('id,owner_id,title,data,updated_at')
+    kmsCloud.from('characters').select('id,name,data,updated_at,version').eq('user_id',userId),
+    kmsCloud.from('campaigns').select('id,owner_id,title,data,updated_at,version')
   ]);
   if(!KMS_CURRENT_USER||KMS_CURRENT_USER.id!==userId)return;
   if(cr.error)throw cr.error;if(kr.error)throw kr.error;
@@ -406,11 +406,11 @@ async function kmsLoadCloud(){
   // tiver sido reservado antes de uma tentativa de sincronização que falhou.
   const localChars=DB.chars.filter(c=>(!c.remoteId||!remoteCharIds.has(String(c.remoteId)))&&!deletedChars.has('local:'+String(c.id))&&!deletedChars.has(String(c.remoteId||'')));
   const localCamps=DB.camps.filter(c=>(!c.remoteId||!remoteCampIds.has(String(c.remoteId)))&&!deletedCamps.has('local:'+String(c.id))&&!deletedCamps.has(String(c.remoteId||''))).map(c=>{delete c.inviteCode;delete c.inviteToken;delete c.codeExpiresAt;return c;});
-  const remoteChars=(cr.data||[]).filter(row=>!deletedChars.has(String(row.id))).map(row=>normChar(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,name:row.name})));
+  const remoteChars=(cr.data||[]).filter(row=>!deletedChars.has(String(row.id))).map(row=>normChar(Object.assign({},row.data||{},{id:(row.data&&row.data.id)||row.id,remoteId:row.id,name:row.name,_cloudVersion:Number(row.version)||1})));
   const remoteCamps=(kr.data||[]).filter(row=>!deletedCamps.has(String(row.id))).map(row=>{
     const safeData=Object.assign({},row.data||{});
     delete safeData.inviteCode;delete safeData.inviteToken;delete safeData.codeExpiresAt;delete safeData.ownerId;delete safeData.remoteId;
-    return normCamp(Object.assign(safeData,{id:(row.data&&row.data.id)||row.id,remoteId:row.id,ownerId:row.owner_id,name:row.title}));
+    return normCamp(Object.assign(safeData,{id:(row.data&&row.data.id)||row.id,remoteId:row.id,ownerId:row.owner_id,name:row.title,_cloudVersion:Number(row.version)||1}));
   });
   DB.chars=remoteChars.concat(localChars);
   DB.camps=remoteCamps.concat(localCamps);
