@@ -3111,10 +3111,14 @@ async function kmsSubmitAuth(event) {
       const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
       accounts[username] = {salt, hash: await kmsPasswordHash(password, salt, KMS_PASSWORD_ITERATIONS), iterations: KMS_PASSWORD_ITERATIONS, algorithm: 'PBKDF2-SHA256', created: Date.now()};
       localStorage.setItem(KMS_ACCOUNTS_KEY, JSON.stringify(accounts));
-      // Migra os dados antigos do arquivo para a primeira conta criada, sem apagá-los.
+      // Dados legados só são importados após confirmação explícita do usuário.
+      // A cópia original permanece intacta para evitar atribuição silenciosa a outra conta.
       const old = localStorage.getItem('kamsamida_v1');
       const accountKey = 'kamsamida_user_' + username + '_v1';
-      if (old && !localStorage.getItem(accountKey)) localStorage.setItem(accountKey, old);
+      if (old && !localStorage.getItem(accountKey) &&
+          confirm('Encontramos dados antigos salvos neste navegador. Eles são seus e você deseja importá-los para esta conta?')) {
+        localStorage.setItem(accountKey, old);
+      }
       kmsStartSession(username);
     } else {
       const account = accounts[username];
