@@ -32,12 +32,13 @@ function extractFunction(name) {
 const sandbox = {
   URL,
   location: { href: 'https://kanoficial.github.io/K.A.N/' },
-  uid: () => 'test-id'
+  uid: (() => { let n = 0; return () => 'test-id-' + (++n); })()
 };
 vm.createContext(sandbox);
 vm.runInContext(
   extractFunction('kanSafeImageUrl') + ';' +
   extractFunction('kanSafeColor') + ';' +
+  extractFunction('kanResolveImportedCampaignIds') + ';' +
   extractFunction('kanCleanImportedData'),
   sandbox
 );
@@ -45,6 +46,7 @@ vm.runInContext(
 const safeImage = sandbox.kanSafeImageUrl;
 const safeColor = sandbox.kanSafeColor;
 const cleanImported = sandbox.kanCleanImportedData;
+const resolveCampaignIds = sandbox.kanResolveImportedCampaignIds;
 
 assert.equal(safeImage('https://example.com/map.webp'), 'https://example.com/map.webp');
 assert.equal(safeImage('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
@@ -69,6 +71,20 @@ assert.equal('remoteId' in imported, false);
 assert.equal('ownerId' in imported, false);
 assert.equal('inviteCode' in imported, false);
 assert.equal(imported.nested.id, 'id_ruim_');
+
 assert.equal({}.polluted, undefined);
+
+const existing = [{ id: 'same-campaign' }];
+const incoming = [
+  { id: 'same-campaign', name: 'Campanha importada' },
+  { id: 'new-campaign', name: 'Campanha nova' }
+];
+const resolved = resolveCampaignIds(existing, incoming);
+assert.notEqual(resolved.campaigns[0].id, 'same-campaign');
+assert.equal(resolved.idMap['same-campaign'], resolved.campaigns[0].id);
+assert.equal(resolved.campaigns[1].id, 'new-campaign');
+assert.equal(resolved.idMap['new-campaign'], 'new-campaign');
+assert.equal(existing[0].id, 'same-campaign');
+
 
 console.log('Testes de segurança e importação de backups aprovados.');
