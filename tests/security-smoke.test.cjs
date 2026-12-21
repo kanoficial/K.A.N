@@ -144,4 +144,8 @@ assert.match(boardSyncSource, /Erro ao sincronizar mesa/);
 assert.match(source, /Não foi possível confirmar o acesso à campanha/);
 assert.match(source, /Entre na sua conta para ver quem está conectado/);
 
+assert.match(source, /\.subscribe\(async \(status,channelError\)=>/);
+assert.match(source, /Canal em tempo real da mesa:/);
+assert.match(source, /Conexão da mesa interrompida \('\+status\+'\)/);
+
 console.log('Testes de segurança e importação de backups aprovados.');
