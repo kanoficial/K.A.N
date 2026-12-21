@@ -1487,7 +1487,7 @@ async function kmsRefreshCampaignMembers(){
   if(!rows.length){box.innerHTML='<div class="empty">Nenhum participante listado ainda.</div>';return;}
   box.innerHTML=rows.map(m=>{
     const name=m.display_name||'Jogador';
-    const avatar=m.avatar_url?'<img class="kms-member-avatar" src="'+esc(m.avatar_url)+'" alt="" data-kan-error="fallback-next-sibling">':'';
+    const avatar=m.avatar_url?'<img class="kms-member-avatar" src="'+esc(kanSafeImageUrl(m.avatar_url))+'" alt="" data-kan-error="fallback-next-sibling">':'';
     const initial=esc(String(name).trim().slice(0,1).toUpperCase()||'J');
     return '<div class="list-item kms-member-row"><div class="kms-member-avatar-wrap">'+avatar+'<span class="kms-member-avatar-fallback" '+(m.avatar_url?'hidden':'')+'>'+initial+'</span></div><div class="li-body"><b>'+esc(name)+'</b><div class="li-sub">'+(m.role==='gm'?'Mestre':'Jogador')+(m.character_name?' · Agente: '+esc(m.character_name):' · Ainda não escolheu um agente')+'</div></div><span class="tag">'+(m.character_name?'Agente vinculado':'Participante')+'</span></div>';
   }).join('');
