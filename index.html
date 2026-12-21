@@ -1427,7 +1427,7 @@ function delChar(id) {
   openModal(`<h2>Excluir agente</h2>
     <div class="msub">"${esc(c.name)}" será removido permanentemente deste navegador. Não há como desfazer.</div>
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button>
-    <button class="btn danger" onclick="doDelChar(${kanJsArg(id)})">Excluir definitivamente</button></div>`);
+    <button class="btn danger" data-kan-action="char-delete-confirm" data-kan-id="${kanJsArg(id)}">Excluir definitivamente</button></div>`);
 }
 function doDelChar(id) {
   DB.chars = DB.chars.filter(function (c) { return c.id !== id; });
@@ -2653,7 +2653,7 @@ async function refreshCampDiceHistory(campId){
   if($('#campDiceHistory')&&CUR.camp===campId&&CTAB==='dados')$('#campDiceHistory').innerHTML=renderCampDiceRows([...(data||[]),...local]);
 }
 function campPaneDiceHistory(k){
-  return '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Histórico de dados</h2><p class="hint">Rolagens desta campanha, com o nick de quem rolou e o resultado. Compartilhado com os participantes conectados.</p></div><button class="btn sm" onclick="refreshCampDiceHistory('+kanJsArg(k.id)+')">↻ Atualizar</button></div><div class="divider"></div><div id="campDiceHistory">'+renderCampDiceRows((k.historicoDados||[]).slice().reverse())+'</div></div>';
+  return '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Histórico de dados</h2><p class="hint">Rolagens desta campanha, com o nick de quem rolou e o resultado. Compartilhado com os participantes conectados.</p></div><button class="btn sm" data-kan-action="camp-dice-history-refresh" data-kan-id="'+kanJsArg(k.id)+'">↻ Atualizar</button></div><div class="divider"></div><div id="campDiceHistory">'+renderCampDiceRows((k.historicoDados||[]).slice().reverse())+'</div></div>';
 }
 
 function campPaneNotas(k) {
@@ -2676,7 +2676,7 @@ function campPaneMesa(k) {
       ${x.imagem ? `<img src="${esc(x.imagem)}" alt="${esc(x.nome)}" style="width:100%;max-height:260px;object-fit:contain;background:#08070a;border-radius:9px;border:1px solid var(--line)">` : `<div class="empty" style="padding:28px">Sem imagem</div>`}
       <h3 style="margin:12px 0 5px">${esc(x.nome)}</h3><p class="hint" style="white-space:pre-wrap">${esc(x.descricao)}</p>
       ${x.notas ? `<details style="margin-top:8px"><summary>Notas do mestre</summary><p class="hint" style="white-space:pre-wrap;margin-top:8px">${esc(x.notas)}</p></details>` : ''}
-      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm primary" onclick="event.stopPropagation();openBoard(${kanJsArg(x.id)})">Abrir mesa 2D</button><button class="btn sm" data-kan-action="scene-edit-stop" data-kan-id="${kanJsArg(x.id)}">Editar</button><button class="btn sm danger" data-kan-action="scene-delete-stop" data-kan-id="${kanJsArg(x.id)}">Excluir</button></div>
+      <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn sm primary" data-kan-action="board-open-scene-stop" data-kan-id="${kanJsArg(x.id)}">Abrir mesa 2D</button><button class="btn sm" data-kan-action="scene-edit-stop" data-kan-id="${kanJsArg(x.id)}">Editar</button><button class="btn sm danger" data-kan-action="scene-delete-stop" data-kan-id="${kanJsArg(x.id)}">Excluir</button></div>
     </article>`).join('')}</div>` : `<div class="empty" style="margin-top:14px"><b>Nenhuma cena criada</b>Adicione o primeiro mapa ou local da campanha.</div>`}
   </div>
   <div class="panel">
@@ -2989,7 +2989,7 @@ function gerarNomesModal() {
   openModal(`<h2>Nomes de NPCs</h2>
     <div class="msub">Clique em um nome para copiar.</div>
     ${list.map(function (n) { return `<div class="list-item"><div class="li-body"><b>${esc(n)}</b></div>
-      <button class="btn sm" onclick="copyText(${kanJsArg(esc(n))})">Copiar</button></div>`; }).join('')}
+      <button class="btn sm" data-kan-action="copy-text" data-kan-text="${kanJsArg(esc(n))}">Copiar</button></div>`; }).join('')}
     <div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Fechar</button>
       <button class="btn primary" data-kan-action="names-open">Gerar outros</button></div>`);
 }
@@ -4372,8 +4372,8 @@ async function kmsShareCampaign(id){
     k.inviteCode=String(row.invite_code||'');k.inviteToken=row.invite_token;k.codeExpiresAt=row.code_expires_at;
     save();
     const link=kmsMakeInviteUrl(row.invite_token);
-    const linkPanel=link?'<label class="field"><span>Link para WhatsApp ou Discord</span><input id="kmsInviteLink" value="'+esc(link)+'" readonly onclick="this.select()"></label><div class="mfoot"><button class="btn primary" data-kan-action="campaign-invite-share">Compartilhar link</button><button class="btn" onclick="kmsCopyInviteText(document.getElementById(\'kmsInviteLink\').value)">Copiar link</button><button class="btn ghost" data-kan-action="modal-close">Fechar</button></div>':'<div class="auth-note">O link de convite fica disponível quando o K.A.N está publicado em HTTPS.</div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Fechar</button></div>';
-    openModal('<h2>Compartilhar campanha</h2><div class="msub">Envie o link ou o código para seus jogadores.</div><div class="panel"><div class="eyebrow">CÓDIGO DE 4 DÍGITOS</div><div style="font-size:34px;font-weight:900;letter-spacing:.25em;color:var(--red2);text-align:center">'+esc(k.inviteCode)+'</div><div class="hint">O código expira em 30 dias. Há limite de tentativas para proteger sua campanha.</div><button class="btn primary" style="margin-top:12px" onclick="kmsCopyInviteText('+kanJsArg(k.inviteCode)+')">Copiar código</button></div>'+linkPanel,true);
+    const linkPanel=link?'<label class="field"><span>Link para WhatsApp ou Discord</span><input id="kmsInviteLink" value="'+esc(link)+'" readonly data-kan-action="select-input-on-click"></label><div class="mfoot"><button class="btn primary" data-kan-action="campaign-invite-share">Compartilhar link</button><button class="btn" data-kan-action="campaign-invite-copy-link">Copiar link</button><button class="btn ghost" data-kan-action="modal-close">Fechar</button></div>':'<div class="auth-note">O link de convite fica disponível quando o K.A.N está publicado em HTTPS.</div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Fechar</button></div>';
+    openModal('<h2>Compartilhar campanha</h2><div class="msub">Envie o link ou o código para seus jogadores.</div><div class="panel"><div class="eyebrow">CÓDIGO DE 4 DÍGITOS</div><div style="font-size:34px;font-weight:900;letter-spacing:.25em;color:var(--red2);text-align:center">'+esc(k.inviteCode)+'</div><div class="hint">O código expira em 30 dias. Há limite de tentativas para proteger sua campanha.</div><button class="btn primary" style="margin-top:12px" data-kan-action="campaign-invite-copy-code" data-kan-text="'+kanJsArg(k.inviteCode)+'">Copiar código</button></div>'+linkPanel,true);
   }catch(e){toast(e.message||'Não foi possível gerar o convite.',true);}
 }
 async function kmsHandleInviteLink(){
@@ -5443,6 +5443,13 @@ document.addEventListener('click', function (event) {
     case 'camp-print': printCamp(control.dataset.kanId); break;
     case 'camp-delete': delCamp(control.dataset.kanId); break;
     case 'board-open-scene': openBoard(control.dataset.kanId); break;
+    case 'char-delete-confirm': doDelChar(control.dataset.kanId); break;
+    case 'camp-dice-history-refresh': refreshCampDiceHistory(control.dataset.kanId); break;
+    case 'board-open-scene-stop': event.stopPropagation(); openBoard(control.dataset.kanId); break;
+    case 'copy-text': copyText(control.dataset.kanText || ''); break;
+    case 'select-input-on-click': if (control.select) control.select(); break;
+    case 'campaign-invite-copy-link': kmsCopyInviteText(document.getElementById('kmsInviteLink')?.value || ''); break;
+    case 'campaign-invite-copy-code': kmsCopyInviteText(control.dataset.kanText || ''); break;
     case 'board-close': closeBoard(); break;
   }
 });
