@@ -148,4 +148,13 @@ assert.match(source, /\.subscribe\(async \(status,channelError\)=>/);
 assert.match(source, /Canal em tempo real da mesa:/);
 assert.match(source, /Conexão da mesa interrompida \('\+status\+'\)/);
 
+const logoutStart = onlineSource.indexOf('async function kmsLogout()');
+const logoutEnd = onlineSource.indexOf('\nfunction save()', logoutStart);
+assert.notEqual(logoutStart, -1, 'Rotina de saída da conta não encontrada.');
+assert.notEqual(logoutEnd, -1, 'Fim da rotina de saída da conta não encontrado.');
+const logoutSource = onlineSource.slice(logoutStart, logoutEnd);
+assert.match(logoutSource, /if\(!save\(\)\)return/);
+assert.match(logoutSource, /clearTimeout\(kmsCloudTimer\)/);
+assert.ok(logoutSource.indexOf('await kmsSyncCloud()') < logoutSource.indexOf('kmsCloud.auth.signOut()'), 'A saída deve aguardar a sincronização na nuvem.');
+
 console.log('Testes de segurança e importação de backups aprovados.');
