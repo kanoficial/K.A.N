@@ -15,11 +15,11 @@ function extractFunction(name) {
     const ch = source[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (ch === '\\\\') escaped = true;
+      else if (ch === '\\') escaped = true;
       else if (ch === quote) quote = null;
       continue;
     }
-    if (ch === "'" || ch === '"' || ch === '`') {
+    if (ch === "'" || ch === '"' || ch.charCodeAt(0) === 96) {
       quote = ch;
       continue;
     }
@@ -29,12 +29,22 @@ function extractFunction(name) {
   throw new Error('Função sem fechamento: ' + name);
 }
 
-const sandbox = { URL, location: { href: 'https://kanoficial.github.io/K.A.N/' }, uid: () => 'test-id' };
+const sandbox = {
+  URL,
+  location: { href: 'https://kanoficial.github.io/K.A.N/' },
+  uid: () => 'test-id'
+};
 vm.createContext(sandbox);
-vm.runInContext(extractFunction('kanSafeImageUrl') + ';' + extractFunction('kanSafeColor') + ';' + extractFunction('kanCleanImportedData'), sandbox);
+vm.runInContext(
+  extractFunction('kanSafeImageUrl') + ';' +
+  extractFunction('kanSafeColor') + ';' +
+  extractFunction('kanCleanImportedData'),
+  sandbox
+);
 
 const safeImage = sandbox.kanSafeImageUrl;
-const safeColor = sandbox.kanSafeColor;\nconst cleanImported = sandbox.kanCleanImportedData;
+const safeColor = sandbox.kanSafeColor;
+const cleanImported = sandbox.kanCleanImportedData;
 
 assert.equal(safeImage('https://example.com/map.webp'), 'https://example.com/map.webp');
 assert.equal(safeImage('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
@@ -42,9 +52,23 @@ assert.equal(safeImage('blob:https://example.com/abc'), 'blob:https://example.co
 assert.equal(safeImage('javascript:alert(1)'), '');
 assert.equal(safeImage('data:text/html;base64,AAAA'), '');
 assert.equal(safeImage('file:///etc/passwd'), '');
+
 assert.equal(safeColor('#a61f35'), '#a61f35');
 assert.equal(safeColor('rgba(10, 20, 30, .5)'), 'rgba(10, 20, 30, .5)');
 assert.equal(safeColor('url(javascript:alert(1))', '#a61f35'), '#a61f35');
-assert.equal(safeColor('expression(alert(1))', '#a61f35'), '#a61f35');\n\nconst imported = cleanImported(JSON.parse('{"foto":"data:image/png;base64,AAAA","capa":"data:image/webp;base64,BBBB","imagem":"data:image/gif;base64,CCCC","mapa":"data:text/html;base64,DDDD","remoteId":"remote-123","ownerId":"owner-123","inviteCode":"1234","nested":{"__proto__":{"polluted":true},"id":"id ruim!"}}'));\nassert.equal(imported.foto, 'data:image/png;base64,AAAA');\nassert.equal(imported.capa, 'data:image/webp;base64,BBBB');\nassert.equal(imported.imagem, 'data:image/gif;base64,CCCC');\nassert.equal(imported.mapa, '');\nassert.equal('remoteId' in imported, false);\nassert.equal('ownerId' in imported, false);\nassert.equal('inviteCode' in imported, false);\nassert.equal(imported.nested.id, 'id_ruim_');\nassert.equal({}.polluted, undefined);
+assert.equal(safeColor('expression(alert(1))', '#a61f35'), '#a61f35');
 
-console.log('Testes de segurança de URL de imagem e cor aprovados.');
+const imported = cleanImported(JSON.parse(
+  '{"foto":"data:image/png;base64,AAAA","capa":"data:image/webp;base64,BBBB","imagem":"data:image/gif;base64,CCCC","mapa":"data:text/html;base64,DDDD","remoteId":"remote-123","ownerId":"owner-123","inviteCode":"1234","nested":{"__proto__":{"polluted":true},"id":"id ruim!"}}'
+));
+assert.equal(imported.foto, 'data:image/png;base64,AAAA');
+assert.equal(imported.capa, 'data:image/webp;base64,BBBB');
+assert.equal(imported.imagem, 'data:image/gif;base64,CCCC');
+assert.equal(imported.mapa, '');
+assert.equal('remoteId' in imported, false);
+assert.equal('ownerId' in imported, false);
+assert.equal('inviteCode' in imported, false);
+assert.equal(imported.nested.id, 'id_ruim_');
+assert.equal({}.polluted, undefined);
+
+console.log('Testes de segurança e importação de backups aprovados.');
