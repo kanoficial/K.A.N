@@ -76,6 +76,9 @@ jobs:
           print("CSP e eventos inline: verificações aprovadas.")
           PY
 
+      - name: Testes automatizados dos filtros de segurança
+        run: node tests/security-smoke.test.cjs
+
       - name: Validar manifesto e arquivos do modo offline
         run: |
           python3 - <<'PY'
