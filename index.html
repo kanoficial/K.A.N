@@ -2192,7 +2192,7 @@ function renderCamp() {
     <button id="campTabsLeft" class="camp-tabs-arrow" type="button" aria-label="Voltar opções da campanha" data-kan-action="camp-tabs-left" style="display:none">‹</button>
     <div class="tabs" role="tablist">
       ${CAMP_TABS.map(function (t) {
-        return `<button role="tab" aria-selected="${CTAB === t[0]}" class="${CTAB === t[0] ? 'on' : ''}" onclick="campTab(${kanJsArg(t[0])})">${t[1]}</button>`;
+        return `<button role="tab" aria-selected="${CTAB === t[0]}" class="${CTAB === t[0] ? 'on' : ''}" data-kan-action="camp-tab" data-kan-tab="${kanJsArg(t[0])}">${t[1]}</button>`;
       }).join('')}
     </div>
     <button id="campTabsRight" class="camp-tabs-arrow" type="button" aria-label="Avançar opções da campanha" data-kan-action="camp-tabs-right">›</button>
@@ -2339,7 +2339,7 @@ function campPaneInfo(k) {
     <div class="panel">
       <h2>Capa e resumo</h2>
       ${k.capa ? `<img class="cover" src="${esc(k.capa)}" alt="">
-        <div class="actions" style="margin-bottom:12px"><button class="btn sm danger" onclick="removePhoto('camp',${kanJsArg(k.id)})">Remover capa</button></div>` : `<div class="cover-ph">${esc((k.name || '?').slice(0, 1).toUpperCase())}</div>`}
+        <div class="actions" style="margin-bottom:12px"><button class="btn sm danger" data-kan-action="camp-photo-remove" data-kan-id="${kanJsArg(k.id)}">Remover capa</button></div>` : `<div class="cover-ph">${esc((k.name || '?').slice(0, 1).toUpperCase())}</div>`}
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <label class="file-btn btn sm">Trocar capa<input type="file" accept="image/*" onchange="pickPhoto(this,'camp','${k.id}')"></label>
       </div>
@@ -2371,7 +2371,7 @@ function campPaneElenco(k) {
         ${c.foto ? `<img class="avatar" src="${esc(c.foto)}" alt="">` : `<div class="avatar-ph">${esc((c.name || '?').slice(0, 1).toUpperCase())}</div>`}
         <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}% · ${esc(c.elemento)}</div></div>
         <button class="btn sm" data-kan-action="char-open" data-kan-id="${esc(c.id)}">Ficha</button>
-        <button class="btn sm ghost" onclick="unlinkChar(${kanJsArg(c.id)})">Desvincular</button>
+        <button class="btn sm ghost" data-kan-action="camp-unlink-char" data-kan-id="${kanJsArg(c.id)}">Desvincular</button>
       </div>`;
     }).join('') : `<p class="hint">Nenhum agente nesta campanha ainda.</p>`}
     <div class="divider"></div>
@@ -2379,7 +2379,7 @@ function campPaneElenco(k) {
     ${livres.length ? livres.map(function (c) {
       return `<div class="list-item">
         <div class="li-body"><b>${esc(c.name)}</b><div class="li-sub">${esc(c.classe)} · NEX ${c.nex}%${c.campId && getCamp(c.campId) ? ' · ' + esc(getCamp(c.campId).name) : ''}</div></div>
-        <button class="btn sm primary" onclick="linkChar(${kanJsArg(c.id)})">＋ Vincular</button>
+        <button class="btn sm primary" data-kan-action="camp-link-char" data-kan-id="${kanJsArg(c.id)}">＋ Vincular</button>
       </div>`;
     }).join('') : `<p class="hint">Todos os agentes do arquivo já estão aqui.</p>`}
     <div class="mfoot" style="justify-content:flex-start"><button class="btn sm" data-kan-action="char-create">＋ Criar novo agente</button></div>
@@ -2419,7 +2419,7 @@ function campPaneSessoes(k) {
           <div class="field" style="width:86px"><label>Nº</label><input type="number" min="1" data-list="sessoes" data-lid="${s.id}" data-k="num" value="${s.num}"></div>
           <div class="field" style="width:150px"><label>Data</label><input type="date" data-list="sessoes" data-lid="${s.id}" data-k="data" value="${esc(s.data)}"></div>
           <div class="field" style="flex:1;min-width:160px"><label>Título</label><input data-list="sessoes" data-lid="${s.id}" data-k="titulo" value="${esc(s.titulo)}" placeholder="O que aconteceu"></div>
-          <button class="btn sm danger" onclick="delSessao(${kanJsArg(s.id)})" aria-label="Remover sessão">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-session" data-kan-id="${kanJsArg(s.id)}" aria-label="Remover sessão">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Resumo / acontecimentos</label>
           <textarea rows="3" data-list="sessoes" data-lid="${s.id}" data-k="resumo" placeholder="Investigação, combates, pistas...">${esc(s.resumo)}</textarea></div>
@@ -2459,7 +2459,7 @@ function campPaneNpcs(k) {
         <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
           <div class="field" style="flex:1;min-width:150px"><label>Nome</label><input data-list="npcs" data-lid="${n.id}" data-k="nome" value="${esc(n.nome)}"></div>
           <div class="field" style="flex:1;min-width:150px"><label>Papel</label><input data-list="npcs" data-lid="${n.id}" data-k="papel" value="${esc(n.papel)}" placeholder="Testemunha, cultista, contato..."></div>
-          <button class="btn sm danger" onclick="delNpc(${kanJsArg(n.id)})" aria-label="Remover NPC">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-npc" data-kan-id="${kanJsArg(n.id)}" aria-label="Remover NPC">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Descrição / o que sabe</label>
           <textarea rows="2" data-list="npcs" data-lid="${n.id}" data-k="desc">${esc(n.desc)}</textarea></div>
@@ -2501,7 +2501,7 @@ function campPaneObj(k) {
             <label for="obj_${o.id}" style="${o.feito ? 'text-decoration:line-through;color:var(--txt3)' : ''}">Concluído</label>
           </div>
           <div class="field" style="flex:1;min-width:170px"><label>Objetivo</label><input data-list="objetivos" data-lid="${o.id}" data-k="txt" value="${esc(o.txt)}"></div>
-          <button class="btn sm danger" onclick="delObj(${kanJsArg(o.id)})" aria-label="Remover objetivo">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-object" data-kan-id="${kanJsArg(o.id)}" aria-label="Remover objetivo">×</button>
         </div>
         <div class="field" style="margin-top:8px"><label>Detalhes</label>
           <textarea rows="2" data-list="objetivos" data-lid="${o.id}" data-k="desc">${esc(o.desc)}</textarea></div>
@@ -2540,12 +2540,12 @@ function campPaneBest(k) {
           <div class="field" style="width:76px"><label>VD</label><input data-list="bestiario" data-lid="${b.id}" data-k="vd" value="${esc(b.vd)}"></div>
           <div class="field" style="width:90px"><label>PV</label><input data-list="bestiario" data-lid="${b.id}" data-k="pv" value="${esc(b.pv)}"></div>
           <div class="field" style="width:90px"><label>Defesa</label><input data-list="bestiario" data-lid="${b.id}" data-k="def" value="${esc(b.def)}"></div>
-          <button class="btn sm danger" onclick="delCria(${kanJsArg(b.id)})" aria-label="Remover criatura">×</button>
+          <button class="btn sm danger" data-kan-action="camp-delete-creature" data-kan-id="${kanJsArg(b.id)}" aria-label="Remover criatura">×</button>
         </div>
         <div class="grid g3" style="margin-top:8px"><div class="field"><label>Deslocamento</label><input data-list="bestiario" data-lid="${b.id}" data-k="desloc" value="${esc(b.desloc||'')}"></div><div class="field"><label>Sentidos / percepção</label><input data-list="bestiario" data-lid="${b.id}" data-k="sentidos" value="${esc(b.sentidos||'')}"></div><div class="field"><label>Resistências</label><input data-list="bestiario" data-lid="${b.id}" data-k="resistencias" value="${esc(b.resistencias||'')}"></div></div><div class="field" style="margin-top:8px"><label>Ações e características (texto livre)</label><textarea rows="3" data-list="bestiario" data-lid="${b.id}" data-k="acoes">${esc(b.acoes||'')}</textarea></div><div class="field" style="margin-top:8px"><label>Descrição / notas</label><textarea rows="2" data-list="bestiario" data-lid="${b.id}" data-k="desc">${esc(b.desc)}</textarea></div>
         <div class="row" style="gap:8px;margin-top:8px">
           <label class="file-btn btn sm">${b.foto ? 'Trocar imagem' : 'Adicionar imagem'}<input type="file" accept="image/*" onchange="pickPhoto(this,'creature','${k.id}','${b.id}')"></label>
-          ${b.foto ? `<button class="btn sm ghost" onclick="removePhoto('creature',${kanJsArg(k.id)},${kanJsArg(b.id)})">Remover imagem</button>` : ''}
+          ${b.foto ? `<button class="btn sm ghost" data-kan-action="camp-creature-photo-remove" data-kan-id="${kanJsArg(k.id)}" data-kan-key="${kanJsArg(b.id)}">Remover imagem</button>` : ''}
         </div>
       </div>`;
     }).join('') : `<div class="empty"><b>Bestiário vazio</b>As criaturas que os agentes já enfrentaram (ou vão enfrentar).</div>`}
@@ -2568,11 +2568,11 @@ function delCria(id) {
 
 function campPaneHomebrew(k) {
   return `<div class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>Biblioteca Homebrew</h2><p class="hint">Crie conteúdos próprios da campanha: habilidades, rituais, itens e regras da casa.</p></div><button class="btn primary" data-kan-action="homebrew-add">＋ Criar conteúdo</button></div>
-  ${(k.homebrew||[]).length ? k.homebrew.map(h=>`<div class="list-item" style="align-items:flex-start"><div class="li-body"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(h.nome||'Sem título')}</b><span class="tag">${esc(h.tipo)}</span></div><div class="hint">${h.custo?'Custo: '+esc(h.custo)+' · ':''}${h.requisito?'Requisito: '+esc(h.requisito):''}</div><p style="white-space:pre-wrap;margin:8px 0 0">${esc(h.descricao)}</p></div><div class="row"><button class="btn sm" onclick="editHomebrew(${kanJsArg(h.id)})">Editar</button><button class="btn sm danger" onclick="delHomebrew(${kanJsArg(h.id)})">Excluir</button></div></div>`).join('') : `<div class="empty"><b>Nenhum conteúdo próprio</b>Cadastre regras e opções criadas pelo seu grupo.</div>`}</div>`;
+  ${(k.homebrew||[]).length ? k.homebrew.map(h=>`<div class="list-item" style="align-items:flex-start"><div class="li-body"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(h.nome||'Sem título')}</b><span class="tag">${esc(h.tipo)}</span></div><div class="hint">${h.custo?'Custo: '+esc(h.custo)+' · ':''}${h.requisito?'Requisito: '+esc(h.requisito):''}</div><p style="white-space:pre-wrap;margin:8px 0 0">${esc(h.descricao)}</p></div><div class="row"><button class="btn sm" data-kan-action="camp-edit-homebrew" data-kan-id="${kanJsArg(h.id)}">Editar</button><button class="btn sm danger" data-kan-action="camp-delete-homebrew" data-kan-id="${kanJsArg(h.id)}">Excluir</button></div></div>`).join('') : `<div class="empty"><b>Nenhum conteúdo próprio</b>Cadastre regras e opções criadas pelo seu grupo.</div>`}</div>`;
 }
 function homebrewModal(item) {
   const h=item||{id:uid(),tipo:'Habilidade',nome:'',custo:'',requisito:'',descricao:''};
-  openModal(`<h2>${item?'Editar conteúdo':'Novo conteúdo Homebrew'}</h2><div class="grid g2"><div class="field"><label>Tipo</label><select id="hbTipo">${['Habilidade','Ritual','Item','Regra','Origem','Trilha','Outro'].map(x=>`<option ${h.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Nome</label><input id="hbNome" value="${esc(h.nome)}"></div><div class="field"><label>Custo</label><input id="hbCusto" value="${esc(h.custo)}" placeholder="Opcional"></div><div class="field"><label>Requisitos</label><input id="hbReq" value="${esc(h.requisito)}" placeholder="Opcional"></div><div class="field" style="grid-column:1/-1"><label>Descrição e regras</label><textarea id="hbDesc" rows="6">${esc(h.descricao)}</textarea></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" onclick="saveHomebrew(${kanJsArg(h.id)})">Salvar</button></div>`,true);
+  openModal(`<h2>${item?'Editar conteúdo':'Novo conteúdo Homebrew'}</h2><div class="grid g2"><div class="field"><label>Tipo</label><select id="hbTipo">${['Habilidade','Ritual','Item','Regra','Origem','Trilha','Outro'].map(x=>`<option ${h.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Nome</label><input id="hbNome" value="${esc(h.nome)}"></div><div class="field"><label>Custo</label><input id="hbCusto" value="${esc(h.custo)}" placeholder="Opcional"></div><div class="field"><label>Requisitos</label><input id="hbReq" value="${esc(h.requisito)}" placeholder="Opcional"></div><div class="field" style="grid-column:1/-1"><label>Descrição e regras</label><textarea id="hbDesc" rows="6">${esc(h.descricao)}</textarea></div></div><div class="mfoot"><button class="btn ghost" data-kan-action="modal-close">Cancelar</button><button class="btn primary" data-kan-action="camp-save-homebrew" data-kan-id="${kanJsArg(h.id)}">Salvar</button></div>`,true);
 }
 function addHomebrew(){homebrewModal(null);}
 function editHomebrew(id){const k=getCamp(CUR.camp),h=k&&(k.homebrew||[]).find(x=>x.id===id);if(h)homebrewModal(h);}
@@ -5404,6 +5404,17 @@ document.addEventListener('click', function (event) {
     case 'homebrew-public-add-campaign': homebrewPublicAddToCampaign(control.dataset.kanId); break;
     case 'char-clear-filters': CHQ=''; CHCLASS=''; CHCAMP=''; renderChars(); break;
     case 'camp-tab': campTab(control.dataset.kanTab); break;
+    case 'camp-photo-remove': removePhoto('camp',control.dataset.kanId); break;
+    case 'camp-unlink-char': unlinkChar(control.dataset.kanId); break;
+    case 'camp-link-char': linkChar(control.dataset.kanId); break;
+    case 'camp-delete-session': delSessao(control.dataset.kanId); break;
+    case 'camp-delete-npc': delNpc(control.dataset.kanId); break;
+    case 'camp-delete-object': delObj(control.dataset.kanId); break;
+    case 'camp-delete-creature': delCria(control.dataset.kanId); break;
+    case 'camp-creature-photo-remove': removePhoto('creature',control.dataset.kanId,control.dataset.kanKey); break;
+    case 'camp-edit-homebrew': editHomebrew(control.dataset.kanId); break;
+    case 'camp-delete-homebrew': delHomebrew(control.dataset.kanId); break;
+    case 'camp-save-homebrew': saveHomebrew(control.dataset.kanId); break;
     case 'board-close': closeBoard(); break;
   }
 });
