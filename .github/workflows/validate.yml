@@ -35,17 +35,22 @@ jobs:
         run: |
           python3 - <<'PY'
           import re
+          from html.parser import HTMLParser
           from pathlib import Path
 
+          class MetaReader(HTMLParser):
+              csp = ""
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  if tag == "meta" and values.get("http-equiv", "").lower() == "content-security-policy":
+                      self.csp = values.get("content", "")
+
           html = Path("index.html").read_text(encoding="utf-8")
-          csp = re.search(
-              r"""<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]+content=["']([^"']+)""",
-              html,
-              re.I,
-          )
-          if not csp:
+          reader = MetaReader()
+          reader.feed(html)
+          if not reader.csp:
               raise SystemExit("CSP não encontrada no index.html")
-          script_policy = re.search(r"(?:^|;)\s*script-src\s+([^;]+)", csp.group(1))
+          script_policy = re.search(r"(?:^|;)\s*script-src\s+([^;]+)", reader.csp)
           if not script_policy:
               raise SystemExit("Diretiva script-src não encontrada")
           if "'unsafe-inline'" in script_policy.group(1):
