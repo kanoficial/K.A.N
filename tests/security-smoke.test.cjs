@@ -136,4 +136,11 @@ assert.equal(resolved.idMap['new-campaign'], 'new-campaign');
 assert.equal(existing[0].id, 'same-campaign');
 
 
+const boardSyncSource = source.slice(source.indexOf('async function boardPersistRealtime()'), source.indexOf('\nfunction boardSave()'));
+assert.notEqual(boardSyncSource.indexOf('async function boardPersistRealtime()'), -1, 'Rotina de sincronização da mesa não encontrada.');
+assert.match(boardSyncSource, /e\?\.code/);
+assert.match(boardSyncSource, /e\?\.details/);
+assert.match(boardSyncSource, /Erro ao sincronizar mesa/);
+assert.match(source, /Não foi possível confirmar o acesso à campanha/);
+
 console.log('Testes de segurança e importação de backups aprovados.');
