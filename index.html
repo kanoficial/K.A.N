@@ -662,10 +662,10 @@ footer b{color:var(--txt2)}
     <h1 id="authTitle">Bem-vindo ao K.A.N</h1>
     <p class="auth-sub">Entre na sua conta ou crie uma para começar.</p>
     <div class="auth-tabs"><button type="button" id="authLoginTab" class="active" data-kan-action="auth-login">Entrar</button><button type="button" id="authRegisterTab" data-kan-action="auth-register">Criar conta</button></div>
-    <form id="authForm" onsubmit="kmsSubmitAuth(event)">
+    <form id="authForm" >
       <input id="kmsUsername" name="username" type="hidden" value="">
-      <label class="auth-field" for="kmsEmail">E-mail</label><input class="auth-input" id="kmsEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" oninput="kmsUpdateSubmitState()">
-      <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Pelo menos 10 caracteres" oninput="kmsUpdateSubmitState()">
+      <label class="auth-field" for="kmsEmail">E-mail</label><input class="auth-input" id="kmsEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" >
+      <label class="auth-field" for="kmsPassword">Senha</label><input class="auth-input" id="kmsPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Pelo menos 10 caracteres" >
       <button class="auth-submit" id="authSubmit" type="submit" disabled>Entrar</button>
       <button class="btn ghost sm auth-link" id="authForgot" type="button" style="width:100%;margin-top:9px" data-kan-action="auth-reset">Esqueci minha senha</button>
     </form>
@@ -705,7 +705,7 @@ footer b{color:var(--txt2)}
       </section>
   <section class="panel kan-public-homebrew">
     <div class="kan-public-head"><div><h2>Homebrew Público</h2><p>Aqui ficam as criaturas enviadas pela comunidade. Abra uma ficha para conhecer os detalhes ou adicionar a criatura a uma campanha.</p></div><button class="btn primary" data-kan-action="homebrew-create">＋ Publicar monstro</button></div>
-    <div class="field kan-public-search"><label for="homebrewPublicSearch">Buscar monstros ou criadores</label><input id="homebrewPublicSearch" type="search" placeholder="Pesquisar na biblioteca…" oninput="homebrewPublicRender()"></div>
+    <div class="field kan-public-search"><label for="homebrewPublicSearch">Buscar monstros ou criadores</label><input id="homebrewPublicSearch" type="search" placeholder="Pesquisar na biblioteca…" data-kan-input="homebrew-public-search"></div>
     <div id="homebrewPublicGrid" class="kan-public-grid"><div class="empty">Carregando criações da comunidade…</div></div>
   </section>
     </section>
@@ -5260,6 +5260,20 @@ window.openThreatSheet=function(id){
 
 
 <script>
+/* Eventos delegados dos campos de autenticação e busca pública. */
+document.addEventListener('submit', function (event) {
+  if (event.target && event.target.id === 'authForm') {
+    event.preventDefault();
+    kmsSubmitAuth(event);
+  }
+});
+document.addEventListener('input', function (event) {
+  const el = event.target;
+  if (!el) return;
+  if (el.id === 'kmsEmail' || el.id === 'kmsPassword') kmsUpdateSubmitState();
+  if (el.matches('[data-kan-input="homebrew-public-search"]')) homebrewPublicRender();
+});
+
 /* Delegação progressiva de eventos: ações estáticas migradas nesta etapa. */
 document.addEventListener('click', function (event) {
   const control = event.target.closest('[data-kan-action]');
