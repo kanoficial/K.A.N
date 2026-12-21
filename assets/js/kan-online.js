@@ -127,7 +127,7 @@ async function kmsSubmitAuth(event){
   }
 }
 async function kmsStartSession(user){
-  if(KMS_CURRENT_USER?.id===user.id&&KMS_APP_STARTED&&!$('#authGate').hidden)return;
+  if(KMS_CURRENT_USER?.id===user.id&&KMS_APP_STARTED)return;
   KMS_CURRENT_USER=user;
   KEY='kamsamida_user_'+user.id+'_v1';
   try{
